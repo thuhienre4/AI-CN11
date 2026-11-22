@@ -225,6 +225,8 @@ class ChatHistory(Base):
     user_message = Column(Text, nullable=False)
     ai_response = Column(Text)
     response_mode = Column(String(30), default="fallback")
+    feedback = Column(String(20), nullable=True)
+    feedback_note = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationships

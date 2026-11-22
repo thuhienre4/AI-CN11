@@ -284,9 +284,11 @@ export default function ChatBot() {
         ...prev,
         {
           id: `assistant-${Date.now()}`,
+          serverId: response.data?.id,
           text: response.data?.ai_response || buildTutorReply(cleanQuestion, lesson),
           sender: 'assistant',
           mode: response.data?.response_mode || 'fallback',
+          redacted: Boolean(response.data?.privacy_redacted),
         },
       ])
     } catch {
@@ -301,6 +303,27 @@ export default function ChatBot() {
       ])
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const sendFeedback = async (msg, rating) => {
+    if (!msg.serverId || msg.feedback) return
+    const note = rating === 'helpful' ? null : window.prompt('Em thấy câu trả lời chưa đúng ở đâu? (không bắt buộc)') || null
+    setMessages((prev) => prev.map((item) => (item.id === msg.id ? { ...item, feedback: rating } : item)))
+    try {
+      await chatAPI.feedback(msg.serverId, { rating, note })
+    } catch {
+      setMessages((prev) => prev.map((item) => (item.id === msg.id ? { ...item, feedback: null } : item)))
+    }
+  }
+
+  const clearHistory = async () => {
+    if (!user?.id || !window.confirm('Xoá toàn bộ lịch sử trò chuyện với AI của em trên máy chủ? Thao tác này không hoàn tác được.')) return
+    try {
+      await chatAPI.clearHistory(user.id)
+      setMessages([])
+    } catch {
+      window.alert('Chưa xoá được lịch sử. Em hãy thử lại khi có kết nối.')
     }
   }
 
@@ -350,6 +373,14 @@ export default function ChatBot() {
 
         <div className="grid flex-1 gap-4 lg:grid-cols-[1fr_320px]">
           <section className="nova-chat-panel panel flex min-h-[620px] flex-col overflow-hidden p-0">
+            <div
+              role="note"
+              className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm leading-6 text-amber-900"
+            >
+              <strong>Em đang trò chuyện với AI, không phải giáo viên.</strong> Câu trả lời có thể sai — hãy đối
+              chiếu với sách giáo khoa và hỏi thầy cô. Đừng nhập họ tên đầy đủ, số điện thoại, địa chỉ hay mật khẩu;
+              hệ thống sẽ tự che các thông tin này trước khi gửi cho AI.
+            </div>
             <div className="border-b border-slate-200 bg-white px-5 py-4">
               <h2 className="text-lg font-semibold text-slate-950">Phiên hỏi đáp</h2>
               <p className="text-base leading-7 text-slate-600">
@@ -381,9 +412,41 @@ export default function ChatBot() {
                       }`}
                     >
                       {msg.text}
+                      {msg.sender === 'assistant' && msg.redacted && (
+                        <span className="mt-2 block text-xs text-amber-700">
+                          Thông tin cá nhân trong câu hỏi đã được che trước khi gửi cho AI.
+                        </span>
+                      )}
                       {msg.sender === 'assistant' && msg.mode && (
                         <span className="mt-2 block text-[11px] font-bold uppercase tracking-wide opacity-60">
-                          {msg.mode === 'gemini' ? 'Gemini AI' : msg.mode === 'offline' ? 'Ngoại tuyến' : 'Phản hồi dự phòng'}
+                          {msg.mode === 'gemini'
+                            ? 'Nội dung do AI tạo (Gemini) · cần kiểm chứng'
+                            : msg.mode === 'safety'
+                              ? 'Hướng dẫn an toàn · hãy tìm người lớn hỗ trợ'
+                              : msg.mode === 'offline'
+                                ? 'Gợi ý soạn sẵn · ngoại tuyến'
+                                : 'Gợi ý soạn sẵn · AI chưa sẵn sàng'}
+                        </span>
+                      )}
+                      {msg.sender === 'assistant' && msg.serverId && msg.mode !== 'safety' && (
+                        <span className="mt-2 flex flex-wrap gap-2 text-xs">
+                          {msg.feedback ? (
+                            <span className="text-slate-500">
+                              {msg.feedback === 'helpful' ? 'Cảm ơn em đã phản hồi.' : 'Đã ghi nhận để giáo viên rà soát.'}
+                            </span>
+                          ) : (
+                            <>
+                              <button type="button" className="underline" onClick={() => sendFeedback(msg, 'helpful')}>
+                                Hữu ích
+                              </button>
+                              <button type="button" className="underline" onClick={() => sendFeedback(msg, 'incorrect')}>
+                                Báo sai kiến thức
+                              </button>
+                              <button type="button" className="underline" onClick={() => sendFeedback(msg, 'inappropriate')}>
+                                Không phù hợp
+                              </button>
+                            </>
+                          )}
                         </span>
                       )}
                     </div>
@@ -443,6 +506,17 @@ export default function ChatBot() {
                 <li>Hỏi rõ biểu diễn: hình chiếu, hình cắt, mặt cắt, CAD.</li>
                 <li>Hỏi theo quy trình: xác định vấn đề, chọn phương án, thử nghiệm, cải tiến.</li>
               </ul>
+            </div>
+
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <h2 className="font-semibold text-slate-950">Dữ liệu của em</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                AI chỉ nhận bài đang học, lớp và điểm quiz để điều chỉnh độ khó — không nhận họ tên hay email.
+                Em có quyền xoá lịch sử trò chuyện bất cứ lúc nào.
+              </p>
+              <button type="button" onClick={clearHistory} className="mt-3 text-sm font-semibold text-red-700 underline">
+                Xoá lịch sử trò chuyện
+              </button>
             </div>
 
             <div className="panel">

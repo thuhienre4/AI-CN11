@@ -232,6 +232,9 @@ class ChatMessageResponse(ChatMessageBase):
     user_id: int
     ai_response: Optional[str] = None
     response_mode: str = "fallback"
+    feedback: Optional[str] = None
+    ai_generated: bool = True
+    privacy_redacted: bool = False
     created_at: datetime
 
     class Config:

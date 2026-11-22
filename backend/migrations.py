@@ -85,6 +85,8 @@ def run_startup_migrations(engine):
             "response_mode",
             "response_mode VARCHAR(30) DEFAULT 'fallback'",
         )
+        _add_column_if_missing(connection, inspector, "chat_history", "feedback", "feedback VARCHAR(20)")
+        _add_column_if_missing(connection, inspector, "chat_history", "feedback_note", "feedback_note TEXT")
         _add_column_if_missing(
             connection,
             inspector,

@@ -29,6 +29,7 @@ export default function AIWorkspace() {
   const [loadingLessons, setLoadingLessons] = useState(true)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
+  const [reviewed, setReviewed] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -55,6 +56,7 @@ export default function AIWorkspace() {
       const { data } = await chatAPI.generate({ lesson_id: Number(lessonId), task, request: request.trim() })
       setResult(data)
       setDraft(data.answer)
+      setReviewed(false)
     } catch (error) {
       const detail = error.response?.data?.detail
       setError(typeof detail === 'string' ? detail : 'Không tạo được nội dung. Vui lòng thử lại; bản nháp trước vẫn được giữ.')
@@ -62,7 +64,13 @@ export default function AIWorkspace() {
   }
 
   const download = () => {
-    const text = `${result.is_draft ? 'BẢN NHÁP GIÁO VIÊN\n' : ''}Ngữ cảnh: ${result.context.title}\n\n${draft}`
+    const label = [
+      'NỘI DUNG DO AI TẠO RA — EngineLab',
+      result.is_draft ? 'Bản nháp đã được giáo viên rà soát và chỉnh sửa trước khi sử dụng.' : 'Cần đối chiếu với sách giáo khoa và giáo viên.',
+      `Ngày tạo: ${new Date().toLocaleDateString('vi-VN')}`,
+      `Ngữ cảnh: ${result.context.title}`,
+    ].join('\n')
+    const text = `${label}\n\n${draft}`
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = url
@@ -76,6 +84,11 @@ export default function AIWorkspace() {
       <p className="text-sm text-teal-300">EngineLab • Không gian AI</p>
       <h1 className="mt-2 text-3xl font-bold">{teacher ? 'Trợ lý giảng dạy' : 'Gia sư của em'}</h1>
       <p className="mt-3 text-slate-200">{teacher ? 'Chuẩn bị bài dạy, đề kiểm tra và tiêu chí đánh giá từ nội dung bài học.' : 'Chọn bài học, đặt câu hỏi và luyện tập từng bước.'}</p>
+      <p role="note" className="mt-4 rounded-xl bg-white/10 p-3 text-sm text-slate-100">
+        {teacher
+          ? 'Nội dung do AI tạo chỉ là bản nháp hỗ trợ. Thầy cô quyết định cuối cùng và chịu trách nhiệm về nội dung giao cho học sinh; không nhập họ tên hay thông tin riêng của học sinh.'
+          : 'Em đang làm việc với AI, không phải giáo viên. AI có thể sai — hãy tự suy nghĩ trước, đối chiếu sách giáo khoa và không nhập thông tin cá nhân.'}
+      </p>
     </header>
     <div className="grid gap-6 lg:grid-cols-2">
       <form onSubmit={generate} className="rounded-2xl border bg-white p-5">
@@ -101,9 +114,15 @@ export default function AIWorkspace() {
         <h2 className="text-xl font-bold">{result?.is_draft ? 'Bản nháp có thể chỉnh sửa' : 'Hướng dẫn học tập'}</h2>
         {!result ? <p className="mt-4 text-slate-500">{teacher ? 'Nội dung sẽ xuất hiện tại đây. Bạn có thể chỉnh sửa và tải xuống để sử dụng.' : 'AI sẽ dựa trên bài đã chọn và tiến độ của em để hướng dẫn. Hãy thử trả lời các câu hỏi AI đưa ra.'}</p> : <>
           <p className="my-3 text-sm text-slate-600">Ngữ cảnh đã gửi cho AI: <Link className="text-teal-700 underline" to={`/lessons/${result.context.lesson_id}`}>{result.context.title}</Link>. {result.context.has_content ? 'Đây là bài học được cung cấp, chưa phải xác nhận nguồn cho từng phát biểu.' : 'Bài học chưa có nội dung chi tiết; cần đối chiếu tài liệu.'}</p>
-          {result.is_draft && <p className="mb-3 text-sm text-amber-800">Giáo viên kiểm tra nội dung, đáp án và thang điểm trước khi sử dụng. Bản nháp chưa được giao cho học sinh.</p>}
+          {result.disclosure?.notice && <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><strong>Nội dung do AI tạo.</strong> {result.disclosure.notice}</p>}
+          {result.privacy_redacted && <p className="mb-3 text-sm text-slate-600">Thông tin cá nhân trong yêu cầu đã được che trước khi gửi cho AI.</p>}
+          {result.safety_referral && <p className="mb-3 text-sm font-semibold text-red-800">Đây là hướng dẫn an toàn soạn sẵn, không phải câu trả lời của AI.</p>}
           {result.is_draft ? <textarea aria-label="Chỉnh sửa bản nháp" rows={20} value={draft} onChange={(event) => setDraft(event.target.value)} className="w-full rounded-lg border-slate-300 text-sm leading-7" /> : <div className="whitespace-pre-wrap break-words text-sm leading-7">{draft}</div>}
-          <button type="button" onClick={download} className="mt-4 rounded-lg border px-4 py-2">Tải xuống (.txt)</button>
+          {result.is_draft && <label className="mt-4 flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} className="mt-1" />
+            <span>Tôi đã kiểm tra tính chính xác, đáp án, thang điểm và mức độ phù hợp với học sinh.</span>
+          </label>}
+          <button type="button" onClick={download} disabled={result.is_draft && !reviewed} className="mt-4 rounded-lg border px-4 py-2 disabled:opacity-50">Tải xuống (.txt)</button>
           <p className="mt-3 text-xs text-slate-500">Nội dung tại đây chưa được lưu lâu dài. Hãy tải xuống trước khi rời trang.</p>
         </>}
       </section>

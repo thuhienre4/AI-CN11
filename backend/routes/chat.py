@@ -2,7 +2,9 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Literal
+
+from pydantic import BaseModel, Field
 
 from auth import ensure_student_scope, get_authenticated_user
 from database import get_db
@@ -18,6 +20,13 @@ from ai_tutor import (
     generate_reply_from_thread,
 )
 from config import settings
+from responsible_ai import (
+    AI_DISCLOSURE,
+    CRISIS_REPLY,
+    POLICY_VERSION,
+    needs_human_support,
+    redact_personal_data,
+)
 
 router = APIRouter(prefix="/api", tags=["Chat"])
 
@@ -141,24 +150,33 @@ def create_chat_message(
     history_context = [detached_copy(item, "user_message", "ai_response") for item in recent_history]
     db.rollback()  # the provider can take seconds; do not hold a connection for it
 
+    # Data minimisation: contact details and ID numbers never reach the provider or the database.
+    redaction = redact_personal_data(message_data.user_message)
+    question = redaction.text
+
     response_mode = "gemini"
-    try:
-        ai_response = generate_reply_from_thread(
-            generate_ai_tutor_reply,
-            message_data.user_message,
-            lesson=lesson_context,
-            user=user_context,
-            progress=progress_context,
-            history=history_context,
-        )
-    except AITutorError:
-        response_mode = "fallback"
-        ai_response = build_tutor_reply(message_data.user_message, lesson_context)
+    if needs_human_support(question):
+        # A student in distress needs a person, not a lesson: skip the provider entirely.
+        response_mode = "safety"
+        ai_response = CRISIS_REPLY
+    else:
+        try:
+            ai_response = generate_reply_from_thread(
+                generate_ai_tutor_reply,
+                question,
+                lesson=lesson_context,
+                user=user_context,
+                progress=progress_context,
+                history=history_context,
+            )
+        except AITutorError:
+            response_mode = "fallback"
+            ai_response = build_tutor_reply(question, lesson_context)
     chat_message = ChatHistory(
         user_id=user_id,
         lesson_id=message_data.lesson_id,
         session_id=message_data.session_id,
-        user_message=message_data.user_message,
+        user_message=question,
         ai_response=ai_response,
         response_mode=response_mode,
     )
@@ -167,12 +185,13 @@ def create_chat_message(
         db,
         user_id,
         message_data.lesson_id,
-        message_data.user_message,
+        question,
         message_data.client_event_id,
     )
     db.commit()
     db.refresh(chat_message)
 
+    chat_message.privacy_redacted = redaction.redacted
     return chat_message
 
 
@@ -185,7 +204,45 @@ def get_chat_status(current_user: User = Depends(get_authenticated_user)):
         "model": settings.ai_model,
         "configured": bool(settings.ai_api_key),
         "fallback_available": True,
+        "policy_version": POLICY_VERSION,
+        "disclosure": AI_DISCLOSURE,
     }
+
+
+class ChatFeedback(BaseModel):
+    rating: Literal["helpful", "incorrect", "inappropriate"]
+    note: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/chat/message/{message_id}/feedback", response_model=ChatMessageResponse)
+def give_chat_feedback(
+    message_id: int,
+    feedback: ChatFeedback,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_authenticated_user),
+):
+    """Let a learner flag a wrong or inappropriate AI answer so a teacher can review it."""
+    message = db.query(ChatHistory).filter(ChatHistory.id == message_id).first()
+    if not message:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
+    ensure_user_scope(db, message.user_id, current_user)
+    message.feedback = feedback.rating
+    message.feedback_note = redact_personal_data(feedback.note).text if feedback.note else None
+    db.commit()
+    db.refresh(message)
+    return message
+
+
+@router.delete("/chat/history/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_chat_history(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_authenticated_user),
+):
+    """Right to erasure: remove every conversation the learner had with the AI."""
+    ensure_user_scope(db, user_id, current_user)
+    db.query(ChatHistory).filter(ChatHistory.user_id == user_id).delete(synchronize_session=False)
+    db.commit()
 
 
 @router.get("/chat/history/{user_id}", response_model=List[ChatMessageResponse])

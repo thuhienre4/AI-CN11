@@ -16,6 +16,7 @@ from ai_tutor import (
 from auth import can_manage_content, get_authenticated_user
 from database import get_db
 from models import Lesson, LessonProgress, User
+from responsible_ai import CRISIS_REPLY, disclosure_payload, needs_human_support, redact_personal_data
 
 router = APIRouter(prefix="/api/ai-workspace", tags=["AI Workspace"])
 
@@ -63,10 +64,26 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
     user_context = detached_copy(user, *USER_CONTEXT_FIELDS)
     progress_context = detached_copy(progress, *PROGRESS_CONTEXT_FIELDS)
     db.rollback()  # the provider can take seconds; do not hold a connection for it
+    redaction = redact_personal_data(data.request)
+    is_draft = data.task in TEACHER_TASKS
+    context = {
+        "lesson_id": lesson_context.id,
+        "title": lesson_context.title,
+        "has_content": bool(lesson_context.content or lesson_context.description),
+    }
+    if not is_draft and needs_human_support(redaction.text):
+        return {
+            "answer": CRISIS_REPLY,
+            "is_draft": False,
+            "safety_referral": True,
+            "privacy_redacted": redaction.redacted,
+            "disclosure": disclosure_payload(),
+            "context": context,
+        }
     try:
         answer = generate_reply_from_thread(
             generate_ai_tutor_reply,
-            data.request,
+            redaction.text,
             lesson=lesson_context,
             user=user_context,
             progress=progress_context,
@@ -77,10 +94,9 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
         raise HTTPException(503, "AI hiện chưa sẵn sàng. Vui lòng kiểm tra cấu hình hoặc thử lại sau.") from exc
     return {
         "answer": answer,
-        "is_draft": data.task in TEACHER_TASKS,
-        "context": {
-            "lesson_id": lesson_context.id,
-            "title": lesson_context.title,
-            "has_content": bool(lesson_context.content or lesson_context.description),
-        },
+        "is_draft": is_draft,
+        "safety_referral": False,
+        "privacy_redacted": redaction.redacted,
+        "disclosure": disclosure_payload(teacher_draft=is_draft),
+        "context": context,
     }

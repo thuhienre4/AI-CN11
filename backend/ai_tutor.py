@@ -8,6 +8,7 @@ import anyio.from_thread
 import httpx
 
 from config import settings
+from responsible_ai import with_safety_rules
 
 
 logger = logging.getLogger(__name__)
@@ -138,7 +139,7 @@ async def generate_ai_tutor_reply(
         }
     )
     payload = {
-        "systemInstruction": {"parts": [{"text": instruction or SYSTEM_INSTRUCTION}]},
+        "systemInstruction": {"parts": [{"text": with_safety_rules(instruction or SYSTEM_INSTRUCTION)}]},
         "contents": contents,
         "generationConfig": {
             "temperature": 0.4,

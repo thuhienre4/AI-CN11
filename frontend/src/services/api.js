@@ -141,6 +141,8 @@ export const chatAPI = {
   generate: (data) => api.post('/api/ai-workspace/generate', data, { timeout: 120000 }),
   message: (userId, data) => api.post(`/api/chat/message?user_id=${userId}`, data),
   status: () => api.get('/api/chat/status'),
+  feedback: (messageId, data) => api.post(`/api/chat/message/${messageId}/feedback`, data),
+  clearHistory: (userId) => api.delete(`/api/chat/history/${userId}`),
   history: (userId, lessonId = null, skip = 0, limit = 50) =>
     api.get(`/api/chat/history/${userId}`, {
       params: { lesson_id: lessonId, skip, limit }
