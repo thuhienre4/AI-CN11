@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-15T05:49:37.421Z",
+  "generated_at": "2026-11-22T13:30:34.764Z",
   "courses": [
     {
       "id": 1001,
@@ -374,8 +374,8 @@
       "id": 110203,
       "course_id": 1102,
       "title": "Bài 5. Vật liệu phi kim loại",
-      "description": "Tìm hiểu nhựa, cao su, gốm, composite và ứng dụng trong cơ khí.",
-      "content": "Tìm hiểu nhựa, cao su, gốm, composite và ứng dụng trong cơ khí. Vật liệu phi kim loại có ưu điểm về khối lượng, cách điện, chống ăn mòn hoặc giảm ma sát. Nhựa, cao su, gốm và composite được dùng trong chi tiết cách điện, giảm chấn, vỏ máy hoặc kết cấu nhẹ. Cần xét nhiệt độ, tải trọng, môi trường và khả năng tái chế khi sử dụng.",
+      "description": "Tìm hiểu chất dẻo, cao su, gốm và ứng dụng trong cơ khí.",
+      "content": "Tìm hiểu chất dẻo, cao su, gốm và ứng dụng trong cơ khí. Vật liệu phi kim loại có ưu điểm về khối lượng, cách điện, chống ăn mòn hoặc giảm ma sát. Chất dẻo (nhiệt dẻo, nhiệt rắn), cao su và gốm được dùng làm chi tiết cách điện, làm kín, giảm chấn hoặc chịu nhiệt. Cần xét nhiệt độ, tải trọng, môi trường và khả năng tái chế khi sử dụng.",
       "model_3d_url": null,
       "order": 3
     },
@@ -384,7 +384,7 @@
       "course_id": 1102,
       "title": "Bài 6. Vật liệu mới",
       "description": "Nhận biết vật liệu mới và xu hướng ứng dụng trong sản xuất hiện đại.",
-      "content": "Nhận biết vật liệu mới và xu hướng ứng dụng trong sản xuất hiện đại. Vật liệu mới hướng tới nhẹ, bền, thông minh, thân thiện môi trường và phù hợp công nghệ cao. Vật liệu nano, composite tiên tiến, vật liệu in 3D và vật liệu nhớ hình mở rộng khả năng thiết kế. Ứng dụng vật liệu mới cần đánh giá chi phí, quy trình chế tạo và an toàn sử dụng.",
+      "content": "Nhận biết vật liệu mới và xu hướng ứng dụng trong sản xuất hiện đại. Vật liệu mới hướng tới nhẹ, bền, thông minh, thân thiện môi trường và phù hợp công nghệ cao. Vật liệu composite (vật liệu nền kết hợp vật liệu cốt), vật liệu nano và vật liệu thông minh mở rộng khả năng thiết kế. Ứng dụng vật liệu mới cần đánh giá chi phí, quy trình chế tạo và an toàn sử dụng.",
       "model_3d_url": null,
       "order": 4
     },
@@ -393,7 +393,7 @@
       "course_id": 1103,
       "title": "Bài 7. Khái quát về gia công cơ khí",
       "description": "Hiểu mục đích, phân loại và yêu cầu của gia công cơ khí.",
-      "content": "Hiểu mục đích, phân loại và yêu cầu của gia công cơ khí. Gia công cơ khí làm thay đổi hình dạng, kích thước, bề mặt hoặc tính chất của phôi. Có thể phân loại theo gia công cắt gọt, không cắt gọt, nhiệt luyện, xử lí bề mặt và công nghệ số. Gia công cần bảo đảm kích thước, độ chính xác, năng suất và an toàn máy.",
+      "content": "Hiểu mục đích, phân loại và yêu cầu của gia công cơ khí. Gia công cơ khí làm thay đổi hình dạng, kích thước, bề mặt hoặc tính chất của phôi. Gia công cơ khí gồm gia công không phoi (đúc, rèn, dập, hàn) và gia công có phoi (tiện, phay, khoan, bào, mài). Gia công cần bảo đảm kích thước, độ chính xác, năng suất và an toàn máy.",
       "model_3d_url": null,
       "order": 1
     },
@@ -401,8 +401,8 @@
       "id": 110302,
       "course_id": 1103,
       "title": "Bài 8. Một số phương pháp gia công cơ khí",
-      "description": "Nhận biết tiện, phay, khoan, mài, đúc, rèn, hàn và gia công hiện đại.",
-      "content": "Nhận biết tiện, phay, khoan, mài, đúc, rèn, hàn và gia công hiện đại. Mỗi phương pháp gia công có nguyên lí, dụng cụ, thiết bị và phạm vi ứng dụng riêng. Chọn phương pháp cần dựa vào vật liệu, hình dạng, độ chính xác, sản lượng và chi phí. Gia công hiện đại như CNC, laser, EDM, in 3D giúp tạo chi tiết phức tạp và tự động hóa cao.",
+      "description": "Nhận biết một số phương pháp gia công: đúc, rèn, dập, hàn và gia công cắt gọt như tiện, phay, khoan.",
+      "content": "Nhận biết một số phương pháp gia công: đúc, rèn, dập, hàn và gia công cắt gọt như tiện, phay, khoan. Mỗi phương pháp gia công có nguyên lí, dụng cụ, thiết bị và phạm vi ứng dụng riêng. Chọn phương pháp cần dựa vào vật liệu, hình dạng, độ chính xác, sản lượng và chi phí. Khi tiện, phôi quay tròn tạo chuyển động cắt, dao tiện tịnh tiến tạo chuyển động tiến dao.",
       "model_3d_url": null,
       "order": 2
     },

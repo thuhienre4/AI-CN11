@@ -1,3 +1,5 @@
+import { getLessonExperiment } from './knttLessonExperiments'
+
 const fallbackExperiment = {
   title: 'Thí nghiệm mô phỏng theo bài học',
   unit: 'Đơn vị kiến thức',
@@ -202,6 +204,9 @@ const completeExperiment = (experiment, lesson) => ({
 
 export const getSimulationExperimentForLesson = (lesson) => {
   if (!lesson) return completeExperiment(fallbackExperiment, lesson)
+
+  const lessonExperiment = getLessonExperiment(lesson)
+  if (lessonExperiment) return lessonExperiment
 
   const grade = Number(lesson.grade_level)
   const course = Number(lesson.source_course_id || lesson.course_id)

@@ -1258,10 +1258,11 @@ export default function ThreeDSimulation() {
   const isTwoStrokeMode = simulation.modelId === 6 && !isFourStrokeMode
   const fourStrokeSimulation = fuel === 'gasoline' ? gasolineFourStrokeSimulation : dieselFourStrokeSimulation
   const displayedSimulation = isFourStrokeMode ? fourStrokeSimulation : simulation
-  // A device model brings its own task; the chapter experiments are shared by every lesson of a chapter
-  const simulationExperiment = simulation.device
+  // Every lesson has its own experiment; a device model without one falls back to the device's task
+  const lessonExperiment = getSimulationExperimentForLesson(lesson)
+  const simulationExperiment = simulation.device && !lessonExperiment.steps
     ? { title: `Thực hành trên mô hình: ${simulation.device.title}`, modelFocus: simulation.device.task, duration: '10–15 phút' }
-    : getSimulationExperimentForLesson(lesson)
+    : lessonExperiment
   const partDetails = isFourStrokeMode ? ENGINE_PARTS : simulation.device?.parts
   const activeLayer = selectedLayer === 'all'
     ? { name: 'Tổng quan', note: displayedSimulation.objective }
@@ -1967,7 +1968,30 @@ export default function ThreeDSimulation() {
           <section className="mt-5 rounded-lg border border-cyan-200 bg-cyan-50 p-4 text-cyan-950">
             <p className="text-xs font-black uppercase tracking-wide text-cyan-700">Thí nghiệm của bài này</p>
             <h3 className="mt-1 font-bold">{simulationExperiment.title}</h3>
-            <p className="mt-2 text-sm leading-6">{simulationExperiment.modelFocus}</p>
+            {simulationExperiment.kindLabel && (
+              <span className="mt-2 inline-flex rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-cyan-800">
+                {simulationExperiment.kindLabel}
+              </span>
+            )}
+            <p className="mt-2 text-sm leading-6">
+              {simulationExperiment.steps && <strong>Câu hỏi: </strong>}
+              {simulationExperiment.modelFocus}
+            </p>
+            {simulationExperiment.steps && (
+              <>
+                <p className="mt-3 text-xs font-black uppercase tracking-wide text-cyan-700">Các bước</p>
+                <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm leading-6">
+                  {simulationExperiment.steps.map((step) => <li key={step}>{step}</li>)}
+                </ol>
+                <p className="mt-3 text-xs font-black uppercase tracking-wide text-cyan-700">Quan sát và trả lời</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-6">
+                  {simulationExperiment.observe.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <p className="mt-3 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-900">
+                  <strong>An toàn: </strong>{simulationExperiment.safety}
+                </p>
+              </>
+            )}
             <div className="mt-3 rounded-md bg-white p-3 text-sm font-semibold text-slate-700">
               Thời lượng gợi ý: {simulationExperiment.duration}
             </div>
