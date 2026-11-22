@@ -382,6 +382,12 @@ class ClassroomPostResponse(ClassroomPostCreate):
         from_attributes = True
 
 
+class RubricCriterion(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    description: str = Field(default="", max_length=500)
+    points: float = Field(..., gt=0, le=10)
+
+
 class AssignmentCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
     description: str = Field(..., min_length=1)
@@ -391,6 +397,7 @@ class AssignmentCreate(BaseModel):
     due_at: Optional[datetime] = None
     created_by: str = "Giáo viên"
     created_by_user_id: Optional[int] = None
+    rubric: Optional[List[RubricCriterion]] = Field(default=None, max_length=8)
 
 
 class AssignmentResponse(AssignmentCreate):
@@ -398,6 +405,7 @@ class AssignmentResponse(AssignmentCreate):
     created_at: datetime
     updated_at: datetime
     submission_count: int = 0
+    rubric_total: Optional[float] = None
 
     class Config:
         from_attributes = True
@@ -418,6 +426,9 @@ class AssignmentSubmissionResponse(BaseModel):
     graded_by: Optional[int] = None
     graded_at: Optional[datetime] = None
     submitted_at: datetime
+    rubric_levels: Optional[List[int]] = None
+    self_assessment_levels: Optional[List[int]] = None
+    self_assessment_note: str = ""
 
     class Config:
         from_attributes = True
@@ -426,4 +437,6 @@ class AssignmentSubmissionResponse(BaseModel):
 class AssignmentGradeUpdate(BaseModel):
     score: Optional[float] = Field(default=None, ge=0, le=100)
     feedback: str = ""
+    # With a rubric the score is computed from one level per criterion and `score` is ignored
+    rubric_levels: Optional[List[int]] = None
     graded_by: Optional[int] = None

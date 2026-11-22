@@ -2,12 +2,14 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 import hashlib
+import json
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from auth import can_manage_content, can_view_student, get_authenticated_user, require_teacher_user
+from assessment import check_levels, rubric_score, rubric_total
 from config import settings
 from database import get_db
 from models import Assignment, AssignmentSubmission, ClassroomPost, User
@@ -40,6 +42,8 @@ def _assignment_response(assignment: Assignment) -> AssignmentResponse:
         created_at=assignment.created_at,
         updated_at=assignment.updated_at,
         submission_count=len(assignment.submissions or []),
+        rubric=assignment.rubric,
+        rubric_total=rubric_total(assignment.rubric) if assignment.rubric else None,
     )
 
 
@@ -116,7 +120,9 @@ def create_assignment(
 ):
     payload.created_by = payload.created_by or current_user.full_name or current_user.username
     payload.created_by_user_id = payload.created_by_user_id or current_user.id
-    assignment = Assignment(**payload.model_dump())
+    data = payload.model_dump()
+    data["rubric"] = data["rubric"] or None
+    assignment = Assignment(**data)
     db.add(assignment)
     db.commit()
     db.refresh(assignment)
@@ -150,6 +156,8 @@ def submit_assignment(
     assignment_id: int,
     student_name: str = Form("Học sinh"),
     content: str = Form(""),
+    self_assessment: str = Form("", description="JSON list: one rubric level (0-3) per criterion"),
+    self_assessment_note: str = Form("", max_length=1000),
     file: UploadFile | None = File(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_authenticated_user),
@@ -157,6 +165,11 @@ def submit_assignment(
     assignment = db.query(Assignment).filter(Assignment.id == assignment_id).first()
     if not assignment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy nhiệm vụ.")
+    try:
+        own_levels = json.loads(self_assessment) if self_assessment.strip() else None
+    except ValueError:
+        own_levels = []  # rejected below with a clear message
+    own_levels = check_levels(own_levels, assignment.rubric, field="tự đánh giá")
 
     file_name = None
     stored_file_name = None
@@ -205,12 +218,28 @@ def submit_assignment(
         file_type=file_type,
         file_size=file_size,
         file_checksum=file_checksum,
+        self_assessment_levels=own_levels,
+        self_assessment_note=self_assessment_note.strip(),
         submitted_at=datetime.utcnow(),
     )
     db.add(submission)
     db.commit()
     db.refresh(submission)
     return submission
+
+
+@router.get("/my-submissions", response_model=list[AssignmentSubmissionResponse])
+def list_my_submissions(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_authenticated_user),
+):
+    """A student's own submissions with the score, rubric levels and feedback the teacher gave."""
+    return (
+        db.query(AssignmentSubmission)
+        .filter(AssignmentSubmission.student_user_id == current_user.id)
+        .order_by(AssignmentSubmission.submitted_at.desc())
+        .all()
+    )
 
 
 @router.patch("/submissions/{submission_id}/grade", response_model=AssignmentSubmissionResponse)
@@ -221,8 +250,11 @@ def grade_submission(
     current_user: User = Depends(require_teacher_user),
 ):
     submission = _scoped_submission_or_404(db, submission_id, current_user)
+    rubric = submission.assignment.rubric
+    levels = check_levels(payload.rubric_levels, rubric, field="chấm")
 
-    submission.score = payload.score
+    submission.rubric_levels = levels
+    submission.score = rubric_score(rubric, levels) if levels is not None else payload.score
     submission.feedback = payload.feedback.strip()
     submission.graded_by = payload.graded_by or current_user.id
     submission.graded_at = datetime.utcnow()

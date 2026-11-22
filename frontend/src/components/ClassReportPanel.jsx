@@ -112,6 +112,21 @@ export default function ClassReportPanel() {
                 <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Chưa đủ dữ liệu: cần ít nhất 3 học sinh trả lời cùng một câu.</p>
               )}
 
+              <h3 className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">Học sinh tự đánh giá chưa vững</h3>
+              {report.self_assessment_flags?.length ? (
+                <ul className="space-y-2">
+                  {report.self_assessment_flags.map((flag) => (
+                    <li key={`${flag.student_id}-${flag.lesson_id}-${flag.objective}`} className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                      <p className="text-sm font-semibold text-slate-900">{flag.name}{flag.class_name ? ` · ${flag.class_name}` : ''}</p>
+                      <p className="mt-1 text-sm text-slate-800">{flag.lesson_title}: {flag.objective}</p>
+                      {flag.note && <p className="mt-1 text-xs text-slate-600">Học sinh ghi: “{flag.note}”</p>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Chưa có học sinh nào tự đánh giá một ý chính là “chưa vững”.</p>
+              )}
+
               <h3 className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">Hoàn thành theo bài</h3>
               {report.lessons.length ? (
                 <div className="overflow-x-auto">

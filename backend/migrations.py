@@ -86,6 +86,13 @@ def run_startup_migrations(engine):
             "response_mode VARCHAR(30) DEFAULT 'fallback'",
         )
         _add_column_if_missing(connection, inspector, "chat_history", "feedback", "feedback VARCHAR(20)")
+        _add_column_if_missing(connection, inspector, "assignments", "rubric", "rubric JSON")
+        for column, ddl in (
+            ("rubric_levels", "rubric_levels JSON"),
+            ("self_assessment_levels", "self_assessment_levels JSON"),
+            ("self_assessment_note", "self_assessment_note TEXT DEFAULT ''"),
+        ):
+            _add_column_if_missing(connection, inspector, "assignment_submissions", column, ddl)
         _add_column_if_missing(connection, inspector, "chat_history", "feedback_note", "feedback_note TEXT")
         _add_column_if_missing(
             connection,

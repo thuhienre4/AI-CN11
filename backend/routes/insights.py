@@ -17,6 +17,7 @@ from auth import (
     teacher_class_names,
 )
 from database import get_db
+from assessment import NEEDS_SUPPORT, SELF_ASSESSMENT_EVENT
 from journey import build_journey, local_day
 from models import LearningEvent, Lesson, LessonProgress, Question, QuestionOption, QuizResult, User
 
@@ -202,6 +203,41 @@ def _hard_questions(db: Session, student_ids: list[int]) -> list[dict]:
     return rows[:HARD_QUESTION_LIMIT]
 
 
+def _self_assessment_flags(db: Session, students: list) -> list[dict]:
+    """Objectives a student rated "not yet secure" in their latest self-assessment of each lesson."""
+    if not students:
+        return []
+    events = (
+        db.query(LearningEvent)
+        .filter(LearningEvent.user_id.in_([student.id for student in students]),
+                LearningEvent.event_type == SELF_ASSESSMENT_EVENT)
+        .order_by(LearningEvent.id.desc())
+        .all()
+    )
+    latest: dict[tuple[int, int], LearningEvent] = {}
+    for event in events:
+        latest.setdefault((event.user_id, event.lesson_id), event)
+    titles = {lesson.id: lesson.title for lesson in db.query(Lesson).filter(Lesson.id.in_({key[1] for key in latest})).all()}
+    names = {student.id: student for student in students}
+    flags = []
+    for (user_id, lesson_id), event in latest.items():
+        payload = event.payload if isinstance(event.payload, dict) else {}
+        for rating in payload.get("ratings") or []:
+            if isinstance(rating, dict) and rating.get("level") == NEEDS_SUPPORT:
+                student = names[user_id]
+                flags.append({
+                    "student_id": user_id,
+                    "name": student.full_name or student.username,
+                    "class_name": student.student_class or "",
+                    "lesson_id": lesson_id,
+                    "lesson_title": titles.get(lesson_id, f"Bài {lesson_id}"),
+                    "objective": str(rating.get("objective", ""))[:300],
+                    "note": str(payload.get("note", ""))[:1000],
+                    "rated_at": event.created_at.isoformat() + "Z" if event.created_at else None,
+                })
+    return sorted(flags, key=lambda flag: (flag["class_name"], flag["name"], flag["lesson_id"]))
+
+
 def build_class_report(db: Session, scope: Optional[set[str]]) -> dict:
     students = _class_students(db, scope)
     student_ids = [student.id for student in students]
@@ -257,6 +293,9 @@ def build_class_report(db: Session, scope: Optional[set[str]]) -> dict:
         }
         for lesson_id, stat in sorted(lesson_stats.items())
     ]
+    flags = _self_assessment_flags(db, students)
+    for row in student_rows:
+        row["objectives_need_support"] = sum(1 for flag in flags if flag["student_id"] == row["student_id"])
     active = sum(1 for row in student_rows if row["lessons_started"] > 0)
     return {
         "generated_at": datetime.utcnow().isoformat() + "Z",
@@ -272,6 +311,7 @@ def build_class_report(db: Session, scope: Optional[set[str]]) -> dict:
         "students": student_rows,
         "lessons": lesson_rows,
         "hard_questions": _hard_questions(db, student_ids),
+        "self_assessment_flags": flags,
     }
 
 
@@ -307,7 +347,8 @@ def download_class_report(
     writer = csv.writer(buffer)
     writer.writerow(
         ["Họ tên", "Lớp", "Bài đã bắt đầu", "Bài đã hoàn thành", "Điểm kiểm tra nhanh cao nhất (trung bình)",
-         "Số lượt kiểm tra", "Thời gian học (phút)", "Hoạt động gần nhất (UTC)", "Điểm kinh nghiệm", "Cấp độ"]
+         "Số lượt kiểm tra", "Thời gian học (phút)", "Hoạt động gần nhất (UTC)", "Điểm kinh nghiệm", "Cấp độ",
+         "Mục tiêu tự đánh giá chưa vững"]
     )
     for row in report["students"]:
         writer.writerow(
@@ -322,6 +363,7 @@ def download_class_report(
                 (row["last_activity_at"] or "")[:16].replace("T", " "),
                 row["xp"],
                 row["level"],
+                row["objectives_need_support"],
             ]
         )
     # The byte-order mark makes Excel read Vietnamese text as UTF-8

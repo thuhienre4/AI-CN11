@@ -136,6 +136,11 @@ export const quizAPI = {
 }
 
 // Chat
+export const assessmentAPI = {
+  getSelfAssessment: (lessonId) => api.get(`/api/assessment/lessons/${lessonId}/self-assessment`),
+  saveSelfAssessment: (lessonId, data) => api.post(`/api/assessment/lessons/${lessonId}/self-assessment`, data),
+}
+
 export const chatAPI = {
   workspaceLessons: () => api.get('/api/ai-workspace/lessons'),
   generate: (data) => api.post('/api/ai-workspace/generate', data, { timeout: 120000 }),
@@ -196,6 +201,7 @@ export const classroomAPI = {
   createAssignment: (data) => api.post('/api/classroom/assignments', data),
   listSubmissions: (assignmentId) =>
     api.get(`/api/classroom/assignments/${assignmentId}/submissions`),
+  mySubmissions: () => api.get('/api/classroom/my-submissions'),
   gradeSubmission: (submissionId, data) =>
     api.patch(`/api/classroom/submissions/${submissionId}/grade`, data),
   submitAssignment: (assignmentId, formData) =>

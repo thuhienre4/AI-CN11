@@ -139,4 +139,5 @@ def test_the_csv_export_opens_in_excel_and_cannot_carry_a_formula(api):
     names = [row[0] for row in rows[1:]]
     assert "'=Bình" in names and "An" in names
     an = next(row for row in rows[1:] if row[0] == "An")
-    assert an[1:7] == ["11A1", "1", "1", "100.0", "1", "10"] and an[8:] == ["95", "1"]
+    # The last column counts objectives the student rated "not yet secure" in a self-assessment
+    assert an[1:7] == ["11A1", "1", "1", "100.0", "1", "10"] and an[8:] == ["95", "1", "0"]

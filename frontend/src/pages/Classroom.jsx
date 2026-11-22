@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { sampleCourses, sampleLessons } from '../data/courseCatalog'
 import ClassReportPanel from '../components/ClassReportPanel'
+import RubricEditor from '../components/assessment/RubricEditor'
+import RubricLevelPicker from '../components/assessment/RubricLevelPicker'
+import { SubmissionGrader, SubmissionResult } from '../components/assessment/SubmissionAssessment'
+import { cleanRubric, levelsComplete } from '../utils/assessment'
 import TeacherAnalyticsPanel from '../components/TeacherAnalyticsPanel'
 import { classroomAPI, isBackendUnavailable } from '../services/api'
 import { useAuthStore } from '../store'
@@ -168,6 +172,7 @@ export default function Classroom() {
     lessonId: '',
     dueAt: '',
     targetClass: '',
+    rubric: [],
   })
   const [materialForm, setMaterialForm] = useState({
     title: '',
@@ -177,7 +182,7 @@ export default function Classroom() {
   })
   const [selectedMaterialFile, setSelectedMaterialFile] = useState(null)
   const [isUploadingMaterial, setIsUploadingMaterial] = useState(false)
-  const [submissionForm, setSubmissionForm] = useState({ content: '', file: null })
+  const [submissionForm, setSubmissionForm] = useState({ content: '', file: null, selfLevels: [], selfNote: '' })
   const [isSubmittingAssignment, setIsSubmittingAssignment] = useState(false)
   const [materials, setMaterials] = useState([])
   const [materialSearchTerm, setMaterialSearchTerm] = useState('')
@@ -345,10 +350,12 @@ export default function Classroom() {
     if (!assignmentId) return
     const localSubmissions = readLocalSubmissions(assignmentId)
     try {
-      const response = await classroomAPI.listSubmissions(assignmentId)
+      // A student reads only their own submissions, with the teacher's grading
+      const response = isTeacher ? await classroomAPI.listSubmissions(assignmentId) : await classroomAPI.mySubmissions()
+      const serverSubmissions = asList(response.data).filter((item) => isTeacher || item.assignment_id === assignmentId)
       setSubmissionsByAssignment((prev) => ({
         ...prev,
-        [assignmentId]: [...localSubmissions, ...asList(response.data)],
+        [assignmentId]: [...localSubmissions, ...serverSubmissions],
       }))
     } catch (error) {
       if (isLocalAuthError(error) || isBackendUnavailable(error)) {
@@ -394,6 +401,7 @@ export default function Classroom() {
       due_at: assignmentForm.dueAt ? new Date(assignmentForm.dueAt).toISOString() : null,
       created_by: user?.full_name || user?.username || 'Giáo viên',
       created_by_user_id: user?.id || null,
+      rubric: cleanRubric(assignmentForm.rubric).length ? cleanRubric(assignmentForm.rubric) : null,
     }
 
     try {
@@ -402,7 +410,7 @@ export default function Classroom() {
         target_class: targetClass,
       })
       if (response?.data?.id) saveAssignmentTargetClass(response.data.id, targetClass)
-      setAssignmentForm({ title: '', description: '', courseId: '', lessonId: '', dueAt: '', targetClass: '' })
+      setAssignmentForm({ title: '', description: '', courseId: '', lessonId: '', dueAt: '', targetClass: '', rubric: [] })
       await loadClassroom()
       toast.success('Đã tạo nhiệm vụ nộp bài')
     } catch (error) {
@@ -420,7 +428,7 @@ export default function Classroom() {
         saveLocalAssignment(localAssignment)
         setAssignments((prev) => [localAssignment, ...prev])
         setActiveAssignmentId(localAssignment.id)
-        setAssignmentForm({ title: '', description: '', courseId: '', lessonId: '', dueAt: '', targetClass: '' })
+        setAssignmentForm({ title: '', description: '', courseId: '', lessonId: '', dueAt: '', targetClass: '', rubric: [] })
         toast.success('Đã tạo nhiệm vụ cho lớp trong chế độ thử nghiệm')
         return
       }
@@ -499,9 +507,13 @@ export default function Classroom() {
       const formData = new FormData()
       formData.append('student_name', studentName)
       formData.append('content', submissionForm.content)
+      if (activeAssignment?.rubric?.length && levelsComplete(activeAssignment.rubric, submissionForm.selfLevels)) {
+        formData.append('self_assessment', JSON.stringify(submissionForm.selfLevels))
+        formData.append('self_assessment_note', submissionForm.selfNote)
+      }
       if (submissionForm.file) formData.append('file', submissionForm.file)
       await classroomAPI.submitAssignment(submissionAssignmentId, formData)
-      setSubmissionForm({ content: '', file: null })
+      setSubmissionForm({ content: '', file: null, selfLevels: [], selfNote: '' })
       await loadSubmissions(submissionAssignmentId)
       await loadClassroom()
       toast.success('Đã nộp bài')
@@ -520,7 +532,7 @@ export default function Classroom() {
           is_local: true,
         }
         saveLocalSubmission(submissionAssignmentId, localSubmission)
-        setSubmissionForm({ content: '', file: null })
+        setSubmissionForm({ content: '', file: null, selfLevels: [], selfNote: '' })
         setSubmissionsByAssignment((prev) => ({
           ...prev,
           [submissionAssignmentId]: [localSubmission, ...(prev[submissionAssignmentId] || [])],
@@ -740,6 +752,10 @@ export default function Classroom() {
                 onChange={(event) => setAssignmentForm((prev) => ({ ...prev, targetClass: event.target.value }))}
                 placeholder="Lớp nhận nhiệm vụ, VD: 11A1. Bỏ trống = tất cả lớp"
                 className="w-full rounded-md border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
+              />
+              <RubricEditor
+                value={assignmentForm.rubric}
+                onChange={(rubric) => setAssignmentForm((prev) => ({ ...prev, rubric }))}
               />
                 <button type="submit" className="primary-button w-full">Giao nhiệm vụ</button>
               </form>
@@ -1023,6 +1039,28 @@ export default function Classroom() {
                             Đã chọn: {submissionForm.file.name} · {formatFileSize(submissionForm.file.size)}
                           </p>
                         )}
+                        {activeAssignment.rubric?.length > 0 && (
+                          <fieldset className="rounded-md border border-sky-100 bg-sky-50/60 p-3">
+                            <legend className="px-1 text-sm font-bold text-slate-900">Tự đánh giá bài làm trước khi nộp</legend>
+                            <p className="mb-2 text-xs text-slate-600">
+                              Đối chiếu bài làm với từng tiêu chí giáo viên đặt ra. Giáo viên sẽ thấy em tự đánh giá thế nào.
+                            </p>
+                            <RubricLevelPicker
+                              rubric={activeAssignment.rubric}
+                              levels={submissionForm.selfLevels}
+                              onChange={(selfLevels) => setSubmissionForm((prev) => ({ ...prev, selfLevels }))}
+                              name="self-assessment"
+                            />
+                            <textarea
+                              value={submissionForm.selfNote}
+                              onChange={(event) => setSubmissionForm((prev) => ({ ...prev, selfNote: event.target.value }))}
+                              placeholder="Điều em làm tốt nhất và điều em muốn cải thiện"
+                              maxLength={1000}
+                              rows="2"
+                              className="mt-2 w-full rounded-md border-slate-300 px-3 py-2 text-sm"
+                            />
+                          </fieldset>
+                        )}
                         <button type="submit" disabled={isSubmittingAssignment} className="primary-button disabled:opacity-60">
                           {isSubmittingAssignment ? 'Đang nộp...' : 'Nộp bài'}
                         </button>
@@ -1061,6 +1099,19 @@ export default function Classroom() {
                                   {submission.is_local ? ' · Thử nghiệm cục bộ' : ''}
                                 </p>
                               )}
+                              {!submission.is_local && (isTeacher ? (
+                                <SubmissionGrader
+                                  key={`${submission.id}-${submission.graded_at || ''}`}
+                                  submission={submission}
+                                  rubric={activeAssignment.rubric}
+                                  onGraded={(graded) => setSubmissionsByAssignment((prev) => ({
+                                    ...prev,
+                                    [graded.assignment_id]: asList(prev[graded.assignment_id]).map((item) => (item.id === graded.id ? graded : item)),
+                                  }))}
+                                />
+                              ) : (
+                                <SubmissionResult submission={submission} rubric={activeAssignment.rubric} />
+                              ))}
                             </div>
                           ))}
                         </div>

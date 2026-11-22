@@ -376,6 +376,8 @@ class Assignment(Base):
     due_at = Column(DateTime, nullable=True)
     created_by = Column(String(100), default="Giáo viên")
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    # Assessment criteria: [{"name", "description", "points"}]; each is graded on the four RUBRIC_LEVELS
+    rubric = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -398,6 +400,10 @@ class AssignmentSubmission(Base):
     file_checksum = Column(String(64), nullable=True, index=True)
     score = Column(Float, nullable=True)
     feedback = Column(Text, default="")
+    # One level per rubric criterion: the teacher's grading and the student's own rating before submitting
+    rubric_levels = Column(JSON, nullable=True)
+    self_assessment_levels = Column(JSON, nullable=True)
+    self_assessment_note = Column(Text, default="")
     graded_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     graded_at = Column(DateTime, nullable=True)
     submitted_at = Column(DateTime, default=datetime.utcnow, index=True)
@@ -420,3 +426,4 @@ class QuizDesign(Base):
     questions = Column(Text, nullable=False, default="[]")  # JSON list of {text, options, correct, seconds, explanation}
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, index=True)
+
