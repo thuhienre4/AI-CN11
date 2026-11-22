@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { sampleCourses, sampleLessons } from '../data/courseCatalog'
 import ClassReportPanel from '../components/ClassReportPanel'
+import GblExperimentPanel from '../components/GblExperimentPanel'
 import RubricEditor from '../components/assessment/RubricEditor'
 import RubricLevelPicker from '../components/assessment/RubricLevelPicker'
 import { SubmissionGrader, SubmissionResult } from '../components/assessment/SubmissionAssessment'
@@ -656,6 +657,7 @@ export default function Classroom() {
 
       {isTeacher && !isLocalSession() && <TeacherAnalyticsPanel />}
       {isTeacher && !isLocalSession() && <ClassReportPanel />}
+      {isTeacher && !isLocalSession() && <GblExperimentPanel />}
 
       <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
         <aside className="min-w-0 space-y-6">

@@ -28,6 +28,7 @@ import {
   formatFileSize,
   readReferenceMaterials,
 } from '../utils/referenceMaterials'
+import { getChapterGame } from '../data/chapterGames'
 
 const toArray = (value, keys = []) => {
   if (Array.isArray(value)) return value
@@ -511,6 +512,19 @@ export default function CourseDetail() {
               )}
             </div>
           </div>
+
+          {getChapterGame(courseId)?.rounds.length > 0 && (
+            <div className="rounded-lg border border-violet-200 bg-violet-50 p-5">
+              <h3 className="font-bold text-violet-950">Học qua trò chơi</h3>
+              <p className="mt-2 text-sm leading-6 text-violet-900">
+                {getChapterGame(courseId).rounds.length} vòng sắp xếp quy trình và ghép nối theo mô hình 3D của chương,
+                kèm bài kiểm tra trước và sau để thấy mình tiến bộ bao nhiêu.
+              </p>
+              <Link to={`/courses/${courseId}/game`} className="primary-button mt-4 w-full justify-center">
+                Vào trò chơi của chương
+              </Link>
+            </div>
+          )}
 
           {chapterAssessments.length > 0 && (
             <div className="rounded-lg border border-blue-200 bg-blue-50 p-5">

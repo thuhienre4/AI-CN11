@@ -427,3 +427,45 @@ class QuizDesign(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, index=True)
 
+
+class ChapterTestAttempt(Base):
+    """Pre-test or post-test of a chapter in a game-based learning trial; one of each per student and chapter."""
+    __tablename__ = "chapter_test_attempts"
+    __table_args__ = (UniqueConstraint("user_id", "course_id", "phase", name="uq_chapter_test_phase"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, nullable=False, index=True)
+    phase = Column(String(10), nullable=False)  # pre, post
+    score = Column(Float, nullable=False)  # 0-100
+    correct = Column(Integer, nullable=False)
+    total = Column(Integer, nullable=False)
+    answers = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class GameSession(Base):
+    """One finished play of a chapter game."""
+    __tablename__ = "game_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    course_id = Column(Integer, nullable=False, index=True)
+    score = Column(Float, nullable=False)
+    max_score = Column(Float, nullable=False)
+    duration_seconds = Column(Integer, default=0)
+    rounds = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class GblClassGroup(Base):
+    """Which arm of the trial a class is in for one chapter: experimental (plays the game) or control."""
+    __tablename__ = "gbl_class_groups"
+    __table_args__ = (UniqueConstraint("course_id", "class_name", name="uq_gbl_class_group"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(Integer, nullable=False, index=True)
+    class_name = Column(String(50), nullable=False)
+    group = Column(String(20), nullable=False)  # experimental, control
+    set_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

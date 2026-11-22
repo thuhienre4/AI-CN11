@@ -136,6 +136,17 @@ export const quizAPI = {
 }
 
 // Chat
+export const gblAPI = {
+  status: (courseId) => api.get(`/api/gbl/chapters/${courseId}/status`),
+  test: (courseId) => api.get(`/api/gbl/chapters/${courseId}/test`),
+  submitTest: (courseId, data) => api.post(`/api/gbl/chapters/${courseId}/test`, data),
+  recordGame: (courseId, data) => api.post(`/api/gbl/chapters/${courseId}/game-sessions`, data),
+  setGroup: (data) => api.put('/api/gbl/groups', data),
+  report: (courseId, className) => api.get('/api/gbl/report', { params: { course_id: courseId, class_name: className || undefined } }),
+  reportCsv: (courseId, className) =>
+    api.get('/api/gbl/report.csv', { params: { course_id: courseId, class_name: className || undefined }, responseType: 'blob' }),
+}
+
 export const assessmentAPI = {
   getSelfAssessment: (lessonId) => api.get(`/api/assessment/lessons/${lessonId}/self-assessment`),
   saveSelfAssessment: (lessonId, data) => api.post(`/api/assessment/lessons/${lessonId}/self-assessment`, data),

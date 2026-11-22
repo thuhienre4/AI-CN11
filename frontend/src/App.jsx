@@ -44,6 +44,7 @@ const AccountVerification = lazyPage(() => import('./pages/AccountVerification')
 const Quiz = lazyPage(() => import('./pages/Quiz'))
 const PersonalProgress = lazyPage(() => import('./pages/PersonalProgress'))
 const ChapterTests = lazyPage(() => import('./pages/ChapterTests'))
+const ChapterGame = lazyPage(() => import('./pages/ChapterGame'))
 const Classroom = lazyPage(() => import('./pages/Classroom'))
 const GameRoomStudio = lazyPage(() => import('./pages/GameRoomStudio'))
 const MaterialsLibrary = lazyPage(() => import('./pages/MaterialsLibrary'))
@@ -375,6 +376,14 @@ function App() {
           />
           {/* The system-diagram tool was replaced by quiz rooms; old links land there */}
           <Route path="/design-lab" element={<Navigate to="/game-rooms" replace />} />
+          <Route
+            path="/courses/:courseId/game"
+            element={
+              <ProtectedRoute>
+                <ChapterGame />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/courses/:courseId/chapter-tests"
             element={
