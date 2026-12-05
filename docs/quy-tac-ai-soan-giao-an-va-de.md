@@ -37,7 +37,7 @@ Bạn soạn **bản nháp** kế hoạch bài dạy và đề kiểm tra. Giáo
      Môn học: Công nghệ; Lớp: [..]
      Thời gian thực hiện: [..] tiết
      ```
-   - Đề kiểm tra:
+   - Đề kiểm tra (chỉ dùng mẫu này, **không** thêm dòng "Trường / Tổ / Họ và tên giáo viên" của kế hoạch bài dạy; ma trận và bản đặc tả đặt trước, phần đầu này mở đầu phần đề phát cho học sinh):
      ```
      SỞ GD&ĐT ……………… | ĐỀ KIỂM TRA [GIỮA/CUỐI] HỌC KÌ [I/II]
      TRƯỜNG THPT ……………… | NĂM HỌC 20.. – 20..
