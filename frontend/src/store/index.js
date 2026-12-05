@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { registrationErrorMessage } from '../utils/apiErrors'
-import { authAPI, coursesAPI, lessonsAPI } from '../services/api'
+import { HAS_SERVER, authAPI, coursesAPI, lessonsAPI } from '../services/api'
 import { canHashLocally, checkLocalPassword, findLocalUser, hashPassword, readLocalUsers, writeLocalUsers } from '../utils/localAccounts'
 import { passwordProblem } from '../utils/passwordRules'
 
@@ -177,6 +177,11 @@ export const useAuthStore = create((set, get) => ({
         error.response.status === 404 ||
         error.response.status >= 500
 
+      if (backendUnavailable && HAS_SERVER) {
+        const message = 'Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại sau ít phút.'
+        set({ error: message, isLoading: false })
+        return { success: false, error: message }
+      }
       if (backendUnavailable) {
         const result = (await loginLocalUser(username, password, role)) ?? (await loginOfflineDemoUser(username, password, role))
         if (!result.success) {
@@ -233,6 +238,11 @@ export const useAuthStore = create((set, get) => ({
         error.response.status === 404 ||
         error.response.status >= 500
 
+      if (backendUnavailable && HAS_SERVER) {
+        const message = 'Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại sau ít phút.'
+        set({ error: message, isLoading: false })
+        return { success: false, error: message }
+      }
       if (backendUnavailable) {
         const result = await saveLocalRegistration({
           username,

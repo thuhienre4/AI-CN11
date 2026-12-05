@@ -24,9 +24,9 @@ async function register(page, { role, username, fullName, studentClass = '', inv
   }
 }
 
-async function login(page, username, role = 'student') {
+// One form for every role: the server knows which role an account has
+async function login(page, username) {
   if (!page.url().includes('/login')) await page.goto('/login')
-  if (role === 'teacher') await page.getByRole('button', { name: 'Giáo viên' }).click()
   await page.fill('#username', username)
   await page.fill('#password', PASSWORD)
   await page.click('button[type="submit"]')
@@ -92,9 +92,8 @@ test('a school invite code verifies a teacher at once, and the reviewer sees the
   // A teacher without a code fills in the profile: the administrator sees it next to the decision
   const profiled = `gvp${run}`
   await register(page, { role: 'teacher', username: profiled, fullName: 'Cô Hồ sơ' })
-  // An administrator signs in through the teacher tab of the form
+  // An administrator signs in through the same form as everyone
   await page.goto('/login')
-  await page.getByRole('button', { name: 'Giáo viên' }).click()
   await page.fill('#username', E2E_ADMIN.username)
   await page.fill('#password', E2E_ADMIN.password)
   await page.click('button[type="submit"]')

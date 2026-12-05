@@ -13,9 +13,9 @@ export const QUICK_START = {
     'Học trên mô hình, làm Kiểm tra nhanh, xem Tiến độ để biết việc tiếp theo.',
   ],
   teacher: [
-    'Đăng kí với vai trò Giáo viên và chờ quản trị viên xác minh.',
+    'Đăng kí với vai trò Giáo viên bằng mã mời của trường, hoặc điền hồ sơ rồi xác minh bằng email trường hay đồng nghiệp.',
     'Tạo mã lớp ở trang Xác minh, gửi mã cho học sinh.',
-    'Dùng Lớp học để giao nhiệm vụ, Phòng quiz để thi đua, Tiến độ để theo dõi.',
+    'Soạn bài, tạo đề trong Không gian AI; dùng Lớp học, Phòng quiz và Tiến độ để dạy và theo dõi.',
   ],
 }
 
@@ -101,13 +101,15 @@ export const GUIDE_TASKS = {
     },
     {
       id: 'tutor',
-      title: 'Hỏi trợ lí học tập',
+      title: 'Hỏi gia sư AI',
       to: '/ai-workspace',
       linkLabel: 'Mở Không gian AI',
       steps: [
-        'Hỏi trong trang bài học để trợ lí biết em đang học bài nào.',
-        'Trợ lí gợi ý cách nghĩ thay vì giải hộ; hãy tự làm rồi hỏi lại khi cần.',
-        'Câu trả lời có nhãn “Phản hồi dự phòng” là nội dung soạn sẵn khi chưa kết nối được AI; đối chiếu lại với sách.',
+        'Mở bài học rồi bấm hỏi trợ lí, để AI biết em đang học bài nào.',
+        'Chọn mức hỗ trợ: “Gợi ý”, “Gợi ý thêm”, “Xem lời giải”. Lời giải đầy đủ mở sau khi em đã tự thử ít nhất 2 lượt.',
+        'Mỗi ngày có số lượt hỏi giới hạn (hiện ở góc khung chat). Khi lớp đang kiểm tra, giáo viên có thể khóa AI.',
+        'Thấy câu trả lời sai, bấm “Báo sai kiến thức”: giáo viên sẽ rà soát và ghi lại kiến thức đúng.',
+        'Không nhập họ tên, số điện thoại, địa chỉ; AI có thể sai, hãy đối chiếu với sách giáo khoa.',
       ],
     },
   ],
@@ -118,8 +120,10 @@ export const GUIDE_TASKS = {
       to: '/register',
       linkLabel: 'Đăng kí',
       steps: [
-        'Đăng kí với vai trò Giáo viên. Khi chưa được quản trị viên xác minh, tài khoản chưa có công cụ giáo viên và chưa xem được dữ liệu lớp.',
-        'Sau khi được xác minh, mục “Xác minh” xuất hiện trên thanh điều hướng.',
+        'Có Mã mời giáo viên của trường: nhập khi đăng kí, tài khoản được xác minh ngay và nhận lớp nhà trường đã gán.',
+        'Chưa có mã: điền trường, môn dạy. Trong lúc chờ vẫn dùng Không gian AI để soạn bài; lớp và dữ liệu học sinh mở sau khi xác minh.',
+        'Xác minh nhanh ở trang Tài khoản: nhận mã 6 số qua email trường, hoặc nhờ 2 giáo viên đã xác minh cùng trường bấm xác nhận.',
+        'Yêu cầu chờ quá 14 ngày tự hết hạn. Sau khi được xác minh, menu hiện “Giáo viên ✓” và mục “Xác minh”.',
       ],
     },
     {
@@ -186,10 +190,68 @@ export const GUIDE_TASKS = {
         'Mở xem trực tiếp hoặc bấm “Tải” để dùng khi không có mạng.',
       ],
     },
+    {
+      id: 'ai-drafts',
+      title: 'Soạn kế hoạch bài dạy và đề kiểm tra bằng AI',
+      to: '/ai-workspace',
+      linkLabel: 'Mở Không gian AI',
+      steps: [
+        'Chọn “Soạn bài” hoặc “Tạo đề”, chọn bài học, bấm một mẫu yêu cầu (1 tiết, Giữa kì CV 7991, Ôn thi tốt nghiệp…) rồi sửa cho phù hợp.',
+        'Kế hoạch bài dạy theo Phụ lục IV – CV 5512; đề theo CV 7991 gồm ma trận, bản đặc tả, đề, đáp án và hướng dẫn chấm.',
+        'Thông số khác mặc định (số câu, thời gian, tỉ lệ mức độ, có trả lời ngắn) thì ghi luôn vào yêu cầu.',
+        'Xem ở “Xem trước”, sửa ở “Chỉnh sửa”, đọc mục “GV cần kiểm tra”, tick xác nhận đã rà soát rồi bấm “Tải Word (.doc)”.',
+      ],
+    },
+    {
+      id: 'ai-safety',
+      title: 'Khóa AI khi kiểm tra và rà soát câu trả lời',
+      to: '/ai-safety',
+      linkLabel: 'Mở An toàn AI',
+      steps: [
+        'Trước giờ kiểm tra, chọn thời gian rồi bấm “Bắt đầu kiểm tra” cho lớp: học sinh lớp đó không dùng được AI đến hết giờ.',
+        'Mục “Câu trả lời bị báo” liệt kê câu học sinh báo sai; chọn “AI trả lời sai” (ghi kiến thức đúng) hoặc “AI trả lời đúng”.',
+        'Ô số liệu cho biết số lượt dùng AI trong ngày, không có nội dung tin nhắn của học sinh.',
+      ],
+    },
+    {
+      id: 'own-key',
+      title: 'Dùng khóa API Gemini riêng',
+      to: '/account',
+      linkLabel: 'Mở Tài khoản',
+      steps: [
+        'Không bắt buộc. Tạo khóa tại aistudio.google.com/apikey (đăng nhập Google, bấm “Create API key”).',
+        'Vào Tài khoản, mục “Khóa API Gemini riêng”, dán khóa, bấm “Kiểm tra và lưu”.',
+        'Khóa chỉ lưu trên trình duyệt này và không bị giới hạn lượt của trường; chi phí tính vào tài khoản Google của bạn.',
+        'Máy dùng chung: bấm “Xóa khóa” trước khi rời đi. Khóa báo lỗi thì xóa khóa để dùng lại khóa của trường.',
+      ],
+    },
   ],
 }
 
 export const COMMON_TOPICS = [
+  {
+    id: 'sign-in',
+    title: 'Đăng nhập',
+    to: '/login',
+    linkLabel: 'Mở Đăng nhập',
+    steps: [
+      'Học sinh, giáo viên và quản trị viên dùng chung một ô đăng nhập: nhập tên đăng nhập hoặc email và mật khẩu.',
+      'Đang mở một trang thì bị yêu cầu đăng nhập, đăng nhập xong sẽ quay về đúng trang đó.',
+      'Ô báo “Phím Caps Lock đang bật” khi gõ mật khẩu chữ hoa. Sai 5 lần sẽ bị tạm khóa 15 phút.',
+      'Báo “Chưa kết nối được máy chủ”: kiểm tra mạng rồi thử lại; không tạo tài khoản mới.',
+    ],
+  },
+  {
+    id: 'ai-rules',
+    title: 'Quy tắc dùng AI an toàn',
+    steps: [
+      'Mọi câu trả lời của AI có nhãn “Nội dung do AI tạo” và có thể sai: luôn đối chiếu với sách giáo khoa và thầy cô.',
+      'Không nhập họ tên đầy đủ, số điện thoại, địa chỉ, mật khẩu; hệ thống tự che email, số điện thoại, số CCCD.',
+      'Gia sư gợi ý trước, giải sau; không dùng AI để làm hộ bài kiểm tra.',
+      'Khi buồn bã hay bị bắt nạt, AI không trả lời thay người lớn mà hướng dẫn tìm người tin cậy và gọi tổng đài 111.',
+      'Bản nháp giáo án, đề do AI soạn phải được giáo viên rà soát trước khi dùng.',
+    ],
+  },
   {
     id: 'vr',
     title: 'Xem mô hình bằng kính thực tế ảo',
@@ -223,9 +285,12 @@ export const COMMON_TOPICS = [
 ]
 
 export const FAQ = [
+  ['Vì sao AI chỉ đưa gợi ý mà chưa cho lời giải?', 'Gia sư mở lời giải đầy đủ sau khi em đã tự thử ít nhất 2 lượt trong cùng cuộc trò chuyện. Hãy trả lời câu hỏi gợi mở của AI rồi bấm “Xem lời giải”.'],
+  ['AI báo hết lượt hoặc đang khóa?', 'Mỗi tài khoản có số lượt hỏi mỗi ngày, lượt mới có lại sau 0 giờ. “Đang khóa” nghĩa là lớp đang kiểm tra; AI tự mở lại khi hết giờ.'],
+  ['Khóa API riêng báo lỗi “hết tín dụng” hoặc “không hợp lệ”?', 'Kiểm tra lại khóa và thanh toán trên AI Studio, hoặc bấm “Xóa khóa” trong Tài khoản để quay về khóa của trường.'],
   ['Vì sao em không thấy kết quả của mình ở trang giáo viên?', 'Có thể giáo viên chưa xác nhận em thuộc lớp, hoặc máy đang ngoại tuyến và chưa đồng bộ. Kiểm tra dòng thông báo trên đầu trang và kết nối mạng.'],
   ['Mô hình 3D không hiện hoặc chạy chậm?', 'Thử trình duyệt Chrome hoặc Edge bản mới, đóng bớt thẻ, rồi bấm “Góc nhìn chuẩn”. Máy rất cũ có thể không hỗ trợ đồ họa 3D.'],
   ['Không có nút “Xem bằng VR”?', 'Nút chỉ hiện trên trình duyệt hỗ trợ WebXR, thường là trình duyệt của kính thực tế ảo. Trên máy tính và điện thoại, mô hình vẫn dùng bình thường.'],
-  ['Quên mật khẩu thì làm thế nào?', 'Hiện chưa có khôi phục qua email; hãy nhờ giáo viên hoặc quản trị viên hỗ trợ.'],
+  ['Quên mật khẩu thì làm thế nào?', 'Hiện chưa có khôi phục qua email; hãy nhờ giáo viên chủ nhiệm hoặc quản trị viên của trường hỗ trợ.'],
   ['Câu hỏi trong ứng dụng có dùng để kiểm tra lấy điểm được không?', 'Ngân hàng câu hỏi là dữ liệu khởi tạo, chưa được tổ chuyên môn thẩm định; giáo viên nên rà soát trước khi dùng cho bài kiểm tra chính thức.'],
 ]

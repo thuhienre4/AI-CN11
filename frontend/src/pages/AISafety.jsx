@@ -6,6 +6,7 @@ const RATING_LABELS = { incorrect: 'Báo sai kiến thức', inappropriate: 'Kh�
 const VERDICT_LABELS = { wrong: 'AI trả lời sai', ok: 'AI trả lời đúng' }
 const OUTCOME_LABELS = {
   answered: 'Đã trả lời',
+  own_key: 'Dùng khóa API riêng',
   fallback: 'Gợi ý soạn sẵn',
   safety: 'Hướng dẫn an toàn',
   blocked_limit: 'Hết lượt',

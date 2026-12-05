@@ -18,6 +18,10 @@ logger = logging.getLogger(__name__)
 class AITutorError(RuntimeError):
     """Raised when the configured AI provider cannot return a usable answer."""
 
+    def __init__(self, message: str, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+
 
 SYSTEM_INSTRUCTION = """Bạn là gia sư AI môn Công nghệ dành cho học sinh THPT Việt Nam.
 Mục tiêu của bạn là giúp học sinh hiểu bài, không làm bài hộ.
@@ -160,12 +164,14 @@ async def generate_ai_tutor_reply(
     max_output_tokens: int | None = None,
     timeout_seconds: float | None = None,
     temperature: float = 0.4,
+    api_key: str | None = None,
 ) -> str:
     if not settings.enable_chatbot:
         raise AITutorError("AI is disabled")
     if settings.ai_provider.lower() != "gemini":
         raise AITutorError(f"Unsupported AI provider: {settings.ai_provider}")
-    if not settings.ai_api_key:
+    key = api_key or settings.ai_api_key
+    if not key:
         raise AITutorError("Gemini API key is not configured")
 
     base_url = (settings.ai_base_url or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
@@ -197,13 +203,13 @@ async def generate_ai_tutor_reply(
         async with httpx.AsyncClient(timeout=timeout_seconds or settings.ai_timeout_seconds) as client:
             response = await client.post(
                 url,
-                headers={"x-goog-api-key": settings.ai_api_key, "Content-Type": "application/json"},
+                headers={"x-goog-api-key": key, "Content-Type": "application/json"},
                 json=payload,
             )
             response.raise_for_status()
     except httpx.HTTPStatusError as exc:
         logger.warning("Gemini request failed with status %s", exc.response.status_code)
-        raise AITutorError(f"Gemini HTTP {exc.response.status_code}") from exc
+        raise AITutorError(f"Gemini HTTP {exc.response.status_code}", exc.response.status_code) from exc
     except httpx.HTTPError as exc:
         logger.warning("Gemini request failed: %s", exc.__class__.__name__)
         raise AITutorError("Gemini is temporarily unavailable") from exc

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from typing import List, Literal
 
@@ -10,7 +10,7 @@ from auth import ensure_student_scope, get_authenticated_user
 from database import get_db
 from models import ChatHistory, LearningEvent, Lesson, LessonProgress, QuizResult, User
 from schemas import ChatMessageResponse, ChatMessageCreate
-from ai_guard import FEATURE_CHAT, allowance as allowance_for, ensure_ai_allowed, help_level_for, record_usage, tutor_instruction
+from ai_guard import FEATURE_CHAT, allowance as allowance_for, ensure_ai_allowed, personal_key, help_level_for, record_usage, tutor_instruction
 from ai_tutor import (
     SYSTEM_INSTRUCTION,
     LESSON_CONTEXT_FIELDS,
@@ -112,10 +112,12 @@ def update_assistant_progress(
 def create_chat_message(
     user_id: int,
     message_data: ChatMessageCreate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_authenticated_user),
 ):
     """Create a new chat message."""
+    own_key = personal_key(request, current_user)
     ensure_user_scope(db, user_id, current_user)
     # Verify user exists
     user = db.query(User).filter(User.id == user_id).first()
@@ -139,7 +141,7 @@ def create_chat_message(
     question = redaction.text
     # A student in distress needs a person, not a lesson: no limit or test time ever holds this back
     in_crisis = needs_human_support(question)
-    allowance = None if in_crisis else ensure_ai_allowed(db, user, FEATURE_CHAT)
+    allowance = None if in_crisis else ensure_ai_allowed(db, user, FEATURE_CHAT, own_key=bool(own_key))
 
     earlier_turns = 0
     if message_data.session_id:
@@ -182,6 +184,7 @@ def create_chat_message(
                 progress=progress_context,
                 history=history_context,
                 instruction=tutor_instruction(SYSTEM_INSTRUCTION, help_level),
+                api_key=own_key,
             )
         except AITutorError:
             response_mode = "fallback"
@@ -198,7 +201,7 @@ def create_chat_message(
     db.add(chat_message)
     record_usage(
         db, user_id, FEATURE_CHAT,
-        {"gemini": "answered", "fallback": "fallback", "safety": "safety"}[response_mode],
+        "own_key" if own_key and response_mode == "gemini" else {"gemini": "answered", "fallback": "fallback", "safety": "safety"}[response_mode],
     )
     update_assistant_progress(
         db,
@@ -211,7 +214,7 @@ def create_chat_message(
     db.refresh(chat_message)
 
     chat_message.privacy_redacted = redaction.redacted
-    if allowance is not None:
+    if allowance is not None and not own_key:
         chat_message.remaining_today = max(0, allowance.remaining - 1)
     return chat_message
 

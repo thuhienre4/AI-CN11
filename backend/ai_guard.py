@@ -39,6 +39,23 @@ HELP_INSTRUCTIONS = {
 }
 
 
+PERSONAL_KEY_HEADER = "X-Gemini-Key"
+STAFF_ROLES = {"teacher", "admin", "moderator"}
+
+
+def personal_key(request, user: User) -> str | None:
+    """A teacher's own Gemini key, sent with the request and used for that request only (never stored or logged).
+    Students cannot use one: their use stays within the school's rules."""
+    if user.role not in STAFF_ROLES:
+        return None
+    key = (request.headers.get(PERSONAL_KEY_HEADER) or "").strip()
+    if not key:
+        return None
+    if not (20 <= len(key) <= 200) or any(ch.isspace() for ch in key):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Khóa API riêng không đúng định dạng.")
+    return key
+
+
 def local_day_start(now: datetime | None = None) -> datetime:
     """Start of today in Vietnam, expressed in UTC like every stored timestamp."""
     now = now or datetime.utcnow()
@@ -112,8 +129,9 @@ def allowance(db: Session, user: User, feature: str) -> Allowance:
     )
 
 
-def ensure_ai_allowed(db: Session, user: User, feature: str) -> Allowance:
-    """Refuse (and log) a request during the class's test or past the day's allowance."""
+def ensure_ai_allowed(db: Session, user: User, feature: str, own_key: bool = False) -> Allowance:
+    """Refuse (and log) a request during the class's test or past the day's allowance.
+    With the user's own key the school's daily allowance does not apply: the user pays for that use."""
     current = allowance(db, user, feature)
     if current.exam_until:
         record_usage(db, user.id, feature, "blocked_exam")
@@ -123,7 +141,7 @@ def ensure_ai_allowed(db: Session, user: User, feature: str) -> Allowance:
             status_code=status.HTTP_423_LOCKED,
             detail=f"Lớp em đang làm bài kiểm tra nên trợ lý AI tạm khóa khoảng {minutes} phút nữa.",
         )
-    if current.remaining <= 0:
+    if current.remaining <= 0 and not own_key:
         record_usage(db, user.id, feature, "blocked_limit")
         db.commit()
         raise HTTPException(

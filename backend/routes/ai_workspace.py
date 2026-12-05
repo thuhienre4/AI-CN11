@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -13,8 +13,9 @@ from ai_tutor import (
     generate_ai_tutor_reply,
     generate_reply_from_thread,
 )
-from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, record_usage
+from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, personal_key, record_usage
 from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
+from config import settings
 from database import get_db
 from models import Lesson, LessonProgress, User
 from teaching_rules import RULES_VERSION, teacher_rules
@@ -34,6 +35,17 @@ TASKS = {
 TEACHER_TASKS = {"lesson_plan", "assessment", "rubric"}
 
 
+def own_key_problem(error: AITutorError) -> str:
+    """Why the teacher's own key failed, in words that say what to fix."""
+    return {
+        400: "Khóa API riêng không hợp lệ. Kiểm tra lại khóa trong trang Tài khoản.",
+        401: "Khóa API riêng không hợp lệ. Kiểm tra lại khóa trong trang Tài khoản.",
+        403: "Khóa API riêng chưa được phép dùng Gemini API. Bật Gemini API cho project của khóa.",
+        402: "Tài khoản Gemini của khóa riêng đã hết tín dụng. Nạp thêm trên AI Studio hoặc xóa khóa riêng để dùng khóa của trường.",
+        429: "Khóa API riêng đã hết hạn mức tạm thời. Thử lại sau ít phút.",
+    }.get(error.status_code, "Không gọi được Gemini bằng khóa API riêng. Thử lại sau.")
+
+
 class WorkspaceRequest(BaseModel):
     lesson_id: int
     task: Literal["explain", "review", "practice", "lesson_plan", "assessment", "rubric"]
@@ -46,7 +58,7 @@ def list_lessons(db: Session = Depends(get_db), user: User = Depends(get_authent
 
 
 @router.post("/generate")
-def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
+def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
     # A teacher still awaiting verification may draft lessons: drafts reach no student and touch no class data
     if data.task in TEACHER_TASKS and not (can_manage_content(user) or can_draft_as_teacher(user)):
         raise HTTPException(403, "Tác vụ này dành cho giáo viên.")
@@ -55,8 +67,9 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
     # Teaching drafts have their own allowance; a student's tasks share the tutor's
     feature = FEATURE_WORKSPACE if data.task in TEACHER_TASKS else FEATURE_CHAT
     in_crisis = data.task not in TEACHER_TASKS and needs_human_support(redact_personal_data(data.request).text)
+    own_key = personal_key(request, user)
     if not in_crisis:
-        ensure_ai_allowed(db, user, feature)
+        ensure_ai_allowed(db, user, feature, own_key=bool(own_key))
     user_id = user.id
     lesson = db.query(Lesson).filter(Lesson.id == data.lesson_id).first()
     if not lesson:
@@ -108,10 +121,13 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
             timeout_seconds=150 if is_draft else None,
             # Lesson plans and tests follow fixed formats: little variation wanted
             temperature=0.2 if is_draft else 0.4,
+            api_key=own_key,
         )
     except AITutorError as exc:
+        if own_key:
+            raise HTTPException(502, own_key_problem(exc)) from exc
         raise HTTPException(503, "AI hiện chưa sẵn sàng. Vui lòng kiểm tra cấu hình hoặc thử lại sau.") from exc
-    record_usage(db, user_id, feature, "answered")
+    record_usage(db, user_id, feature, "own_key" if own_key else "answered")
     db.commit()
     return {
         "answer": answer,
@@ -121,3 +137,22 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
         "disclosure": disclosure_payload(teacher_draft=is_draft),
         "context": context,
     }
+
+
+@router.post("/check-key")
+def check_personal_key(request: Request, user: User = Depends(get_authenticated_user)):
+    """Try the teacher's own Gemini key with a tiny request; the key is used once and not kept."""
+    own_key = personal_key(request, user)
+    if not own_key:
+        raise HTTPException(422, "Chỉ giáo viên và quản trị viên dùng được khóa API riêng; hãy nhập khóa.")
+    try:
+        generate_reply_from_thread(
+            generate_ai_tutor_reply,
+            "Trả lời đúng một từ: OK",
+            instruction="Chỉ trả lời: OK",
+            max_output_tokens=64,
+            api_key=own_key,
+        )
+    except AITutorError as exc:
+        raise HTTPException(400, own_key_problem(exc)) from exc
+    return {"ok": True, "model": settings.ai_model}

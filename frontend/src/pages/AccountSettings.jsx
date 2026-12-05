@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
+import PersonalAiKey from '../components/PersonalAiKey'
 import TeacherSelfVerification from '../components/TeacherSelfVerification'
 import { authAPI, isBackendUnavailable } from '../services/api'
 import { useAuthStore } from '../store'
@@ -108,6 +109,7 @@ export default function AccountSettings() {
 
       <div className="space-y-4">
         {!offline && <TeacherSelfVerification />}
+        {!offline && ['teacher', 'admin', 'moderator'].includes(user.role) && <PersonalAiKey />}
         <Section title="Dữ liệu hệ thống lưu về bạn">
           <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-slate-700">
             <li>Thông tin tài khoản: tên đăng nhập, họ tên, email, lớp, vai trò.</li>

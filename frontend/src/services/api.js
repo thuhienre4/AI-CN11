@@ -1,6 +1,9 @@
 import axios from 'axios'
+import { PERSONAL_KEY_HEADER, isAiRequest, readPersonalKey } from '../utils/personalAiKey'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? ''
+// A deployment built with a server address. Without one (a static demo), accounts live on the device.
+export const HAS_SERVER = Boolean(API_BASE_URL)
 const APP_BASE_URL = import.meta.env.BASE_URL ?? '/'
 const appPath = (path) => `${APP_BASE_URL.replace(/\/$/, '')}${path}`
 
@@ -17,6 +20,9 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  // A teacher's own Gemini key goes only with AI requests; the server does not store it
+  const ownKey = readPersonalKey()
+  if (ownKey && isAiRequest(config.url)) config.headers[PERSONAL_KEY_HEADER] = ownKey
   return config
 })
 
@@ -158,6 +164,7 @@ export const assessmentAPI = {
 export const chatAPI = {
   workspaceLessons: () => api.get('/api/ai-workspace/lessons'),
   generate: (data) => api.post('/api/ai-workspace/generate', data, { timeout: 180000 }),
+  checkKey: (key) => api.post('/api/ai-workspace/check-key', null, { headers: { 'X-Gemini-Key': key }, timeout: 60000 }),
   message: (userId, data) => api.post(`/api/chat/message?user_id=${userId}`, data),
   status: () => api.get('/api/chat/status'),
   feedback: (messageId, data) => api.post(`/api/chat/message/${messageId}/feedback`, data),
