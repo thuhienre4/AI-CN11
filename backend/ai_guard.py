@@ -1,0 +1,148 @@
+"""Rules that sit in front of every AI request: daily allowance, a class's test time, and how much help
+the tutor may give. A message asking for help in a crisis is never stopped by any of them."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
+from auth import confirmed_class, is_administrator
+from config import settings
+from models import AIUsage, ClassAIPause, User
+
+# Days are counted on the Vietnamese calendar (UTC+7), so the allowance renews at local midnight
+LOCAL_OFFSET = timedelta(hours=7)
+
+FEATURE_CHAT = "chat"
+FEATURE_WORKSPACE = "workspace"
+COUNTED_OUTCOMES = ("answered", "fallback")
+
+HELP_LEVELS = ("hint", "more_hint", "solution")
+# A student sees the full solution only after trying with this many earlier turns in the same conversation
+TURNS_BEFORE_SOLUTION = 2
+
+HELP_INSTRUCTIONS = {
+    "hint": (
+        "MỨC HỖ TRỢ: GỢI Ý. Không đưa đáp án hay lời giải cuối cùng. Chỉ nêu một gợi ý ngắn về khái niệm, "
+        "công thức hoặc bộ phận liên quan, rồi đặt một câu hỏi để học sinh tự làm bước tiếp theo. "
+        "Nếu tin nhắn là một đề bài được dán nguyên văn mà học sinh chưa nêu cách làm, hãy hỏi em đã thử bước nào."
+    ),
+    "more_hint": (
+        "MỨC HỖ TRỢ: GỢI Ý THÊM. Vẫn chưa đưa đáp án cuối cùng. Chỉ ra cụ thể bước tiếp theo, lỗi hay gặp, "
+        "có thể làm mẫu một phần nhỏ; để học sinh tự hoàn thành và tự kiểm tra."
+    ),
+    "solution": (
+        "MỨC HỖ TRỢ: LỜI GIẢI. Học sinh đã tự thử trước đó. Trình bày lời giải đầy đủ từng bước và giải thích vì sao, "
+        "sau đó đưa một câu tương tự để học sinh tự luyện."
+    ),
+}
+
+
+def local_day_start(now: datetime | None = None) -> datetime:
+    """Start of today in Vietnam, expressed in UTC like every stored timestamp."""
+    now = now or datetime.utcnow()
+    local = now + LOCAL_OFFSET
+    return local.replace(hour=0, minute=0, second=0, microsecond=0) - LOCAL_OFFSET
+
+
+def daily_limit(feature: str) -> int:
+    return settings.ai_daily_draft_limit if feature == FEATURE_WORKSPACE else settings.ai_daily_chat_limit
+
+
+def used_today(db: Session, user_id: int, feature: str) -> int:
+    return (
+        db.query(AIUsage)
+        .filter(
+            AIUsage.user_id == user_id,
+            AIUsage.feature == feature,
+            AIUsage.outcome.in_(COUNTED_OUTCOMES),
+            AIUsage.created_at >= local_day_start(),
+        )
+        .count()
+    )
+
+
+def record_usage(db: Session, user_id: int, feature: str, outcome: str) -> None:
+    db.add(AIUsage(user_id=user_id, feature=feature, outcome=outcome))
+
+
+def active_pause(db: Session, user: User) -> ClassAIPause | None:
+    """The test currently running in the student's confirmed class, if any. Staff are never paused."""
+    if user.role != "student":
+        return None
+    class_name = confirmed_class(user)
+    if not class_name:
+        return None
+    return (
+        db.query(ClassAIPause)
+        .filter(ClassAIPause.class_name == class_name, ClassAIPause.paused_until > datetime.utcnow())
+        .first()
+    )
+
+
+@dataclass
+class Allowance:
+    feature: str
+    limit: int
+    used: int
+    exam_until: datetime | None = None
+
+    @property
+    def remaining(self) -> int:
+        return max(0, self.limit - self.used)
+
+    def as_dict(self) -> dict:
+        return {
+            "feature": self.feature,
+            "daily_limit": self.limit,
+            "used_today": self.used,
+            "remaining_today": self.remaining,
+            "exam_mode_until": self.exam_until.isoformat() + "Z" if self.exam_until else None,
+        }
+
+
+def allowance(db: Session, user: User, feature: str) -> Allowance:
+    pause = active_pause(db, user)
+    return Allowance(
+        feature=feature,
+        limit=daily_limit(feature),
+        used=used_today(db, user.id, feature),
+        exam_until=pause.paused_until if pause else None,
+    )
+
+
+def ensure_ai_allowed(db: Session, user: User, feature: str) -> Allowance:
+    """Refuse (and log) a request during the class's test or past the day's allowance."""
+    current = allowance(db, user, feature)
+    if current.exam_until:
+        record_usage(db, user.id, feature, "blocked_exam")
+        db.commit()
+        minutes = max(1, round((current.exam_until - datetime.utcnow()).total_seconds() / 60))
+        raise HTTPException(
+            status_code=status.HTTP_423_LOCKED,
+            detail=f"Lớp em đang làm bài kiểm tra nên trợ lý AI tạm khóa khoảng {minutes} phút nữa.",
+        )
+    if current.remaining <= 0:
+        record_usage(db, user.id, feature, "blocked_limit")
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Em đã dùng hết {current.limit} lượt hỏi AI hôm nay. Lượt mới có lại sau 0 giờ.",
+        )
+    return current
+
+
+def help_level_for(user: User, requested: str | None, earlier_turns: int) -> str:
+    """How much help this answer may give. Staff get full answers; a student starts with hints and reaches
+    the full solution only after trying in the same conversation."""
+    if user.role != "student" or is_administrator(user):
+        return "solution"
+    level = requested if requested in HELP_LEVELS else "hint"
+    if level == "solution" and earlier_turns < TURNS_BEFORE_SOLUTION:
+        return "more_hint"
+    return level
+
+
+def tutor_instruction(base: str, level: str) -> str:
+    return f"{base}\n{HELP_INSTRUCTIONS[level]}"

@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     ai_base_url: Optional[str] = None
     ai_timeout_seconds: float = 30.0
     ai_max_output_tokens: int = 800
+    # Daily allowance per account (Vietnam calendar day). Messages that ask for help in a crisis never count.
+    ai_daily_chat_limit: int = 30
+    ai_daily_draft_limit: int = 20
 
     # Nova3D GraphFlow Service
     nova3d_base_url: str = "https://nova3d.xyz/api"

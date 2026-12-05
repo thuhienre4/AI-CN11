@@ -24,6 +24,12 @@ EngineLab dùng AI để **gợi ý học tập và soạn bản nháp**. AI **k
 | Quyền xoá dữ liệu | Học sinh tự xoá toàn bộ lịch sử trò chuyện với AI. | `DELETE /api/chat/history/{user_id}` |
 | An toàn, bảo vệ trẻ em | Khi câu hỏi có dấu hiệu tự làm hại hoặc bị bắt nạt, hệ thống **không gọi AI** mà trả lời bằng hướng dẫn soạn sẵn: tìm người lớn tin cậy, gọi Tổng đài 111, 113 hoặc 115. Bộ lọc an toàn của Gemini vẫn bật. AI luôn nhắc biện pháp an toàn khi nói về điện, nhiên liệu và máy móc. | `needs_human_support`, `CRISIS_REPLY` |
 | Chống thao túng (prompt injection) | Bộ quy tắc `SAFETY_RULES` được nối vào **mọi** system instruction tại `generate_ai_tutor_reply`, nên không route nào bỏ qua được. Nội dung người dùng được coi là dữ liệu, không phải chỉ dẫn. | `ai_tutor.py` |
+| Giữ năng lực tự học (gia sư gợi mở) | Học sinh chọn mức hỗ trợ: Gợi ý, Gợi ý thêm, Xem lời giải. Máy chủ chỉ cho xem lời giải đầy đủ sau ít nhất 2 lượt hỏi trong cùng cuộc trò chuyện; trước đó AI chỉ gợi ý và hỏi lại. Giáo viên luôn nhận câu trả lời đầy đủ. | `ai_guard.help_level_for`, `HELP_INSTRUCTIONS`, `ChatBot.jsx` |
+| Giới hạn lượt dùng | Mỗi tài khoản 30 lượt hỏi gia sư và 20 bản nháp giáo viên mỗi ngày (theo giờ Việt Nam, đổi được qua `ENGINE_LAB_AI_DAILY_CHAT_LIMIT`, `ENGINE_LAB_AI_DAILY_DRAFT_LIMIT`). Vượt hạn mức trả về 429 kèm lời giải thích. | `ai_guard.ensure_ai_allowed` |
+| AI không hỗ trợ khi đang kiểm tra | Giáo viên bật "Chế độ kiểm tra" cho lớp mình phụ trách (5–240 phút). Trong thời gian đó học sinh của lớp nhận 423 từ gia sư và Không gian AI; hết giờ AI tự mở lại. | `routes/ai_safety.py`, `AISafety.jsx` |
+| Không để quy tắc chặn người cần giúp | Tin nhắn có dấu hiệu khủng hoảng luôn được trả lời bằng hướng dẫn an toàn, kể cả khi hết lượt hay đang kiểm tra. | `routes/chat.py` |
+| Con người rà soát câu trả lời bị báo | Trang "An toàn AI" liệt kê câu trả lời học sinh báo sai/không phù hợp (chỉ của học sinh thuộc lớp mình). Giáo viên kết luận "AI sai" (bắt buộc ghi kiến thức đúng) hoặc "AI đúng"; lưu người và thời điểm rà soát. | `GET/POST /api/ai-safety/flagged` |
+| Nhật ký sử dụng không chứa nội dung | Bảng `ai_usage` chỉ ghi tài khoản, tính năng, kết quả (đã trả lời, dự phòng, an toàn, hết lượt, chặn khi kiểm tra) và thời điểm. Giáo viên xem số liệu trong ngày; dữ liệu bị xoá cùng tài khoản. | `ai_usage`, `GET /api/ai-safety/usage` |
 | Trung thực, không bịa | AI phải phân biệt nội dung trong bài học với ví dụ bổ sung, nói rõ khi không chắc, và không bịa nguồn. | `SYSTEM_INSTRUCTION`, `SAFETY_RULES` |
 
 ## Kiểm thử
@@ -36,8 +42,11 @@ EngineLab dùng AI để **gợi ý học tập và soạn bản nháp**. AI **k
 - Chỉ chủ tài khoản mới gửi được phản hồi và xoá được lịch sử của mình.
 - Bản nháp của giáo viên có nhãn trách nhiệm.
 
+`backend/tests/test_ai_safety.py` kiểm tra mức gợi ý, hạn mức theo ngày, chế độ kiểm tra theo lớp, ngoại lệ cho tin nhắn khủng hoảng và quy trình rà soát của giáo viên.
+
 ## Giới hạn hiện tại
 
 - Bộ phát hiện khủng hoảng dựa trên từ khoá, nên có thể bỏ sót. Nó là lớp bổ sung, không thay được sự quan tâm của giáo viên.
 - Bộ che dữ liệu chưa nhận diện được họ tên và địa chỉ viết tự do.
-- Chưa có trang để giáo viên xem các câu trả lời bị báo lỗi. Dữ liệu đã có trong `chat_history.feedback`.
+- Mức hỗ trợ dựa vào số lượt hỏi trong cuộc trò chuyện, không biết học sinh đã thực sự cố gắng hay chưa; giáo viên vẫn cần nhắc học sinh tự làm.
+- Hạn mức đếm theo từng tài khoản, chưa giới hạn theo địa chỉ mạng.

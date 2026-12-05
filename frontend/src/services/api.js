@@ -168,6 +168,16 @@ export const chatAPI = {
     }),
 }
 
+// Responsible AI controls for teachers
+export const aiSafetyAPI = {
+  examMode: () => api.get('/api/ai-safety/exam-mode'),
+  startExam: (data) => api.post('/api/ai-safety/exam-mode', data),
+  endExam: (className) => api.delete(`/api/ai-safety/exam-mode/${encodeURIComponent(className)}`),
+  flagged: (state = 'open') => api.get('/api/ai-safety/flagged', { params: { state } }),
+  review: (messageId, data) => api.post(`/api/ai-safety/flagged/${messageId}/review`, data),
+  usage: () => api.get('/api/ai-safety/usage'),
+}
+
 // Personalized learning
 export const learningAPI = {
   trackEvent: (userId, data) => api.post(`/api/learning/users/${userId}/events`, data),

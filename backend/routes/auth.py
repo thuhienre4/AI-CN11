@@ -19,6 +19,7 @@ from config import settings
 from database import get_db
 from models import (
     AccountReview,
+    AIUsage,
     AssignmentSubmission,
     ChatHistory,
     LearningEvent,
@@ -282,6 +283,7 @@ async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_
         db.delete(item)
     db.query(AccountReview).filter(AccountReview.user_id == user_id).delete()
     db.query(TeacherProfile).filter(TeacherProfile.user_id == user_id).delete()
+    db.query(AIUsage).filter(AIUsage.user_id == user_id).delete()
     db.delete(user)  # progress, quiz attempts and answers, events and chats go with it
     db.commit()
     for name in stored_files:

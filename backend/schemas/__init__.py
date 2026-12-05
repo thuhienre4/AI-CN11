@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field, ValidationInfo, field_validator
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict, Literal, Optional, List
 from datetime import datetime
 from enum import Enum
 
@@ -259,6 +259,8 @@ class ChatMessageBase(BaseModel):
 
 class ChatMessageCreate(ChatMessageBase):
     client_event_id: Optional[str] = Field(default=None, min_length=8, max_length=80)
+    # The student asks for a hint, a further hint, or the full solution (granted only after trying)
+    help_level: Optional[Literal["hint", "more_hint", "solution"]] = None
 
 
 class ChatMessageResponse(ChatMessageBase):
@@ -267,6 +269,8 @@ class ChatMessageResponse(ChatMessageBase):
     ai_response: Optional[str] = None
     response_mode: str = "fallback"
     feedback: Optional[str] = None
+    help_level: Optional[str] = None
+    remaining_today: Optional[int] = None
     ai_generated: bool = True
     privacy_redacted: bool = False
     created_at: datetime

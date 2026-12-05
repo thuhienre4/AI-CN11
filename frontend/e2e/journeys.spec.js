@@ -114,7 +114,7 @@ test('a school invite code verifies a teacher at once, and the reviewer sees the
   const invited = `gvm${run}`
   await register(page, { role: 'teacher', username: invited, fullName: 'Thầy Mã mời', inviteCode: invite.code })
   const token = await login(page, invited, 'teacher')
-  await expect(page.getByText('Giáo viên · đã xác minh').first()).toBeVisible()
+  await expect(page.getByText('Giáo viên ✓').first()).toBeVisible()
   const me = await (await request.get(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).json()
   expect(me.account_status).toBe('verified')
   expect(me.student_class).toBe('10A3')
@@ -339,4 +339,56 @@ test('a student does a 3D workplace procedure: a skipped safety step is caught, 
   await expect(page.getByText('Hoàn thành ca làm việc')).toBeVisible()
   await expect(page.getByLabel('2 trên 3 sao')).toBeVisible()
   await expect(page.getByText('2 lần thao tác sai hoặc nguy hiểm.', { exact: false })).toBeVisible()
+})
+
+test('a teacher locks the AI during a test, and reviews an answer a student flagged', async ({ page, browser, request }) => {
+  const admin = await (await request.post(`${API}/api/auth/login`, { data: E2E_ADMIN })).json()
+  const adminHeaders = { Authorization: `Bearer ${admin.access_token}` }
+  const className = `AI${run}`.slice(0, 12)
+  const invite = await (await request.post(`${API}/api/accounts/teacher-invites`, {
+    headers: adminHeaders, data: { school_name: 'THPT An toàn AI', classes: className, valid_days: 1, max_uses: 1 },
+  })).json()
+  const teacherName = `gva${run}`
+  const studentName = `hsa${run}`
+  const account = (username, role, extra) => request.post(`${API}/api/auth/register`, {
+    data: { username, email: `${username}@example.com`, password: PASSWORD, full_name: username, role, ...extra },
+  })
+  expect((await account(teacherName, 'teacher', { invite_code: invite.code })).ok()).toBe(true)
+  const student = await (await account(studentName, 'student', { student_class: className })).json()
+  expect((await request.post(`${API}/api/accounts/${student.id}/review`, { headers: adminHeaders, data: { decision: 'approve' } })).ok()).toBe(true)
+
+  // The teacher starts a test for the class from the page
+  await login(page, teacherName, 'teacher')
+  await page.goto('/ai-safety')
+  await page.getByRole('listitem').filter({ hasText: `Lớp ${className}` }).getByRole('button', { name: 'Bắt đầu kiểm tra' }).click()
+  await expect(page.getByText(/AI khóa đến/)).toBeVisible()
+
+  // The student's tutor says it is locked instead of answering
+  const studentContext = await browser.newContext()
+  const studentPage = await studentContext.newPage()
+  await login(studentPage, studentName)
+  await studentPage.goto('/lessons/110601/chat')
+  await expect(studentPage.getByText(/đang làm bài kiểm tra/).first()).toBeVisible()
+  await studentPage.getByPlaceholder(/Hỏi AI/).fill('Kì nén diễn ra thế nào?')
+  await studentPage.getByRole('button', { name: 'Gửi' }).click()
+  await expect(studentPage.getByText(/trợ lý AI tạm khóa khoảng/)).toBeVisible()
+
+  // After the test the student asks again and flags the answer
+  await page.getByRole('button', { name: 'Mở lại AI' }).click()
+  await expect(page.getByText('AI đang mở')).toBeVisible()
+  await studentPage.reload()
+  await studentPage.getByPlaceholder(/Hỏi AI/).fill('Kì nén diễn ra thế nào?')
+  await studentPage.getByRole('button', { name: 'Gửi' }).click()
+  studentPage.once('dialog', (dialog) => dialog.accept('Thiếu vị trí xu páp'))
+  await studentPage.getByRole('button', { name: 'Báo sai kiến thức' }).last().click()
+  await expect(studentPage.getByText('Đã ghi nhận để giáo viên rà soát.')).toBeVisible()
+  await studentContext.close()
+
+  // The teacher sees it with the student's note and records the correct knowledge
+  await page.reload()
+  const flagged = page.getByRole('listitem').filter({ hasText: 'Thiếu vị trí xu páp' })
+  await expect(flagged).toBeVisible()
+  await flagged.getByRole('textbox').fill('Kì nén: hai xu páp đều đóng, pít tông đi lên.')
+  await flagged.getByRole('button', { name: 'AI trả lời sai' }).click()
+  await expect(page.getByText('Không có câu trả lời nào đang chờ rà soát.')).toBeVisible()
 })

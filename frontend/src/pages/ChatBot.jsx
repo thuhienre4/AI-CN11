@@ -217,6 +217,16 @@ const buildTutorReply = (message, lesson) => {
   return 'Trợ lý học tập có thể trả lời về: công nghệ và đời sống, hệ thống kĩ thuật, công nghệ mới, đánh giá công nghệ, bản vẽ kĩ thuật, hình chiếu, hình cắt, CAD và quy trình thiết kế kĩ thuật.'
 }
 
+// How much help the tutor gives. The server grants the full solution only after the student has tried.
+const HELP_LEVELS = [
+  ['hint', 'Gợi ý', 'Một gợi ý để em tự nghĩ tiếp.'],
+  ['more_hint', 'Gợi ý thêm', 'Chỉ rõ bước tiếp theo, vẫn để em tự làm.'],
+  ['solution', 'Xem lời giải', 'Lời giải đầy đủ, mở sau khi em đã thử ít nhất 2 lượt.'],
+]
+const HELP_LABELS = Object.fromEntries(HELP_LEVELS.map(([value, label]) => [value, label]))
+
+const formatTime = (value) => new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+
 export default function ChatBot() {
   const { lessonId } = useParams()
   const user = useAuthStore((state) => state.user)
@@ -224,6 +234,9 @@ export default function ChatBot() {
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [aiStatus, setAiStatus] = useState({ configured: false, provider: 'Gemini', model: '', available: false })
+  const [helpLevel, setHelpLevel] = useState('hint')
+  const [blocked, setBlocked] = useState('')
+  const isStudent = user?.role === 'student'
   const lesson = getSampleLesson(lessonId)
   const messagesEndRef = useRef(null)
 
@@ -279,7 +292,13 @@ export default function ChatBot() {
         session_id: `lesson-${lessonId}`,
         user_message: cleanQuestion,
         client_event_id: localEvent?.client_event_id,
+        help_level: helpLevel,
       })
+      const granted = response.data?.help_level
+      if (typeof response.data?.remaining_today === 'number') {
+        setAiStatus((current) => ({ ...current, remaining_today: response.data.remaining_today }))
+      }
+      setHelpLevel('hint')
       setMessages((prev) => [
         ...prev,
         {
@@ -289,9 +308,18 @@ export default function ChatBot() {
           sender: 'assistant',
           mode: response.data?.response_mode || 'fallback',
           redacted: Boolean(response.data?.privacy_redacted),
+          helpLevel: granted,
+          solutionWithheld: helpLevel === 'solution' && granted && granted !== 'solution',
         },
       ])
-    } catch {
+    } catch (error) {
+      // A test in progress (423) or a used-up allowance (429) is a rule, not an outage: say so, no stand-in answer
+      if ([423, 429].includes(error?.response?.status)) {
+        const detail = error.response.data?.detail || 'Trợ lý AI đang tạm khóa.'
+        setBlocked(detail)
+        setMessages((prev) => [...prev, { id: `assistant-${Date.now()}`, text: detail, sender: 'assistant', mode: 'blocked' }])
+        return
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -412,6 +440,11 @@ export default function ChatBot() {
                       }`}
                     >
                       {msg.text}
+                      {msg.sender === 'assistant' && msg.solutionWithheld && (
+                        <span className="mt-2 block text-xs text-violet-700">
+                          Lời giải đầy đủ sẽ mở sau khi em tự thử thêm. Hãy trả lời câu hỏi gợi mở ở trên trước nhé.
+                        </span>
+                      )}
                       {msg.sender === 'assistant' && msg.redacted && (
                         <span className="mt-2 block text-xs text-amber-700">
                           Thông tin cá nhân trong câu hỏi đã được che trước khi gửi cho AI.
@@ -420,10 +453,12 @@ export default function ChatBot() {
                       {msg.sender === 'assistant' && msg.mode && (
                         <span className="mt-2 block text-[11px] font-bold uppercase tracking-wide opacity-60">
                           {msg.mode === 'gemini'
-                            ? 'Nội dung do AI tạo (Gemini) · cần kiểm chứng'
+                            ? `Nội dung do AI tạo (Gemini)${msg.helpLevel && isStudent ? ` · ${HELP_LABELS[msg.helpLevel]}` : ''} · cần kiểm chứng`
                             : msg.mode === 'safety'
                               ? 'Hướng dẫn an toàn · hãy tìm người lớn hỗ trợ'
-                              : msg.mode === 'offline'
+                              : msg.mode === 'blocked'
+                                ? 'Quy tắc dùng AI'
+                                : msg.mode === 'offline'
                                 ? 'Gợi ý soạn sẵn · ngoại tuyến'
                                 : 'Gợi ý soạn sẵn · AI chưa sẵn sàng'}
                         </span>
@@ -466,6 +501,33 @@ export default function ChatBot() {
             </div>
 
             <form onSubmit={handleSendMessage} className="nova-chat-composer border-t border-slate-200 bg-white p-4">
+              {aiStatus.exam_mode_until && (
+                <p role="status" className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
+                  Lớp em đang làm bài kiểm tra: trợ lý AI tạm khóa đến {formatTime(aiStatus.exam_mode_until)}.
+                </p>
+              )}
+              {isStudent && (
+                <fieldset className="mb-3 flex flex-wrap items-center gap-2">
+                  <legend className="sr-only">Mức hỗ trợ</legend>
+                  <span className="text-xs font-semibold text-slate-600">Em cần:</span>
+                  {HELP_LEVELS.map(([value, label, hint]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      title={hint}
+                      aria-pressed={helpLevel === value}
+                      onClick={() => setHelpLevel(value)}
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${helpLevel === value ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  {typeof aiStatus.remaining_today === 'number' && (
+                    <span className="ml-auto text-xs text-slate-500">Còn {aiStatus.remaining_today}/{aiStatus.daily_limit} lượt hôm nay</span>
+                  )}
+                </fieldset>
+              )}
+              {blocked && !aiStatus.exam_mode_until && <p className="mb-3 text-sm text-amber-800">{blocked}</p>}
               <div className="flex gap-2">
                 <input
                   type="text"

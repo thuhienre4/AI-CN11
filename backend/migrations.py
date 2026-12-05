@@ -94,6 +94,14 @@ def run_startup_migrations(engine):
         ):
             _add_column_if_missing(connection, inspector, "assignment_submissions", column, ddl)
         _add_column_if_missing(connection, inspector, "chat_history", "feedback_note", "feedback_note TEXT")
+        for column, ddl in (
+            ("help_level", "help_level VARCHAR(20)"),
+            ("review_status", "review_status VARCHAR(20)"),
+            ("review_note", "review_note TEXT"),
+            ("reviewed_by_id", "reviewed_by_id INTEGER REFERENCES users(id)"),
+            ("reviewed_at", "reviewed_at DATETIME"),
+        ):
+            _add_column_if_missing(connection, inspector, "chat_history", column, ddl)
         _add_column_if_missing(
             connection,
             inspector,

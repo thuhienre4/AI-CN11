@@ -13,6 +13,7 @@ from ai_tutor import (
     generate_ai_tutor_reply,
     generate_reply_from_thread,
 )
+from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, record_usage
 from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
 from database import get_db
 from models import Lesson, LessonProgress, User
@@ -49,6 +50,12 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
         raise HTTPException(403, "Tác vụ này dành cho giáo viên.")
     if not data.request.strip():
         raise HTTPException(422, "Vui lòng nhập yêu cầu.")
+    # Teaching drafts have their own allowance; a student's tasks share the tutor's
+    feature = FEATURE_WORKSPACE if data.task in TEACHER_TASKS else FEATURE_CHAT
+    in_crisis = data.task not in TEACHER_TASKS and needs_human_support(redact_personal_data(data.request).text)
+    if not in_crisis:
+        ensure_ai_allowed(db, user, feature)
+    user_id = user.id
     lesson = db.query(Lesson).filter(Lesson.id == data.lesson_id).first()
     if not lesson:
         raise HTTPException(404, "Không tìm thấy bài học.")
@@ -73,6 +80,8 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
         "has_content": bool(lesson_context.content or lesson_context.description),
     }
     if not is_draft and needs_human_support(redaction.text):
+        record_usage(db, user_id, feature, "safety")
+        db.commit()
         return {
             "answer": CRISIS_REPLY,
             "is_draft": False,
@@ -93,6 +102,8 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
         )
     except AITutorError as exc:
         raise HTTPException(503, "AI hiện chưa sẵn sàng. Vui lòng kiểm tra cấu hình hoặc thử lại sau.") from exc
+    record_usage(db, user_id, feature, "answered")
+    db.commit()
     return {
         "answer": answer,
         "is_draft": is_draft,

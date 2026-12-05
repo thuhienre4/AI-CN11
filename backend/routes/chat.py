@@ -10,7 +10,9 @@ from auth import ensure_student_scope, get_authenticated_user
 from database import get_db
 from models import ChatHistory, LearningEvent, Lesson, LessonProgress, QuizResult, User
 from schemas import ChatMessageResponse, ChatMessageCreate
+from ai_guard import FEATURE_CHAT, allowance as allowance_for, ensure_ai_allowed, help_level_for, record_usage, tutor_instruction
 from ai_tutor import (
+    SYSTEM_INSTRUCTION,
     LESSON_CONTEXT_FIELDS,
     PROGRESS_CONTEXT_FIELDS,
     USER_CONTEXT_FIELDS,
@@ -132,6 +134,22 @@ def create_chat_message(
                 detail="Lesson not found",
             )
 
+    # Data minimisation: contact details and ID numbers never reach the provider or the database.
+    redaction = redact_personal_data(message_data.user_message)
+    question = redaction.text
+    # A student in distress needs a person, not a lesson: no limit or test time ever holds this back
+    in_crisis = needs_human_support(question)
+    allowance = None if in_crisis else ensure_ai_allowed(db, user, FEATURE_CHAT)
+
+    earlier_turns = 0
+    if message_data.session_id:
+        earlier_turns = (
+            db.query(ChatHistory)
+            .filter(ChatHistory.user_id == user_id, ChatHistory.session_id == message_data.session_id)
+            .count()
+        )
+    help_level = help_level_for(user, message_data.help_level, earlier_turns)
+
     progress = None
     if lesson is not None:
         progress = (
@@ -150,13 +168,8 @@ def create_chat_message(
     history_context = [detached_copy(item, "user_message", "ai_response") for item in recent_history]
     db.rollback()  # the provider can take seconds; do not hold a connection for it
 
-    # Data minimisation: contact details and ID numbers never reach the provider or the database.
-    redaction = redact_personal_data(message_data.user_message)
-    question = redaction.text
-
     response_mode = "gemini"
-    if needs_human_support(question):
-        # A student in distress needs a person, not a lesson: skip the provider entirely.
+    if in_crisis:
         response_mode = "safety"
         ai_response = CRISIS_REPLY
     else:
@@ -168,6 +181,7 @@ def create_chat_message(
                 user=user_context,
                 progress=progress_context,
                 history=history_context,
+                instruction=tutor_instruction(SYSTEM_INSTRUCTION, help_level),
             )
         except AITutorError:
             response_mode = "fallback"
@@ -179,8 +193,13 @@ def create_chat_message(
         user_message=question,
         ai_response=ai_response,
         response_mode=response_mode,
+        help_level=None if in_crisis else help_level,
     )
     db.add(chat_message)
+    record_usage(
+        db, user_id, FEATURE_CHAT,
+        {"gemini": "answered", "fallback": "fallback", "safety": "safety"}[response_mode],
+    )
     update_assistant_progress(
         db,
         user_id,
@@ -192,13 +211,16 @@ def create_chat_message(
     db.refresh(chat_message)
 
     chat_message.privacy_redacted = redaction.redacted
+    if allowance is not None:
+        chat_message.remaining_today = max(0, allowance.remaining - 1)
     return chat_message
 
 
 @router.get("/chat/status")
-def get_chat_status(current_user: User = Depends(get_authenticated_user)):
+def get_chat_status(db: Session = Depends(get_db), current_user: User = Depends(get_authenticated_user)):
     """Report whether the real AI provider is configured without exposing secrets."""
     return {
+        **allowance_for(db, current_user, FEATURE_CHAT).as_dict(),
         "enabled": settings.enable_chatbot,
         "provider": settings.ai_provider,
         "model": settings.ai_model,

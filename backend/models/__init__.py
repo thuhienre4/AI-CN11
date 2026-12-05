@@ -47,7 +47,7 @@ class User(Base):
     courses = relationship("UserCourse", back_populates="user", cascade="all, delete-orphan")
     quiz_attempts = relationship("QuizAttempt", back_populates="user", cascade="all, delete-orphan")
     quiz_results = relationship("QuizResult", back_populates="user", cascade="all, delete-orphan")
-    chat_history = relationship("ChatHistory", back_populates="user", cascade="all, delete-orphan")
+    chat_history = relationship("ChatHistory", back_populates="user", cascade="all, delete-orphan", foreign_keys="ChatHistory.user_id")
     lesson_progress = relationship("LessonProgress", back_populates="user", cascade="all, delete-orphan")
     learning_events = relationship("LearningEvent", back_populates="user", cascade="all, delete-orphan")
     reference_materials = relationship("ReferenceMaterial", back_populates="uploader_user")
@@ -227,10 +227,17 @@ class ChatHistory(Base):
     response_mode = Column(String(30), default="fallback")
     feedback = Column(String(20), nullable=True)
     feedback_note = Column(Text, nullable=True)
+    # How much help the tutor was allowed to give: hint, more_hint or solution
+    help_level = Column(String(20), nullable=True)
+    # A teacher's review of an answer a student flagged: open, wrong (the AI was wrong) or ok
+    review_status = Column(String(20), nullable=True, index=True)
+    review_note = Column(Text, nullable=True)
+    reviewed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationships
-    user = relationship("User", back_populates="chat_history")
+    user = relationship("User", back_populates="chat_history", foreign_keys=[user_id])
 
     def __repr__(self):
         return f"<ChatHistory(id={self.id}, user_id={self.user_id})>"
@@ -295,6 +302,29 @@ class TeacherProfile(Base):
     note = Column(String(500), nullable=False, default="")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class AIUsage(Base):
+    """One request to an AI feature: counts the daily allowance and is the audit trail. No message text is kept."""
+    __tablename__ = "ai_usage"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    feature = Column(String(20), nullable=False)  # chat, workspace
+    outcome = Column(String(30), nullable=False)  # answered, fallback, safety, blocked_limit, blocked_exam
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class ClassAIPause(Base):
+    """A class in a test: its students cannot use the AI until paused_until."""
+    __tablename__ = "class_ai_pauses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    class_name = Column(String(50), unique=True, nullable=False, index=True)
+    paused_until = Column(DateTime, nullable=False)
+    reason = Column(String(200), nullable=False, default="")
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class LessonProgress(Base):
