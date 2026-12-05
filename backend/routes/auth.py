@@ -20,6 +20,7 @@ from database import get_db
 from models import (
     AccountReview,
     AIUsage,
+    LoginEvent,
     AssignmentSubmission,
     ChatHistory,
     LearningEvent,
@@ -134,6 +135,36 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
     return new_user
 
 
+def device_summary(user_agent: str) -> str:
+    """'Chrome · Windows' from a browser string; the string itself is not kept."""
+    text = (user_agent or "").lower()
+    browser = next((name for key, name in (
+        ("coc_coc", "Cốc Cốc"), ("edg/", "Edge"), ("opr/", "Opera"), ("firefox", "Firefox"),
+        ("chrome", "Chrome"), ("safari", "Safari"),
+    ) if key in text), "Khác")
+    system = next((name for key, name in (
+        ("android", "Android"), ("iphone", "iPhone"), ("ipad", "iPad"), ("windows", "Windows"),
+        ("mac os", "macOS"), ("cros", "ChromeOS"), ("linux", "Linux"),
+    ) if key in text), "Khác")
+    return f"{browser} · {system}"
+
+
+def record_login(db: Session, request: Request, attempt: str, user: User | None, success: bool, reason: str) -> None:
+    db.add(
+        LoginEvent(
+            user_id=user.id if user else None,
+            username_attempt=attempt[:100],
+            success=success,
+            reason=reason,
+            ip_address=client_address(request)[:64],
+            device=device_summary(request.headers.get("user-agent", ""))[:60],
+        )
+    )
+    if success and user:
+        db.query(User).filter(User.id == user.id).update({"last_login_at": datetime.utcnow()}, synchronize_session=False)
+    db.commit()
+
+
 def _too_many_attempts(seconds: int) -> HTTPException:
     minutes = max(1, round(seconds / 60))
     return HTTPException(
@@ -150,6 +181,7 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
     address = client_address(request)
     wait = login_guard.wait_seconds(username_or_email, address)
     if wait:
+        record_login(db, request, username_or_email, None, False, "locked")
         raise _too_many_attempts(wait)
     user = db.query(User).filter(
         (User.username == username_or_email) | (User.email == username_or_email)
@@ -162,6 +194,7 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
     if not user or not verify_password(credentials.password, user.password_hash):
         login_guard.failed(username_or_email, address)
         logger.warning("Failed login for %r from %s", username_or_email[:100], address)
+        record_login(db, request, username_or_email, user, False, "wrong_password" if user else "unknown_account")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Sai tài khoản/email hoặc mật khẩu. Nếu chưa có tài khoản, hãy đăng ký trước.",
@@ -169,17 +202,20 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
         )
 
     if not user.is_active:
+        record_login(db, request, username_or_email, user, False, "inactive")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User account is inactive",
         )
     if user.account_status == ACCOUNT_REJECTED:
+        record_login(db, request, username_or_email, user, False, "rejected")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tài khoản đã bị từ chối xác minh. Vui lòng liên hệ giáo viên hoặc quản trị viên.",
         )
 
     login_guard.succeeded(username_or_email)
+    record_login(db, request, username_or_email, user, True, "ok")
     access_token = token_for(user, expires_delta=timedelta(minutes=settings.access_token_expire_minutes))
 
     return {
@@ -279,6 +315,7 @@ async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_
     db.query(AccountReview).filter(AccountReview.user_id == user_id).delete()
     db.query(TeacherProfile).filter(TeacherProfile.user_id == user_id).delete()
     db.query(AIUsage).filter(AIUsage.user_id == user_id).delete()
+    db.query(LoginEvent).filter(LoginEvent.user_id == user_id).delete()
     db.delete(user)  # progress, quiz attempts and answers, events and chats go with it
     db.commit()
     for name in stored_files:

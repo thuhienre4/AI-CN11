@@ -49,6 +49,7 @@ def run_startup_migrations(engine):
             "student_class",
             "student_class VARCHAR(50) DEFAULT ''",
         )
+        _add_column_if_missing(connection, inspector, "users", "last_login_at", "last_login_at DATETIME")
         _add_column_if_missing(
             connection,
             inspector,

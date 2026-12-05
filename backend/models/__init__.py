@@ -38,6 +38,7 @@ class User(Base):
     student_class = Column(String(50), default="")
     is_active = Column(Boolean, default=True)
     account_status = Column(String(20), default="verified", nullable=False, index=True)  # pending, verified, rejected
+    last_login_at = Column(DateTime, nullable=True)
     # Part of every token; raising it signs the account out on every device (password change, "sign out everywhere")
     token_version = Column(Integer, default=0, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -303,6 +304,21 @@ class TeacherProfile(Base):
     school_email = Column(String(150), nullable=False, default="")  # confirmed by a code, when that path was used
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class LoginEvent(Base):
+    """One sign-in attempt, kept 90 days for the administrators' dashboard and to spot password guessing.
+    The device is kept as a short summary ("Chrome · Windows"), never the full browser string; no password."""
+    __tablename__ = "login_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    username_attempt = Column(String(100), nullable=False, default="")
+    success = Column(Boolean, nullable=False, index=True)
+    reason = Column(String(20), nullable=False)  # ok, wrong_password, unknown_account, inactive, rejected, locked
+    ip_address = Column(String(64), nullable=False, default="")
+    device = Column(String(60), nullable=False, default="")
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
 class AIUsage(Base):

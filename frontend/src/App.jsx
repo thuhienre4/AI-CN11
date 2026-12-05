@@ -41,6 +41,7 @@ const LessonDetail = lazyPage(() => import('./pages/LessonDetail'))
 const ChatBot = lazyPage(() => import('./pages/ChatBot'))
 const AIWorkspace = lazyPage(() => import('./pages/AIWorkspace'))
 const AISafety = lazyPage(() => import('./pages/AISafety'))
+const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'))
 const AccountVerification = lazyPage(() => import('./pages/AccountVerification'))
 const Quiz = lazyPage(() => import('./pages/Quiz'))
 const PersonalProgress = lazyPage(() => import('./pages/PersonalProgress'))
@@ -239,6 +240,7 @@ function App() {
           <Routes>
             <Route path="/ai-workspace" element={<ProtectedRoute><AIWorkspace /></ProtectedRoute>} />
             <Route path="/ai-safety" element={<ProtectedRoute><AISafety /></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
             {/* Public Routes */}
             <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
             <Route path="/register" element={<PublicOnlyRoute><Register /></PublicOnlyRoute>} />

@@ -175,6 +175,13 @@ export const chatAPI = {
     }),
 }
 
+// Administrators' dashboard
+export const adminDashboardAPI = {
+  overview: () => api.get('/api/admin-dashboard/overview'),
+  accounts: (params) => api.get('/api/admin-dashboard/accounts', { params }),
+  logins: (params) => api.get('/api/admin-dashboard/logins', { params }),
+}
+
 // Responsible AI controls for teachers
 export const aiSafetyAPI = {
   examMode: () => api.get('/api/ai-safety/exam-mode'),

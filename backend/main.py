@@ -135,7 +135,7 @@ async def root():
 
 
 # ============= Import Routes =============
-from routes import accounts, auth, lessons, questions, quiz, chat, progress, materials, classroom, nova3d, realtime, ai_workspace, game_designs, game_rooms, insights, challenge, assessment, gbl, ai_safety
+from routes import accounts, auth, lessons, questions, quiz, chat, progress, materials, classroom, nova3d, realtime, ai_workspace, game_designs, game_rooms, insights, challenge, assessment, gbl, ai_safety, admin_dashboard
 
 app.include_router(ai_workspace.router)
 
@@ -146,6 +146,7 @@ app.include_router(questions.router)
 app.include_router(quiz.router)
 app.include_router(chat.router)
 app.include_router(ai_safety.router)
+app.include_router(admin_dashboard.router)
 app.include_router(progress.router)
 app.include_router(insights.router)
 app.include_router(challenge.router)
