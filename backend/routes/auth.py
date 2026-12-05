@@ -21,6 +21,7 @@ from models import (
     AccountReview,
     AIUsage,
     LoginEvent,
+    Notification,
     AssignmentSubmission,
     ChatHistory,
     LearningEvent,
@@ -32,6 +33,7 @@ from models import (
     User,
 )
 from google_auth import google_enabled, school_for, verified_google_email
+from notifications import notify_about_student, student_label
 from routes.accounts import redeem_class_code, redeem_teacher_invite
 from schemas import AccountDeletion, PasswordChange, Token, UserCreate, UserLogin, UserResponse
 
@@ -160,6 +162,14 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
                 classes=join_code.class_name,
             )
         )
+    if new_user.role == "student" and new_user.student_class:
+        who = student_label(new_user, new_user.student_class)
+        if join_code:
+            notify_about_student(db, new_user, "joined", f"Học sinh mới vào lớp {new_user.student_class}",
+                                 f"{who} vừa vào lớp bằng mã lớp.", "/accounts")
+        elif new_user.account_status == ACCOUNT_PENDING:
+            notify_about_student(db, new_user, "pending", f"Học sinh chờ xác nhận vào lớp {new_user.student_class}",
+                                 f"{who} đăng kí vào lớp và đang chờ giáo viên xác nhận.", "/accounts")
     db.commit()
     db.refresh(new_user)
 
@@ -346,6 +356,8 @@ async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_
     db.query(AccountReview).filter(AccountReview.user_id == user_id).delete()
     db.query(TeacherProfile).filter(TeacherProfile.user_id == user_id).delete()
     db.query(AIUsage).filter(AIUsage.user_id == user_id).delete()
+    # Notices about the student carry the student's name: they go with the account
+    db.query(Notification).filter((Notification.student_id == user_id) | (Notification.recipient_id == user_id)).delete(synchronize_session=False)
     db.query(LoginEvent).filter(LoginEvent.user_id == user_id).delete()
     db.delete(user)  # progress, quiz attempts and answers, events and chats go with it
     db.commit()

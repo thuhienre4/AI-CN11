@@ -392,3 +392,48 @@ test('a teacher locks the AI during a test, and reviews an answer a student flag
   await expect(page.getByText('Không có câu trả lời nào đang chờ rà soát.')).toBeVisible()
 })
 
+
+test('a student joining a class rings the bell of that class teacher and not of another', async ({ page, browser, request }) => {
+  const className = `N${run}`.slice(0, 10).toUpperCase()
+  const teacherName = `gvn${run}`
+  const otherName = `gvo${run}`
+  await register(page, { role: 'teacher', username: teacherName, fullName: 'Cô Chủ Nhiệm', inviteCode: await teacherInvite(request, className) })
+  await register(page, { role: 'teacher', username: otherName, fullName: 'Thầy Lớp Khác', inviteCode: await teacherInvite(request, 'KHAC1') })
+
+  // The class teacher hands out a class code; a student joins with it
+  const teacherToken = (await (await request.post(`${API}/api/auth/login`, { data: { username: teacherName, password: PASSWORD } })).json()).access_token
+  const code = (await (await request.post(`${API}/api/accounts/class-codes`, {
+    headers: { Authorization: `Bearer ${teacherToken}` }, data: { class_name: className },
+  })).json()).code
+  const studentContext = await browser.newContext()
+  const studentPage = await studentContext.newPage()
+  await studentPage.goto('/register')
+  await studentPage.locator('input[name="full_name"]').fill('Học sinh Chuông')
+  await studentPage.locator('input[name="class_code"]').fill(code)
+  await studentPage.locator('input[name="username"]').fill(`hsb${run}`)
+  await studentPage.locator('input[name="email"]').fill(`hsb${run}@example.com`)
+  await studentPage.locator('input[name="password"]').fill(PASSWORD)
+  await studentPage.locator('button[type="submit"]').click()
+  try {
+    await expect(studentPage).toHaveURL(/\/login/, { timeout: 10_000 })
+  } catch (error) {
+    const messages = await studentPage.locator('[role="status"]').allInnerTexts()
+    throw new Error(`Student registration did not finish (code ${code}): ${messages.join(' | ')}`, { cause: error })
+  }
+  await studentContext.close()
+
+  // The class teacher sees one unread notice and opens it
+  await login(page, teacherName)
+  const bell = page.getByRole('button', { name: /Thông báo, 1 chưa đọc/ })
+  await expect(bell).toBeVisible()
+  await bell.click()
+  await expect(page.getByText(`Học sinh mới vào lớp ${className}`)).toBeVisible()
+  await expect(page.getByText(/Học sinh Chuông/)).toBeVisible()
+  await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).click()
+  await expect(page.getByRole('button', { name: 'Thông báo', exact: true })).toBeVisible()
+
+  // The teacher of another class hears nothing
+  await page.evaluate(() => localStorage.clear())
+  await login(page, otherName)
+  await expect(page.getByRole('button', { name: 'Thông báo', exact: true })).toBeVisible()
+})

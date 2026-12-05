@@ -8,10 +8,11 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from auth import can_manage_content, can_view_student, get_authenticated_user, require_teacher_user
+from auth import confirmed_class, can_manage_content, can_view_student, get_authenticated_user, require_teacher_user
 from assessment import check_levels, rubric_score, rubric_total
 from config import settings
 from database import get_db
+from notifications import notify_about_student, student_label
 from models import Assignment, AssignmentSubmission, ClassroomPost, User
 from schemas import (
     AssignmentCreate,
@@ -223,6 +224,14 @@ def submit_assignment(
         submitted_at=datetime.utcnow(),
     )
     db.add(submission)
+    student = db.query(User).filter(User.id == current_user.id).first()
+    if student and student.role == "student":
+        assignment_title = db.query(Assignment.title).filter(Assignment.id == assignment_id).scalar() or "nhiệm vụ"
+        notify_about_student(
+            db, student, "submission", f"Bài nộp mới: {assignment_title}",
+            f"{student_label(student, confirmed_class(student))} vừa nộp bài.", "/classroom",
+            class_name=confirmed_class(student),
+        )
     db.commit()
     db.refresh(submission)
     return submission

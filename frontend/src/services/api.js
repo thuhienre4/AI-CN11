@@ -179,6 +179,14 @@ export const chatAPI = {
     }),
 }
 
+// Notices about students for their teachers and the school
+export const notificationsAPI = {
+  list: () => api.get('/api/notifications'),
+  unreadCount: () => api.get('/api/notifications/unread-count'),
+  markRead: (id) => api.post(`/api/notifications/${id}/read`),
+  markAllRead: () => api.post('/api/notifications/read-all'),
+}
+
 // Administrators' dashboard
 export const adminDashboardAPI = {
   overview: () => api.get('/api/admin-dashboard/overview'),

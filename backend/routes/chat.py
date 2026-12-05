@@ -10,6 +10,7 @@ from auth import ensure_student_scope, get_authenticated_user
 from database import get_db
 from models import ChatHistory, LearningEvent, Lesson, LessonProgress, QuizResult, User
 from schemas import ChatMessageResponse, ChatMessageCreate
+from notifications import notify_support_needed
 from ai_guard import FEATURE_CHAT, allowance as allowance_for, ensure_ai_allowed, personal_key, help_level_for, record_usage, tutor_instruction
 from ai_tutor import (
     SYSTEM_INSTRUCTION,
@@ -199,6 +200,8 @@ def create_chat_message(
         help_level=None if in_crisis else help_level,
     )
     db.add(chat_message)
+    if in_crisis and user.role == "student":
+        notify_support_needed(db, user)
     record_usage(
         db, user_id, FEATURE_CHAT,
         "own_key" if own_key and response_mode == "gemini" else {"gemini": "answered", "fallback": "fallback", "safety": "safety"}[response_mode],

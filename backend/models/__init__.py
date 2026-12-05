@@ -319,6 +319,21 @@ class SchoolGoogleAccount(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class Notification(Base):
+    """A notice for a teacher or an administrator about one of their students."""
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    recipient_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    kind = Column(String(20), nullable=False)  # joined, pending, submission, chapter_test, support
+    title = Column(String(200), nullable=False)
+    body = Column(String(500), nullable=False, default="")
+    link = Column(String(200), nullable=False, default="")
+    read_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
 class LoginEvent(Base):
     """One sign-in attempt, kept 90 days for the administrators' dashboard and to spot password guessing.
     The device is kept as a short summary ("Chrome · Windows"), never the full browser string; no password."""

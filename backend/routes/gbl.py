@@ -15,8 +15,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from auth import get_authenticated_user, is_administrator, require_teacher_user, teacher_class_names
+from auth import confirmed_class, get_authenticated_user, is_administrator, require_teacher_user, teacher_class_names
 from database import get_db
+from notifications import notify_about_student, student_label
 from gbl_stats import compare_gains, effect_label, normalized_gain, paired_summary
 from models import ChapterTestAttempt, Course, GameSession, GblClassGroup, Lesson, Question, User
 from routes.insights import _class_students, _csv_cell, _teacher_scope
@@ -155,6 +156,13 @@ def submit_chapter_test(course_id: int, data: TestSubmission, db: Session = Depe
         answers={str(question.id): data.answers.get(question.id) for question in questions},
     )
     db.add(attempt)
+    course_title = db.query(Course.title).filter(Course.id == course_id).scalar() or "chương"
+    notify_about_student(
+        db, user, "chapter_test", f"Kết quả kiểm tra: {course_title}",
+        f"{student_label(user, confirmed_class(user))} vừa làm bài kiểm tra {'đầu' if data.phase == 'pre' else 'cuối'} chương: "
+        f"{correct}/{len(questions)} câu đúng ({attempt.score:g} điểm %).",
+        "/classroom", class_name=confirmed_class(user),
+    )
     try:
         db.commit()
     except IntegrityError:  # a double submit from two tabs

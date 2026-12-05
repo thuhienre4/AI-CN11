@@ -13,6 +13,7 @@ from ai_tutor import (
     generate_ai_tutor_reply,
     generate_reply_from_thread,
 )
+from notifications import notify_support_needed
 from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, personal_key, record_usage
 from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
 from config import settings
@@ -99,6 +100,9 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
     }
     if not is_draft and needs_human_support(redaction.text):
         record_usage(db, user_id, feature, "safety")
+        student = db.query(User).filter(User.id == user_id).first()
+        if student and student.role == "student":
+            notify_support_needed(db, student)
         db.commit()
         return {
             "answer": CRISIS_REPLY,
