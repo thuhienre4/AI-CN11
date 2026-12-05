@@ -259,6 +259,7 @@ export const COMMON_TOPICS = [
       'Mở mô hình 3D bằng trình duyệt của kính (ví dụ Meta Quest Browser), bấm “Xem bằng VR” và cho phép trình duyệt dùng thiết bị.',
       'Mô hình được đặt thu nhỏ trên một mặt bàn trước mặt. Chĩa tay cầm vào chi tiết để xem tên, chức năng và thao tác.',
       'Nút cò chuyển lớp kiến thức, nút bóp tạm dừng hoặc chạy tiếp. Nút chỉ hiện khi trình duyệt hỗ trợ WebXR.',
+      'Phòng lab VR “Lắp mạch đèn cầu thang” (Công nghệ 12, Bài 10–11): mở từ trang bài học, làm 6 bước an toàn; trong kính chĩa tay cầm vào aptomat, công tắc, các cực để thao tác.',
     ],
   },
   {

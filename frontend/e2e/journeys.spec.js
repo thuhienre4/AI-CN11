@@ -437,3 +437,34 @@ test('a student joining a class rings the bell of that class teacher and not of 
   await login(page, otherName)
   await expect(page.getByRole('button', { name: 'Thông báo', exact: true })).toBeVisible()
 })
+
+test('the VR electrical lab: a safe procedure lights the stair lamp from both switches', async ({ page }) => {
+  const username = `hsv${run}`
+  await register(page, { role: 'student', username, fullName: 'Học sinh Lab', studentClass: '12A1' })
+  await login(page, username)
+  await page.goto('/lessons/120303')
+  await page.getByRole('link', { name: /Phòng lab: lắp mạch đèn cầu thang/ }).click()
+  await expect(page.getByRole('heading', { name: 'Lắp mạch đèn cầu thang an toàn' })).toBeVisible()
+
+  // Wiring before switching the power off is refused
+  await page.getByRole('button', { name: 'Đã mặc xong' }).first().click()
+  await expect(page.getByRole('status').filter({ hasText: 'Còn thiếu' })).toBeVisible()
+  for (const item of ['Găng tay cách điện', 'Giày cách điện', 'Tháo nhẫn, đồng hồ kim loại']) await page.getByLabel(item).check()
+  await page.getByRole('button', { name: 'Đã mặc xong' }).first().click()
+  await page.getByRole('button', { name: 'Gạt aptomat xuống OFF' }).click()
+  await page.getByRole('button', { name: 'Chạm bút thử điện vào cực ra của aptomat' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'An toàn để đấu dây' })).toBeVisible()
+
+  for (const [from, to] of [['cb_out', 'S1_C'], ['S1_1', 'S2_1'], ['S1_2', 'S2_2'], ['S2_C', 'LAMP_1'], ['LAMP_2', 'N']]) {
+    await page.getByLabel('Cực đầu').selectOption(from)
+    await page.getByLabel('Cực cuối').selectOption(to)
+    await page.getByRole('button', { name: 'Nối / tháo' }).click()
+  }
+  await page.getByRole('button', { name: 'Đã nối xong' }).click()
+  await page.getByRole('button', { name: 'Gạt aptomat lên ON' }).click()
+  for (const which of ['Đổi công tắc 1', 'Đổi công tắc 2', 'Đổi công tắc 1', 'Đổi công tắc 2']) await page.getByRole('button', { name: which }).click()
+  await page.getByRole('button', { name: 'Hoàn thành', exact: true }).click()
+  // The early “done” without full protective equipment costs 10 points but does not fail the lab
+  await expect(page.getByText('✓ Đạt · 90/100 điểm')).toBeVisible()
+  await expect(page.getByText(/Còn thiếu/).last()).toBeVisible()
+})
