@@ -91,3 +91,22 @@ def test_teacher_drafts_follow_the_ministry_formats(api, monkeypatch):
         assert captured[-1]['max_output_tokens'] == 16384
     client.post('/api/ai-workspace/generate', json={'lesson_id': 110101, 'task': 'explain', 'request': 'Giải thích'}, headers=headers['student'])
     assert 'BỘ QUY TẮC' not in captured[-1]['instruction']
+
+
+def test_lesson_plans_integrate_digital_competence(api, monkeypatch):
+    client, _, _, headers = api
+    captured = []
+
+    async def fake_reply(message, **kwargs):
+        captured.append(kwargs['instruction'])
+        return 'Bản nháp'
+
+    monkeypatch.setattr('routes.ai_workspace.generate_ai_tutor_reply', fake_reply)
+    client.post('/api/ai-workspace/generate', json={'lesson_id': 110101, 'task': 'lesson_plan', 'request': 'Soạn bài'}, headers=headers['teacher'])
+    rules = captured[-1]
+    for expected in ('Thông tư 02/2025/TT-BGDĐT', '3456/BGDĐT-GDPT', 'Nâng cao 1', 'Địa chỉ tích hợp năng lực số',
+                     '1.1 Duyệt, tìm kiếm và lọc dữ liệu', '6.3 Đánh giá trí tuệ nhân tạo'):
+        assert expected in rules
+    client.post('/api/ai-workspace/generate', json={'lesson_id': 110101, 'task': 'assessment', 'request': 'Tạo đề'}, headers=headers['teacher'])
+    assert 'Địa chỉ tích hợp năng lực số' not in captured[-1]
+

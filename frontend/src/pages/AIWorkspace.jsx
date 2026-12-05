@@ -19,7 +19,7 @@ const teacherTasks = [
 // Ready-made requests a teacher can start from and then edit
 const TEMPLATES = {
   lesson_plan: [
-    ['1 tiết', 'Soạn kế hoạch bài dạy 1 tiết (45 phút) cho bài đã chọn, có phiếu học tập và đáp án.'],
+    ['1 tiết', 'Soạn kế hoạch bài dạy 1 tiết (45 phút) cho bài đã chọn, tích hợp năng lực số, có phiếu học tập và đáp án.'],
     ['2 tiết, tích hợp năng lực số', 'Soạn kế hoạch bài dạy 2 tiết cho bài đã chọn, dạy học theo nhóm, tích hợp năng lực số, có rubric đánh giá sản phẩm.'],
     ['Bài thực hành', 'Soạn kế hoạch bài dạy thực hành 2 tiết cho bài đã chọn, nêu rõ dụng cụ, quy trình, lưu ý an toàn và bảng kiểm đánh giá.'],
   ],
@@ -146,7 +146,7 @@ export default function AIWorkspace() {
           <p className="mt-2 text-xs text-slate-500">Mỗi yêu cầu được xử lý riêng. Khi hỏi tiếp, hãy kèm phần trả lời hoặc bài làm cần trao đổi.</p>
           {teacher && ['lesson_plan', 'assessment'].includes(task) && (
             <p className="mt-2 text-xs text-slate-500">
-              AI theo bộ quy tắc của trường: {task === 'lesson_plan' ? 'khung kế hoạch bài dạy Phụ lục IV – CV 5512 (4 hoạt động, mỗi hoạt động có mục tiêu, nội dung, sản phẩm, tổ chức thực hiện)' : 'CV 7991: trắc nghiệm 7 điểm (nhiều lựa chọn 3, Đúng – Sai 4), tự luận 3; Biết 40% – Hiểu 30% – Vận dụng 30%'}. Ghi trong yêu cầu nếu tổ chuyên môn dùng thông số khác. Bản nháp dài có thể mất 1–2 phút.
+              AI theo bộ quy tắc của trường: {task === 'lesson_plan' ? 'khung kế hoạch bài dạy Phụ lục IV – CV 5512 (4 hoạt động, mỗi hoạt động có mục tiêu, nội dung, sản phẩm, tổ chức thực hiện), tích hợp năng lực số theo Thông tư 02/2025 và CV 3456 (mã năng lực thành phần, mức Nâng cao 1, bảng địa chỉ tích hợp)' : 'CV 7991: trắc nghiệm 7 điểm (nhiều lựa chọn 3, Đúng – Sai 4), tự luận 3; Biết 40% – Hiểu 30% – Vận dụng 30%'}. Ghi trong yêu cầu nếu tổ chuyên môn dùng thông số khác. Bản nháp dài có thể mất 1–2 phút.
             </p>
           )}
           <button disabled={loading || !lessonId || !request.trim()} className="mt-4 rounded-xl bg-teal-700 px-5 py-3 font-bold text-white disabled:opacity-50">{loading ? 'AI đang xử lý…' : teacher ? 'Tạo bản nháp' : 'Nhờ AI hướng dẫn'}</button>
