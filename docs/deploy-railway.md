@@ -72,7 +72,7 @@ Quản trị viên đăng nhập trên giao diện, vào mục **Xác minh** đ�
    - **Authorized JavaScript origins**: `https://enginelab.space` và `https://ai-cn11-production.up.railway.app`.
    - Không cần Redirect URI.
 4. Chép **Client ID** (dạng `123…-abc.apps.googleusercontent.com`; *không* cần Client secret) vào biến `ENGINE_LAB_GOOGLE_CLIENT_ID` của service `backend`.
-5. Quản trị viên vào **Xác minh → Gmail của trường** để khai báo tên miền hoặc địa chỉ email được chấp nhận.
+5. Quản trị viên vào **Quản trị → Gmail của trường** để khai báo tên miền hoặc địa chỉ email được chấp nhận.
 
 ## Sao lưu
 

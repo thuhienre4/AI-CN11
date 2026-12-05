@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { adminDashboardAPI } from '../services/api'
+import { useSearchParams } from 'react-router-dom'
+import { SchoolGoogleAccounts, TeacherInvites } from '../components/admin/TeacherAccess'
+import { accountsAPI, adminDashboardAPI } from '../services/api'
 
 const ROLE_LABELS = { student: 'Học sinh', teacher: 'Giáo viên', admin: 'Quản trị viên', moderator: 'Quản trị viên' }
 const STATUS_LABELS = { verified: 'Đã xác minh', pending: 'Chờ duyệt', rejected: 'Từ chối' }
@@ -180,7 +182,33 @@ function LoginLog() {
   )
 }
 
+const TABS = [
+  ['overview', 'Tổng quan'],
+  ['invites', 'Mã mời giáo viên'],
+  ['google', 'Gmail của trường'],
+  ['accounts', 'Tài khoản'],
+  ['logins', 'Nhật ký đăng nhập'],
+]
+
+function InviteTab({ kind }) {
+  const [invites, setInvites] = useState([])
+  const [google, setGoogle] = useState({ enabled: false, items: [] })
+  const [error, setError] = useState('')
+  const load = useCallback(() => {
+    const request = kind === 'invites' ? accountsAPI.teacherInvites() : accountsAPI.googleAccounts()
+    request
+      .then(({ data }) => { (kind === 'invites' ? setInvites : setGoogle)(data); setError('') })
+      .catch((failure) => setError(errorMessage(failure, 'Chưa tải được dữ liệu.')))
+  }, [kind])
+  useEffect(() => { load() }, [load])
+  if (error) return <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>
+  return kind === 'invites' ? <TeacherInvites invites={invites} onChanged={load} /> : <SchoolGoogleAccounts state={google} onChanged={load} />
+}
+
 export default function AdminDashboard() {
+  const [params, setParams] = useSearchParams()
+  const tab = TABS.some(([id]) => id === params.get('tab')) ? params.get('tab') : 'overview'
+  const chooseTab = (id) => setParams(id === 'overview' ? {} : { tab: id }, { replace: true })
   const [overview, setOverview] = useState(null)
   const [error, setError] = useState('')
   const load = useCallback(() => {
@@ -197,13 +225,21 @@ export default function AdminDashboard() {
     <main className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">Dashboard quản trị</h1>
-          <p className="mt-1 text-sm text-slate-600">Tài khoản và lượt truy cập của toàn trường. Giờ tính theo giờ Việt Nam.</p>
+          <h1 className="text-2xl font-bold text-slate-950">Quản trị</h1>
+          <p className="mt-1 text-sm text-slate-600">Tài khoản, mã mời giáo viên và lượt truy cập của toàn trường. Giờ tính theo giờ Việt Nam.</p>
         </div>
-        <button type="button" className="secondary-button" onClick={load}>Làm mới</button>
+        {tab === 'overview' && <button type="button" className="secondary-button" onClick={load}>Làm mới</button>}
       </div>
+      <nav className="mt-5 flex flex-wrap gap-1 border-b border-slate-200" role="tablist" aria-label="Mục quản trị">
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => chooseTab(id)}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${tab === id ? 'border-[var(--bp-accent,#e2661f)] text-slate-950' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+            {label}
+          </button>
+        ))}
+      </nav>
       {error && <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-      {overview && (
+      {tab === 'overview' && overview && (
         <>
           <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StatTile label="Tổng tài khoản" value={accounts.total} note={`${accounts.students} học sinh · ${accounts.teachers} giáo viên · ${accounts.administrators} quản trị`} />
@@ -225,8 +261,10 @@ export default function AdminDashboard() {
           </div>
         </>
       )}
-      {!error && <Accounts />}
-      {!error && <LoginLog />}
+      {tab === 'invites' && <InviteTab kind="invites" />}
+      {tab === 'google' && <InviteTab kind="google" />}
+      {tab === 'accounts' && <Accounts />}
+      {tab === 'logins' && <LoginLog />}
     </main>
   )
 }

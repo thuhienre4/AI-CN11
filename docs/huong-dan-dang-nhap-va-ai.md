@@ -25,8 +25,8 @@ Lưu ý:
   - **Mã mời của trường:** nhập Mã mời giáo viên do quản trị viên cấp.
   - **Gmail của trường:** bấm **Gmail của trường** → nút **Tiếp tục với Google** → chọn tài khoản email do trường cấp (hoặc địa chỉ Gmail nhà trường đã đăng kí). Tài khoản EngineLab dùng chính email đó.
   - Cách nào cũng được xác minh ngay và nhận các lớp nhà trường đã gán.
-- **Quản trị viên cấp mã:** trang **Xác minh** → **Mã mời giáo viên**: nhập tên trường, lớp phụ trách, hiệu lực, số giáo viên dùng được, bấm **Tạo mã mời** rồi gửi mã cho giáo viên.
-- **Quản trị viên khai báo Gmail của trường:** trang **Xác minh** → **Gmail của trường**: nhập tên miền email của trường (ví dụ `nguyenhue.edu.vn`) hoặc từng địa chỉ Gmail của giáo viên, tên trường và lớp phụ trách, bấm **Thêm**. Không thêm được `gmail.com` cho cả dịch vụ.
+- **Quản trị viên cấp mã:** trang **Quản trị** (mục đầu tiên trên menu của admin) → thẻ **Mã mời giáo viên**: nhập tên trường, lớp phụ trách, hiệu lực, số giáo viên dùng được, bấm **Tạo mã mời** rồi gửi mã cho giáo viên.
+- **Quản trị viên khai báo Gmail của trường:** trang **Quản trị** → thẻ **Gmail của trường**: nhập tên miền email của trường (ví dụ `nguyenhue.edu.vn`) hoặc từng địa chỉ Gmail của giáo viên, tên trường và lớp phụ trách, bấm **Thêm**. Không thêm được `gmail.com` cho cả dịch vụ.
 
 ---
 

@@ -103,7 +103,7 @@ test('a school invite code made in the page verifies a teacher at once', async (
   await page.fill('#password', E2E_ADMIN.password)
   await page.click('button[type="submit"]')
   await expect(page).not.toHaveURL(/\/login/)
-  await page.goto('/accounts')
+  await page.goto('/admin?tab=invites')
 
   // The administrator makes a code in the page; a teacher who enters it is verified with its classes
   const invitePanel = page.locator('section', { has: page.getByRole('heading', { name: 'Mã mời giáo viên' }) })
