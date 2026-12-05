@@ -108,5 +108,5 @@ def test_lesson_plans_integrate_digital_competence(api, monkeypatch):
                      '1.1 Duyệt, tìm kiếm và lọc dữ liệu', '6.3 Đánh giá trí tuệ nhân tạo'):
         assert expected in rules
     client.post('/api/ai-workspace/generate', json={'lesson_id': 110101, 'task': 'assessment', 'request': 'Tạo đề'}, headers=headers['teacher'])
-    assert 'Địa chỉ tích hợp năng lực số' not in captured[-1]
+    assert 'A3. Tích hợp năng lực số' not in captured[-1]  # the section belongs to lesson plans only
 
