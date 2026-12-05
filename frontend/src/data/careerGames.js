@@ -16,7 +16,7 @@ export const INTEREST_OPTIONS = [
 
 export const CAREER_LESSONS = {
   100107: {
-    lesson: 'Bài 7. Nghề nghiệp kĩ thuật, công nghệ',
+    lesson: 'Bài 7. Ngành nghề kĩ thuật, công nghệ',
     intro: 'Lĩnh vực kĩ thuật, công nghệ gồm thiết kế, chế tạo, vận hành, bảo trì, tự động hóa và nhiều nghề khác. Hãy thử ba công việc rất khác nhau.',
     jobs: [
       job('product-designer', 'Kĩ sư thiết kế sản phẩm', 'Biến nhu cầu của người dùng thành sản phẩm có thể sản xuất được.',

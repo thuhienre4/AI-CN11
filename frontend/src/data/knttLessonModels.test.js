@@ -60,6 +60,6 @@ describe('lesson models', () => {
     const lesson = { grade_level: 12, title: 'Bài 4. Hệ thống điện quốc gia', key_points: ['Một ý'] }
     const simulation = lessonModelSimulation(lesson, { teacherPrompts: ['Câu hỏi'], checkpoints: [] })
     expect(simulation).toMatchObject({ modelId: 'lesson', label: 'Bài 4', title: 'Hệ thống điện quốc gia', checkpoints: ['Một ý'] })
-    expect(simulation.layers.map(({ id }) => id)).toEqual(['stage1', 'stage2', 'stage3', 'stage4', 'stage5'])
+    expect(simulation.layers.map(({ id }) => id)).toEqual(['stage1', 'stage2', 'stage3', 'stage4'])
   })
 })

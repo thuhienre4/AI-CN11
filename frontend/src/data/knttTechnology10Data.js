@@ -364,7 +364,7 @@ const lessonSpecs = [
   {
     id: 107,
     course_id: 1,
-    title: 'Bài 7. Nghề nghiệp kĩ thuật, công nghệ',
+    title: 'Bài 7. Ngành nghề kĩ thuật, công nghệ',
     description: 'Tìm hiểu đặc điểm, yêu cầu năng lực và cơ hội nghề nghiệp trong lĩnh vực kĩ thuật - công nghệ.',
     summary: 'Lĩnh vực kĩ thuật, công nghệ rất rộng, gồm thiết kế, chế tạo, vận hành, bảo trì, kiểm định, tự động hoá, dữ liệu, xây dựng, năng lượng và nhiều ngành khác. Bài học định hướng học sinh nhận diện sở thích, năng lực, điều kiện học tập và nhu cầu xã hội để lựa chọn hướng phát triển phù hợp. Các nghề kĩ thuật yêu cầu kiến thức nền, kĩ năng thực hành, an toàn lao động, hợp tác và tinh thần cập nhật công nghệ.',
     objectives: [
@@ -495,7 +495,7 @@ const lessonSpecs = [
   {
     id: 206,
     course_id: 2,
-    title: 'Bài 13. Biểu diễn ren',
+    title: 'Bài 13. Biểu diễn quy ước ren',
     description: 'Đọc và biểu diễn ren theo quy ước trong các chi tiết lắp ghép.',
     flow: 'drawing',
     summary: 'Ren là dạng kết cấu dùng nhiều trong bulông, đai ốc, vít, trục ren để lắp ghép, truyền lực hoặc truyền chuyển động. Vì hình dạng xoắn của ren phức tạp, bản vẽ kĩ thuật dùng quy ước nét vẽ để biểu diễn nhanh và rõ. Bài học giúp phân biệt ren ngoài, ren trong, đường đỉnh ren, đường chân ren, giới hạn ren và cách ghi kí hiệu ren.',

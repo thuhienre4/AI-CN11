@@ -4,11 +4,11 @@
 // Lessons missing here keep a dedicated model: grade 11 Bài 12 (robot line),
 // Bài 17-19 (engine), Bài 21 (car); grade 12 Bài 21 and 23 (logic board).
 export const KNTT_LESSON_MODELS = {
-  '10-1': { objective: 'Nhận ra mối quan hệ giữa khoa học, kĩ thuật và công nghệ, cùng tác động của công nghệ tới đời sống.', stages: [
+  '10-1': { objective: 'Nhận ra mối quan hệ giữa khoa học, kĩ thuật và công nghệ, cùng tác động của công nghệ tới tự nhiên, con người và xã hội.', stages: [
     ['Khoa học', 'idea', 'Khám phá quy luật của tự nhiên và xã hội.'],
     ['Kĩ thuật', 'gear', 'Ứng dụng khoa học để giải quyết vấn đề thực tiễn.'],
     ['Công nghệ', 'chip', 'Giải pháp, quy trình, thiết bị tạo ra sản phẩm.'],
-    ['Đời sống - xã hội', 'house', 'Công nghệ tác động tới con người, tự nhiên và kinh tế.'],
+    ['Tự nhiên, con người, xã hội', 'house', 'Công nghệ với tự nhiên, với con người và với xã hội.'],
   ] },
   '10-2': { objective: 'Phân tích hệ thống kĩ thuật qua ví dụ hệ thống cảnh báo cháy: đầu vào, bộ phận xử lí, đầu ra.', stages: [
     ['Đầu vào', 'sensor', 'Cảm biến khói, nhiệt và nút nhấn báo cháy.'],
@@ -28,7 +28,8 @@ export const KNTT_LESSON_MODELS = {
     ['Công nghệ in 3D', 'layers', 'Tạo sản phẩm bằng cách đắp từng lớp vật liệu.'],
     ['Năng lượng tái tạo', 'solar', 'Điện từ gió, mặt trời và các nguồn tái tạo.'],
     ['Internet vạn vật', 'board', 'Thiết bị kết nối, trao đổi dữ liệu qua mạng.'],
-    ['Robot thông minh, AI', 'robot', 'Máy có khả năng học và tự ra quyết định.'],
+    ['Robot thông minh', 'robot', 'Robot cảm nhận môi trường và tự thích nghi.'],
+    ['Trí tuệ nhân tạo', 'chip', 'Máy có khả năng học và tự ra quyết định.'],
   ] },
   '10-5': { objective: 'Đánh giá công nghệ và sản phẩm công nghệ theo các tiêu chí.', stages: [
     ['Hiệu quả', 'gauge', 'Công nghệ đạt mục tiêu ở mức nào.'],
@@ -42,11 +43,11 @@ export const KNTT_LESSON_MODELS = {
     ['Lần 3: Tự động hóa', 'chip', 'Máy tính, điện tử và tự động hóa.'],
     ['Lần 4: Thông minh', 'robot', 'Kết nối, dữ liệu, trí tuệ nhân tạo.'],
   ] },
-  '10-7': { objective: 'Khái quát nhóm ngành nghề kĩ thuật, công nghệ và lựa chọn phù hợp với bản thân.', arrows: false, stages: [
-    ['Kĩ sư', 'sheet', 'Thiết kế, nghiên cứu, quản lí kĩ thuật.'],
-    ['Kĩ thuật viên', 'gauge', 'Hỗ trợ, đo kiểm, vận hành hệ thống.'],
-    ['Thợ kĩ thuật', 'gear', 'Lắp đặt, sửa chữa, ví dụ sửa chữa ô tô.'],
-    ['Năng lực nghề', 'person', 'Kiến thức, kĩ năng và phẩm chất cần có.'],
+  '10-7': { objective: 'Khái quát ngành nghề kĩ thuật, công nghệ và yêu cầu năng lực của từng lĩnh vực.', arrows: false, stages: [
+    ['Ngành nghề kĩ thuật, công nghệ', 'person', 'Nghề trong công nghiệp, nông nghiệp, thủy sản và dịch vụ kĩ thuật.'],
+    ['Lĩnh vực cơ khí', 'gear', 'Cơ khí chế tạo, chế tạo khuôn mẫu, hàn, sửa chữa.'],
+    ['Điện, điện tử và viễn thông', 'bulb', 'Điện công nghiệp, hệ thống điện, điện gió, điện mặt trời.'],
+    ['Yêu cầu năng lực', 'gauge', 'Mỗi nghề đòi hỏi kiến thức, kĩ năng và phẩm chất riêng.'],
   ] },
   '10-8': { objective: 'Nhận biết vai trò của bản vẽ kĩ thuật và các tiêu chuẩn trình bày.', arrows: false, stages: [
     ['Khổ giấy', 'sheet', 'Các khổ A0, A1, A2, A3, A4.'],
@@ -68,20 +69,23 @@ export const KNTT_LESSON_MODELS = {
     ['Mặt cắt', 'sheet', 'Hình biểu diễn phần tiếp xúc với mặt phẳng cắt.'],
     ['Hình cắt', 'layers', 'Gồm mặt cắt và hình chiếu của phần vật thể còn lại.'],
   ] },
-  '10-11': { objective: 'Xây dựng hình chiếu trục đo của vật thể.', stages: [
-    ['Vật thể và trục tọa độ', 'cube', 'Gắn hệ trục tọa độ vào vật thể.'],
-    ['Mặt phẳng hình chiếu', 'plane', 'Chiếu song song lên một mặt phẳng.'],
-    ['Góc trục đo, hệ số biến dạng', 'gauge', 'Hai thông số cơ bản của hình chiếu trục đo.'],
-    ['Hình chiếu trục đo', 'sheet', 'Hình biểu diễn ba chiều của vật thể.'],
+  '10-11': { objective: 'Nắm phương pháp hình chiếu trục đo, hai loại hình chiếu trục đo và cách vẽ.', stages: [
+    ['Phương pháp hình chiếu trục đo', 'cube', 'Gắn hệ trục tọa độ vào vật thể, chiếu song song lên một mặt phẳng.'],
+    ['Thông số cơ bản', 'gauge', 'Góc trục đo và hệ số biến dạng.'],
+    ['Vuông góc đều', 'plane', 'Hình chiếu trục đo vuông góc đều.'],
+    ['Xiên góc cân', 'plane', 'Hình chiếu trục đo xiên góc cân.'],
+    ['Vẽ hình chiếu trục đo', 'sheet', 'Vẽ theo trình tự từ các trục đo.'],
   ] },
   '10-12': { objective: 'Mô tả các yếu tố tạo nên hình chiếu phối cảnh.', stages: [
     ['Điểm nhìn', 'person', 'Vị trí mắt người quan sát.'],
+    ['Mặt phẳng vật thể', 'plane', 'Mặt phẳng nằm ngang đặt vật thể.'],
     ['Mặt phẳng tầm mắt', 'plane', 'Đi qua điểm nhìn, song song với mặt phẳng vật thể.'],
-    ['Mặt tranh', 'plane', 'Giao với mặt phẳng tầm mắt tại đường chân trời.'],
-    ['Điểm tụ', 'sensor', 'Nơi các đường song song hội tụ trên đường chân trời.'],
+    ['Mặt tranh', 'sheet', 'Mặt phẳng thẳng đứng nhận hình chiếu.'],
+    ['Đường chân trời, điểm tụ', 'wave', 'Giao của mặt tranh với mặt phẳng tầm mắt; các đường song song hội tụ tại điểm tụ.'],
     ['Hình chiếu phối cảnh', 'house', 'Hình biểu diễn gần với cảm nhận của mắt.'],
   ] },
-  '10-13': { objective: 'Đọc và biểu diễn ren theo quy ước.', arrows: false, stages: [
+  '10-13': { objective: 'Nhận biết chi tiết có ren và biểu diễn ren theo quy ước.', stages: [
+    ['Chi tiết có ren', 'screw', 'Ren dùng để ghép nối hoặc truyền chuyển động.'],
     ['Ren ngoài (ren trục)', 'screw', 'Ren hình thành ở mặt ngoài của chi tiết.'],
     ['Ren trong (ren lỗ)', 'nut', 'Ren hình thành ở mặt trong của lỗ.'],
     ['Quy ước vẽ ren', 'sheet', 'Đường đỉnh ren, đường chân ren, đường giới hạn ren.'],
@@ -97,17 +101,16 @@ export const KNTT_LESSON_MODELS = {
     ['Mặt cắt', 'plane', 'Kết cấu và chiều cao các bộ phận.'],
     ['Kí hiệu quy ước', 'cube', 'Kí hiệu cửa, cầu thang và đồ đạc.'],
   ] },
-  '10-16': { objective: 'So sánh vẽ tay với vẽ có máy tính hỗ trợ và nhận biết phần mềm CAD.', stages: [
-    ['Máy tính, phần mềm CAD', 'board', 'Cần máy tính có cài phần mềm vẽ kĩ thuật.'],
-    ['Lệnh vẽ 2D', 'wave', 'Dùng các lệnh vẽ và hiệu chỉnh đường nét.'],
-    ['Mô hình 3D', 'cube', 'Xây dựng khối ba chiều của vật thể.'],
-    ['Bản vẽ kĩ thuật', 'sheet', 'Xuất và in bản vẽ.'],
+  '10-16': { objective: 'Nhận biết phần mềm vẽ kĩ thuật trên máy tính và các lệnh vẽ hai chiều.', stages: [
+    ['Khái quát chung', 'chip', 'Máy tính và phần mềm CAD hỗ trợ lập bản vẽ.'],
+    ['Giao diện AutoCAD', 'board', 'Thanh lệnh, vùng vẽ và dòng lệnh của phần mềm.'],
+    ['Chức năng hỗ trợ', 'gauge', 'Các chức năng giúp vẽ nhanh và chính xác.'],
+    ['Lệnh vẽ hai chiều', 'sheet', 'Các lệnh vẽ và hiệu chỉnh hình hai chiều.'],
   ] },
-  '10-17': { objective: 'Hiểu mục đích, vai trò của thiết kế kĩ thuật và các nghề liên quan.', stages: [
-    ['Nhu cầu, vấn đề', 'idea', 'Thiết kế xuất phát từ vấn đề thực tiễn.'],
-    ['Hoạt động thiết kế', 'sheet', 'Hình thành giải pháp và hồ sơ kĩ thuật.'],
-    ['Sản phẩm, hệ thống', 'cube', 'Sản phẩm, công nghệ mới; cải tiến sản phẩm cũ.'],
-    ['Phát triển', 'gauge', 'Thúc đẩy phát triển sản phẩm và công nghệ.'],
+  '10-17': { objective: 'Hiểu hoạt động thiết kế kĩ thuật, vai trò của nó và các nghề liên quan.', arrows: false, stages: [
+    ['Hoạt động thiết kế kĩ thuật', 'sheet', 'Hình thành giải pháp và hồ sơ kĩ thuật cho sản phẩm.'],
+    ['Vai trò, ý nghĩa', 'idea', 'Tạo sản phẩm mới, cải tiến sản phẩm và thúc đẩy phát triển.'],
+    ['Nghề nghiệp liên quan', 'person', 'Các nghề có hoạt động thiết kế.'],
   ] },
   '10-18': { objective: 'Theo bảy bước của quy trình thiết kế kĩ thuật.', stages: [
     ['1. Xác định vấn đề', 'idea', 'Hiểu rõ vấn đề hay nhu cầu cần giải quyết.'],
@@ -119,15 +122,16 @@ export const KNTT_LESSON_MODELS = {
     ['7. Lập hồ sơ kĩ thuật', 'layers', 'Lưu lại toàn bộ tài liệu của sản phẩm.'],
   ] },
   '10-19': { objective: 'Phân tích các yếu tố ảnh hưởng tới thiết kế kĩ thuật.', arrows: false, stages: [
-    ['Sản phẩm', 'cube', 'Thẩm mĩ, nhân trắc, an toàn, năng lượng, vòng đời, kinh tế.'],
-    ['Công nghệ', 'gear', 'Vật liệu, công nghệ chế tạo.'],
-    ['Con người', 'person', 'Kích cỡ, tư thế và thói quen của người dùng.'],
+    ['Yếu tố về sản phẩm', 'cube', 'Thẩm mĩ, nhân trắc, an toàn, năng lượng, vòng đời sản phẩm, phát triển bền vững.'],
+    ['Yếu tố về nguồn lực', 'gauge', 'Tài chính, công nghệ và các điều kiện thực hiện.'],
   ] },
-  '10-20': { objective: 'Vận dụng các nguyên tắc thiết kế kĩ thuật.', arrows: false, stages: [
+  '10-20': { objective: 'Vận dụng các nguyên tắc tối ưu và nguyên tắc phát triển bền vững trong thiết kế.', arrows: false, stages: [
+    ['Lặp đi lặp lại', 'gear', 'Thiết kế, thử nghiệm, sửa đổi nhiều vòng.'],
     ['Đơn giản hóa', 'cube', 'Giảm chi tiết không cần thiết.'],
-    ['Tối ưu', 'gauge', 'Giải pháp tốt nhất trong điều kiện ràng buộc.'],
-    ['Tuân thủ tiêu chuẩn', 'shield', 'Theo tiêu chuẩn, quy chuẩn kĩ thuật.'],
-    ['Bảo vệ môi trường', 'leaf', 'Tiết kiệm vật liệu, giảm tác động.'],
+    ['Giải pháp tối ưu', 'gauge', 'Giải pháp tốt nhất trong điều kiện ràng buộc.'],
+    ['Tối thiểu tài chính', 'meter', 'Chi phí thấp nhất có thể.'],
+    ['Tiết kiệm tài nguyên', 'leaf', 'Dùng ít vật liệu, năng lượng.'],
+    ['Bảo vệ môi trường', 'leaf', 'Giảm tác động xấu tới môi trường.'],
   ] },
   '10-21': { objective: 'Chọn phương pháp và phương tiện hỗ trợ từng bước thiết kế.', stages: [
     ['Động não, sơ đồ tư duy', 'idea', 'Phát triển ý tưởng.'],
@@ -183,20 +187,17 @@ export const KNTT_LESSON_MODELS = {
     ['Gia công có phoi', 'lathe', 'Tiện, phay, khoan, bào, mài: cắt bỏ lớp vật liệu.'],
     ['Chi tiết', 'gear', 'Đạt hình dạng, kích thước theo yêu cầu.'],
   ] },
-  '11-8': { objective: 'Mô tả các phương pháp gia công cơ khí phổ biến.', arrows: false, stages: [
-    ['Đúc', 'plant', 'Rót vật liệu lỏng vào khuôn.'],
-    ['Rèn, dập', 'ingot', 'Biến dạng dẻo kim loại.'],
-    ['Hàn', 'wave', 'Nối các chi tiết bằng nung chảy hoặc ép.'],
-    ['Tiện', 'lathe', 'Phôi quay, dao cắt tiến dọc trục.'],
-    ['Phay', 'gear', 'Dao quay, phôi tiến.'],
-    ['Khoan', 'screw', 'Tạo lỗ trên chi tiết.'],
+  '11-8': { objective: 'Mô tả các phương pháp gia công cơ khí trong bài: đúc, hàn, khoan, tiện, phay.', arrows: false, stages: [
+    ['Gia công đúc', 'ingot', 'Rót vật liệu lỏng vào khuôn.'],
+    ['Gia công hàn', 'gear', 'Nối các chi tiết, ví dụ hàn hồ quang tay, hàn hơi.'],
+    ['Gia công khoan', 'screw', 'Tạo lỗ trên chi tiết.'],
+    ['Gia công tiện', 'lathe', 'Phôi quay, dao cắt tiến dọc trục.'],
+    ['Gia công phay', 'gear', 'Dao quay, phôi tiến.'],
   ] },
   '11-9': { objective: 'Lập quy trình công nghệ gia công một chi tiết.', stages: [
-    ['Tìm hiểu chi tiết', 'sheet', 'Đọc bản vẽ, yêu cầu kĩ thuật.'],
+    ['Tìm hiểu chi tiết', 'sheet', 'Đọc bản vẽ, yêu cầu kĩ thuật của chi tiết cần gia công.'],
     ['Chọn phôi', 'ingot', 'Chọn phôi và phương pháp chế tạo phôi.'],
-    ['Xác định trình tự', 'layers', 'Sắp xếp các bước gia công.'],
-    ['Gia công', 'lathe', 'Thực hiện từng bước trên máy.'],
-    ['Kiểm tra', 'gauge', 'Đo kích thước, độ nhám.'],
+    ['Xác định trình tự gia công', 'gear', 'Sắp xếp các bước gia công chi tiết.'],
   ] },
   '11-10': { objective: 'Làm dự án chế tạo một sản phẩm bằng phương pháp gia công cắt gọt.', stages: [
     ['Lựa chọn sản phẩm', 'idea', 'Xác định sản phẩm và yêu cầu.'],
@@ -206,10 +207,10 @@ export const KNTT_LESSON_MODELS = {
   ] },
   '11-11': { objective: 'Sắp xếp các công đoạn của quá trình sản xuất cơ khí.', stages: [
     ['Chế tạo phôi', 'ingot', 'Tạo phôi bằng đúc, rèn, cán.'],
-    ['Gia công', 'lathe', 'Tạo hình chi tiết từ phôi.'],
-    ['Lắp ráp', 'gear', 'Lắp chi tiết thành sản phẩm.'],
-    ['Kiểm tra', 'gauge', 'Kiểm tra chất lượng sản phẩm.'],
-    ['Đóng gói', 'cube', 'Bao gói, chuẩn bị xuất xưởng.'],
+    ['Gia công tạo hình', 'lathe', 'Tạo hình chi tiết từ phôi.'],
+    ['Xử lí cơ tính, bảo vệ bề mặt', 'shield', 'Nhiệt luyện, sơn, mạ bảo vệ chi tiết.'],
+    ['Lắp ráp sản phẩm', 'gear', 'Lắp chi tiết thành sản phẩm.'],
+    ['Đóng gói sản phẩm', 'cube', 'Bao gói, chuẩn bị xuất xưởng.'],
   ] },
   '11-13': { objective: 'Mô tả dữ liệu và kết nối trong tự động hóa theo Cách mạng công nghiệp 4.0.', stages: [
     ['Thu thập dữ liệu', 'sensor', 'Cảm biến và thiết bị kết nối.'],
@@ -234,13 +235,13 @@ export const KNTT_LESSON_MODELS = {
     ['Bảo dưỡng, sửa chữa', 'piston', 'Bảo dưỡng, sửa chữa máy và phương tiện.'],
     ['Năng lực nghề', 'person', 'Yêu cầu về kiến thức, kĩ năng và an toàn.'],
   ] },
-  '11-20': { objective: 'Nhận biết các hệ thống phục vụ động cơ đốt trong theo Bài 20.', arrows: false, stages: [
+  '11-20': { objective: 'Nhận biết các hệ thống phục vụ động cơ đốt trong theo thứ tự Bài 20.', arrows: false, stages: [
     ['Hệ thống bôi trơn', 'pump', 'Các te, lưới lọc, bơm dầu, bầu lọc, két làm mát dầu.'],
     ['Hệ thống làm mát', 'radiator', 'Đưa nhiệt ra ngoài, giữ nhiệt độ làm việc của động cơ.'],
-    ['Nhiên liệu và không khí', 'tank', 'Cung cấp nhiên liệu và không khí cho xi lanh.'],
-    ['Hệ thống đánh lửa', 'bulb', 'Riêng cho động cơ xăng: tạo tia lửa ở bu gi.'],
-    ['Hệ thống khởi động', 'generator', 'Quay trục khuỷu để động cơ tự nổ máy.'],
-    ['Xử lí khí thải', 'leaf', 'Giảm chất độc hại trong khí thải.'],
+    ['Hệ thống nhiên liệu', 'tank', 'Cung cấp nhiên liệu và không khí cho xi lanh.'],
+    ['Hệ thống khởi động', 'gear', 'Quay trục khuỷu để động cơ tự nổ máy.'],
+    ['Hệ thống đánh lửa', 'bulb', 'Trên động cơ xăng: tạo tia lửa ở bu gi.'],
+    ['Hệ thống xử lí khí thải', 'leaf', 'Giảm chất độc hại trong khí thải.'],
   ] },
   '11-22': { objective: 'Theo đường truyền mô men từ động cơ tới bánh xe chủ động.', stages: [
     ['Động cơ', 'piston', 'Tạo mô men chủ động.'],
@@ -251,19 +252,21 @@ export const KNTT_LESSON_MODELS = {
     ['Bán trục', 'shaft', 'Truyền mô men tới bánh xe.'],
     ['Bánh xe chủ động', 'tire', 'Tạo lực kéo.'],
   ] },
-  '11-23': { objective: 'Nhận biết cấu tạo bánh xe và nhiệm vụ của hệ thống treo.', stages: [
-    ['Mặt đường', 'plane', 'Mặt đường không bằng phẳng gây dao động.'],
-    ['Lốp, vành', 'tire', 'Lốp bơm khí nén, lắp trên vành.'],
-    ['Hệ thống treo', 'spring', 'Giảm xóc cho người và hàng hóa.'],
+  '11-23': { objective: 'Nhận biết cấu tạo bánh xe và các bộ phận của hệ thống treo.', arrows: false, stages: [
+    ['Bánh xe', 'tire', 'Vành, lốp và van khí.'],
+    ['Bộ phận đàn hồi', 'spring', 'Giảm va đập từ mặt đường truyền lên khung vỏ.'],
+    ['Bộ phận giảm chấn', 'piston', 'Dập tắt nhanh dao động.'],
+    ['Bộ phận dẫn hướng', 'shaft', 'Giữ bánh xe chuyển động đúng hướng.'],
     ['Khung vỏ', 'car', 'Nối với bánh xe qua hệ thống treo.'],
   ] },
-  '11-24': { objective: 'Theo đường truyền từ vành lái tới bánh xe dẫn hướng.', stages: [
+  '11-24': { objective: 'Theo đường truyền từ vành lái tới bánh xe dẫn hướng, gồm cơ cấu lái, dẫn động lái và trợ lực lái.', stages: [
     ['Vành lái', 'disc', 'Người lái quay vành lái.'],
-    ['Dẫn động lái', 'shaft', 'Truyền chuyển động của vành lái tới cơ cấu lái.'],
-    ['Cơ cấu lái', 'gear', 'Tăng lực và đổi hướng chuyển động.'],
-    ['Bánh xe dẫn hướng', 'tire', 'Bánh xe trước quay theo chiều vành lái.'],
+    ['Cơ cấu lái', 'gear', 'Tăng lực và đổi hướng chuyển động từ trục lái.'],
+    ['Trợ lực lái', 'pump', 'Giảm lực người lái cần tác dụng.'],
+    ['Dẫn động lái', 'shaft', 'Truyền chuyển động từ cơ cấu lái tới bánh xe.'],
+    ['Bánh xe dẫn hướng', 'tire', 'Bánh xe quay theo chiều vành lái.'],
   ] },
-  '11-25': { objective: 'Theo đường truyền lực trong hệ thống phanh dầu.', stages: [
+  '11-25': { objective: 'Theo đường truyền lực trong hệ thống phanh thủy lực (Bài 25 còn giới thiệu phanh khí nén dùng trên xe tải, xe khách).', stages: [
     ['Bàn đạp phanh', 'disc', 'Người lái tác dụng lực.'],
     ['Xi lanh chính', 'piston', 'Có hai pít tông, tạo áp suất dầu.'],
     ['Đường ống dầu', 'shaft', 'Dẫn dầu áp suất cao tới bánh xe.'],
@@ -278,10 +281,11 @@ export const KNTT_LESSON_MODELS = {
     ['Sử dụng điện', 'house', 'Thiết bị trong sản xuất và đời sống.'],
   ] },
   '12-2': { objective: 'Nhận biết nhóm công việc của ngành nghề kĩ thuật điện.', arrows: false, stages: [
-    ['Thiết kế', 'sheet', 'Thiết kế hệ thống và thiết bị điện.'],
-    ['Lắp đặt', 'cabinet', 'Lắp đặt hệ thống điện.'],
-    ['Vận hành', 'gauge', 'Vận hành nhà máy, trạm, lưới điện.'],
-    ['Bảo dưỡng, sửa chữa', 'person', 'Bảo dưỡng, sửa chữa thiết bị điện.'],
+    ['Thiết kế điện', 'sheet', 'Thiết kế hệ thống và thiết bị điện.'],
+    ['Lắp đặt điện', 'tower', 'Lắp đặt hệ thống điện.'],
+    ['Vận hành điện', 'gauge', 'Vận hành nhà máy, trạm, lưới điện.'],
+    ['Sửa chữa và bảo dưỡng', 'gear', 'Bảo dưỡng, sửa chữa thiết bị điện.'],
+    ['Sản xuất, chế tạo thiết bị điện', 'transformer', 'Chế tạo máy điện và khí cụ điện.'],
   ] },
   '12-3': { objective: 'Mô tả nguồn ba pha, cách nối và quan hệ dây, pha.', stages: [
     ['Máy phát ba pha', 'generator', 'Ba dây quấn lệch nhau 120° tạo ba sức điện động eA, eB, eC.'],
@@ -290,12 +294,11 @@ export const KNTT_LESSON_MODELS = {
     ['Nối hình tam giác', 'triangle', 'Ud = Up, Id = √3 Ip.'],
     ['Tải ba pha', 'fan', 'Tải đối xứng, ví dụ động cơ ba pha.'],
   ] },
-  '12-4': { objective: 'Mô tả cấu trúc hệ thống điện quốc gia: nguồn, lưới, tải.', stages: [
-    ['Nguồn điện', 'plant', 'Các nhà máy điện cung cấp điện năng.'],
-    ['Trạm tăng áp', 'transformer', 'Nâng điện áp để truyền đi xa.'],
-    ['Lưới truyền tải', 'tower', 'Điện áp cao, truyền điện tới các trạm phân phối.'],
-    ['Lưới phân phối', 'transformer', 'Điện áp từ 110 kV trở xuống, ví dụ 22 kV, 22/0,4 kV.'],
-    ['Tải tiêu thụ', 'house', 'Nhà máy, xí nghiệp, khu dân cư.'],
+  '12-4': { objective: 'Mô tả cấu trúc hệ thống điện quốc gia: nguồn điện, lưới điện, tải tiêu thụ.', stages: [
+    ['Nguồn điện', 'generator', 'Các nhà máy điện cung cấp điện năng.'],
+    ['Lưới truyền tải', 'tower', 'Điện áp cao, truyền điện đi xa tới các trạm.'],
+    ['Lưới phân phối', 'transformer', 'Điện áp từ 110 kV trở xuống, ví dụ 110/22 kV, 22/0,4 kV.'],
+    ['Tải tiêu thụ', 'house', 'Tải công nghiệp, nông nghiệp, dịch vụ và hộ gia đình.'],
   ] },
   '12-5': { objective: 'Giải thích quá trình sản xuất điện ở nhà máy thủy điện, nhiệt điện và các nguồn khác.', stages: [
     ['Nguồn năng lượng', 'tank', 'Nước, nhiên liệu hóa thạch, hạt nhân, gió, mặt trời.'],
@@ -305,12 +308,11 @@ export const KNTT_LESSON_MODELS = {
     ['Lưới điện', 'tower', 'Truyền điện tới nơi tiêu thụ.'],
   ] },
   '12-6': { objective: 'Sắp xếp các khối của mạng điện sản xuất quy mô nhỏ theo Hình 6.3.', stages: [
-    ['Máy biến áp', 'transformer', 'Hạ áp cấp cho xưởng.'],
-    ['Tủ điện phân phối tổng', 'cabinet', 'Nhận và phân phối điện cho các nhánh.'],
+    ['Tủ điện phân phối tổng', 'cabinet', 'Nhận điện nguồn và phân phối cho các nhánh.'],
     ['Tủ điện phân phối nhánh', 'cabinet', 'Cấp điện cho từng phân xưởng.'],
-    ['Tủ điện động lực', 'cabinet', 'Cấp cho máy hàn, máy khoan, máy CNC.'],
-    ['Tủ điện chiếu sáng', 'cabinet', 'Cấp cho đèn LED.'],
-    ['Tải tiêu thụ', 'lathe', 'Máy móc và đèn trong xưởng.'],
+    ['Tủ điện động lực', 'cabinet', 'Cấp cho máy hàn, máy khoan bàn, máy CNC.'],
+    ['Tủ điện chiếu sáng', 'bulb', 'Cấp cho đèn LED.'],
+    ['Tải tiêu thụ', 'gear', 'Máy móc và đèn trong xưởng.'],
   ] },
   '12-7': { objective: 'Mô tả các khối của mạng điện hạ áp dùng trong sinh hoạt.', stages: [
     ['Trạm biến áp', 'transformer', 'Hạ áp xuống 0,4 kV.'],
@@ -330,8 +332,9 @@ export const KNTT_LESSON_MODELS = {
   '12-9': { objective: 'Nhận biết chức năng và thông số của các thiết bị điện trong gia đình.', arrows: false, stages: [
     ['Công tơ điện', 'meter', 'Đo điện năng tiêu thụ.'],
     ['Cầu dao', 'switch', 'Đóng cắt mạch điện.'],
-    ['Aptomat', 'cabinet', 'Tự ngắt khi quá tải hoặc ngắn mạch.'],
-    ['Ổ cắm, phích cắm', 'socket', 'Cấp điện cho đồ dùng điện.'],
+    ['Aptomat', 'shield', 'Tự ngắt khi quá tải hoặc ngắn mạch.'],
+    ['Công tắc', 'switch', 'Đóng cắt mạch điện của từng thiết bị.'],
+    ['Ổ cắm', 'socket', 'Lấy điện cho đồ dùng điện.'],
     ['Dây dẫn điện', 'wave', 'Dẫn điện tới thiết bị.'],
   ] },
   '12-10': { objective: 'Thiết kế mạch điều khiển bóng đèn từ hai vị trí dùng công tắc ba cực.', stages: [
@@ -398,11 +401,10 @@ export const KNTT_LESSON_MODELS = {
     ['Tín hiệu ra', 'wave', 'Ngược pha với tín hiệu vào.'],
     ['Đo kiểm', 'gauge', 'So sánh hệ số khuếch đại đo được với tính toán.'],
   ] },
-  '12-22': { objective: 'Mô tả mạch so sánh, flip-flop và mạch đếm.', stages: [
-    ['Mạch so sánh', 'gate', 'So sánh hai số nhị phân A, B.'],
-    ['Flip-flop D', 'chip', 'Phần tử nhớ một bit.'],
-    ['Mạch đếm', 'chip', 'Các flip-flop D nối tầng, đếm tiến hoặc đếm lùi.'],
-    ['Hiển thị', 'bulb', 'Ví dụ đèn tín hiệu giao thông đếm lùi.'],
+  '12-22': { objective: 'Mô tả mạch so sánh, flip-flop D và mạch đếm.', stages: [
+    ['Mạch so sánh', 'gate', 'So sánh hai số nhị phân 1 bit A, B: A < B, A = B, A > B.'],
+    ['Flip-flop D', 'chip', 'Phần tử nhớ một bit, thay đổi theo xung nhịp.'],
+    ['Mạch đếm', 'board', 'Các flip-flop nối tầng, đếm 000 đến 111; ví dụ đèn giao thông đếm lùi.'],
   ] },
   '12-24': { objective: 'Nhận biết các khối chức năng của vi điều khiển qua ví dụ khóa cửa thông minh.', stages: [
     ['Khối đầu vào', 'sensor', 'Bàn phím, cảm biến của khóa thông minh.'],
