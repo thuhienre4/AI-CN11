@@ -43,6 +43,7 @@ const AIWorkspace = lazyPage(() => import('./pages/AIWorkspace'))
 const AISafety = lazyPage(() => import('./pages/AISafety'))
 const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'))
 const ElectricLab = lazyPage(() => import('./pages/ElectricLab'))
+const VrLabs = lazyPage(() => import('./pages/VrLabs'))
 const AccountVerification = lazyPage(() => import('./pages/AccountVerification'))
 const Quiz = lazyPage(() => import('./pages/Quiz'))
 const PersonalProgress = lazyPage(() => import('./pages/PersonalProgress'))
@@ -242,6 +243,7 @@ function App() {
             <Route path="/ai-workspace" element={<ProtectedRoute><AIWorkspace /></ProtectedRoute>} />
             <Route path="/ai-safety" element={<ProtectedRoute><AISafety /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/vr-lab" element={<ProtectedRoute><VrLabs /></ProtectedRoute>} />
             <Route path="/vr-lab/den-cau-thang" element={<ProtectedRoute><ElectricLab /></ProtectedRoute>} />
             {/* Public Routes */}
             <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />

@@ -417,7 +417,10 @@ export default function ElectricLab() {
                 className={`rounded-md px-3 py-1 text-sm font-semibold ${lab.mode === mode ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>{label}</button>
             ))}
           </div>
-          {vrSupported && <button type="button" className="primary-button" onClick={enterVr}>Vào phòng lab bằng kính VR</button>}
+          {vrSupported
+            ? <button type="button" className="primary-button" onClick={enterVr}>Vào phòng lab bằng kính VR</button>
+            : <span className="max-w-xs self-center text-xs text-slate-500" title="Trình duyệt này không có thiết bị VR">Muốn dùng kính VR: mở trang này bằng trình duyệt trên kính (ví dụ Meta Quest Browser).</span>}
+          <Link to="/vr-lab" className="secondary-button">Các phòng lab</Link>
           <Link to={`/lessons/${LESSON_ID}`} className="secondary-button">Về bài học</Link>
         </div>
       </div>

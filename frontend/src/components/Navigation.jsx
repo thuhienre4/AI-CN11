@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { BookOpen, Bot, ChartNoAxesCombined, CircleHelp, Cog, FileText, Gamepad2, GraduationCap, LayoutDashboard, LogOut, Menu, ShieldAlert, ShieldCheck, X } from 'lucide-react'
+import { BookOpen, Bot, ChartNoAxesCombined, CircleHelp, Cog, Glasses, FileText, Gamepad2, GraduationCap, LayoutDashboard, LogOut, Menu, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { useAuthStore } from '../store'
 import NotificationBell from './NotificationBell'
 import { canActAsTeacher, isStaffRole, isVerified } from '../utils/roles'
@@ -18,7 +18,7 @@ export default function Navigation() {
   if (['/login', '/register'].includes(location.pathname)) return null
   const teacher = canActAsTeacher(user)
   const awaitingReview = isStaffRole(user) && !isVerified(user)
-  const links = [['/', 'Tổng quan', BookOpen], ['/ai-workspace', 'Không gian AI', Bot], ['/classroom', 'Lớp học', GraduationCap], ['/practice-bank', teacher ? 'Kho đề' : 'Luyện tập', BookOpen], [teacher ? '/game-rooms' : '/game-rooms/join', 'Phòng quiz', Gamepad2], ['/materials', 'Tài liệu', FileText], ['/progress', 'Tiến độ', ChartNoAxesCombined]]
+  const links = [['/', 'Tổng quan', BookOpen], ['/ai-workspace', 'Không gian AI', Bot], ['/classroom', 'Lớp học', GraduationCap], ['/vr-lab', 'Lab VR', Glasses], ['/practice-bank', teacher ? 'Kho đề' : 'Luyện tập', BookOpen], [teacher ? '/game-rooms' : '/game-rooms/join', 'Phòng quiz', Gamepad2], ['/materials', 'Tài liệu', FileText], ['/progress', 'Tiến độ', ChartNoAxesCombined]]
   const canReviewAccounts = teacher
   if (canReviewAccounts) links.splice(3, 0, ['/accounts', 'Xác minh', ShieldCheck])
   if (teacher) links.splice(2, 0, ['/ai-safety', 'An toàn AI', ShieldAlert])
