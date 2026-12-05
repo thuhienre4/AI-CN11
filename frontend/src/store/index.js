@@ -39,6 +39,10 @@ const createLocalToken = (username) => `local-token-${username}-${Date.now()}`
 
 const normalizeRole = (role) => role || 'student'
 
+// The sign-in form has a student and a teacher tab; administrators and moderators use the teacher tab
+const STAFF_TAB_ROLES = new Set(['teacher', 'admin', 'moderator'])
+const matchesTab = (userRole, tab) => !tab || (tab === 'teacher' ? STAFF_TAB_ROLES.has(userRole) : userRole === tab)
+
 const NO_SAFE_STORAGE = 'Trình duyệt này không lưu được tài khoản ngoại tuyến an toàn. Hãy kết nối máy chủ để đăng nhập.'
 const WRONG_LOCAL_LOGIN = 'Sai tài khoản/email hoặc mật khẩu.'
 
@@ -101,7 +105,7 @@ const loginLocalUser = async (usernameOrEmail, password, expectedRole = 'student
   const { ok, record: current } = await checkLocalPassword(record, password)
   if (!ok) return { success: false, error: WRONG_LOCAL_LOGIN }
   if (current !== record) writeLocalUsers(users.map((user) => (user === record ? current : user)))
-  if (expectedRole && normalizeRole(current.role) !== expectedRole) return roleMismatch(expectedRole)
+  if (!matchesTab(normalizeRole(current.role), expectedRole)) return roleMismatch(expectedRole)
   return startLocalSession(current)
 }
 
@@ -140,7 +144,7 @@ export const useAuthStore = create((set, get) => ({
       const { access_token, user } = response.data
       const userRole = normalizeRole(user.role)
 
-      if (role && userRole !== role) {
+      if (!matchesTab(userRole, role)) {
         set({ isLoading: false })
         return {
           success: false,

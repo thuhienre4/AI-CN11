@@ -92,11 +92,13 @@ test('a school invite code verifies a teacher at once, and the reviewer sees the
   // A teacher without a code fills in the profile: the administrator sees it next to the decision
   const profiled = `gvp${run}`
   await register(page, { role: 'teacher', username: profiled, fullName: 'Cô Hồ sơ' })
-  // The administrator's session is placed directly: the sign-in form offers only the student and teacher tabs
-  await page.evaluate(([token, user]) => {
-    localStorage.setItem('token', token)
-    localStorage.setItem('local_auth_current_user', JSON.stringify(user))
-  }, [admin.access_token, admin.user])
+  // An administrator signs in through the teacher tab of the form
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Giáo viên' }).click()
+  await page.fill('#username', E2E_ADMIN.username)
+  await page.fill('#password', E2E_ADMIN.password)
+  await page.click('button[type="submit"]')
+  await expect(page).not.toHaveURL(/\/login/)
   await page.goto('/accounts')
   await expect(page.getByText('THPT Kiểm thử E2E').first()).toBeVisible()
 
