@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { markdownToHtml, wordDocument } from './markdown'
 
 describe('markdownToHtml', () => {
+  // A table row without its closing "|" used to make the reader loop forever and freeze the page
+  it('reads table rows without a closing bar and never hangs on odd lines', () => {
+    const html = markdownToHtml('## MA TRẬN\n| Mức độ | Biết | Hiểu\n|---|---|---\n| TN | 4 | 3')
+    expect(html).toContain('<th>Mức độ</th>')
+    expect(html).toContain('<td>TN</td><td>4</td><td>3</td>')
+    for (const odd of ['|', '  |x', 'đoạn\n| bảng', '##### năm dấu', '#', '1.', '```\nkhông đóng', '***']) {
+      expect(typeof markdownToHtml(odd)).toBe('string')
+    }
+  })
+
   it('reads headings, lists, tables and emphasis', () => {
     const html = markdownToHtml([
       '# ĐỀ KIỂM TRA',

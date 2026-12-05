@@ -10,7 +10,8 @@ const inline = (text) =>
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
 
-const isTableRow = (line) => /^\s*\|.*\|\s*$/.test(line)
+// AI often leaves out the closing "|" of a table row, so any line starting with "|" counts as a row
+const isTableRow = (line) => /^\s*\|/.test(line)
 const isTableRule = (line) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line)
 const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim())
 
@@ -66,7 +67,8 @@ export function markdownToHtml(markdown = '') {
       index += 1
       continue
     }
-    const paragraph = []
+    // The first line is always taken, so the reader moves forward on any input and can never loop forever
+    const paragraph = [inline(lines[index++])]
     while (
       index < lines.length && lines[index].trim() && !/^(#{1,4}\s|```|\s*\|)/.test(lines[index])
       && !listItem.test(lines[index]) && !/^\s*(-{3,}|\*{3,})\s*$/.test(lines[index])
