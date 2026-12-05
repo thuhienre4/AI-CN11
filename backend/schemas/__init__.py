@@ -33,6 +33,8 @@ class UserCreate(UserBase):
     class_code: Optional[str] = Field(default=None, max_length=16)
     # Teachers register with the invite code their school gave them; it verifies them at once
     invite_code: Optional[str] = Field(default=None, max_length=16)
+    # Or a Google Sign-In credential for an address the school listed
+    google_credential: Optional[str] = Field(default=None, max_length=4096)
 
     @field_validator("password")
     @classmethod

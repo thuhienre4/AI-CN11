@@ -37,6 +37,7 @@ Vào **Variables** của service `backend`, thêm:
 | `ENGINE_LAB_BOOTSTRAP_ADMIN_EMAIL` | email của quản trị viên | |
 | `ENGINE_LAB_BOOTSTRAP_ADMIN_PASSWORD` | mật khẩu ít nhất 8 kí tự, có chữ và số | **Xóa biến này sau lần khởi động đầu tiên** |
 | `GEMINI_API_KEY` | khóa Gemini (không bắt buộc) | Không có khóa thì trợ lý AI dùng phản hồi dự phòng |
+| `ENGINE_LAB_GOOGLE_CLIENT_ID` | Client ID OAuth của Google, dạng `…apps.googleusercontent.com` (không bắt buộc) | Bật nút "Gmail của trường" khi giáo viên đăng kí. Cách tạo: xem mục Google Sign-In bên dưới |
 
 ## 4. Tạo địa chỉ cho backend
 
@@ -62,6 +63,16 @@ Quản trị viên đăng nhập trên giao diện, vào mục **Xác minh** đ�
 - Mở trang giao diện, đăng nhập bằng quản trị viên: không còn chế độ "lưu trên máy" (token không bắt đầu bằng `local-token-`).
 - Đăng kí thử một tài khoản giáo viên, duyệt bằng quản trị viên, gán lớp; đăng kí một học sinh vào lớp đó; học sinh làm bài kiểm tra nhanh và giáo viên thấy kết quả trong trang Lớp học.
 - Triển khai lại backend một lần: tài khoản và học liệu vẫn còn (nhờ volume).
+
+## Google Sign-In cho giáo viên (Gmail của trường)
+
+1. Vào https://console.cloud.google.com, chọn hoặc tạo một project.
+2. **APIs & Services → OAuth consent screen**: chọn *External* (hoặc *Internal* nếu dùng Google Workspace của trường), điền tên ứng dụng "EngineLab", email hỗ trợ; phạm vi chỉ cần `email`, `profile`, `openid`; bấm **Publish app**.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID** → loại **Web application**.
+   - **Authorized JavaScript origins**: `https://enginelab.space` và `https://ai-cn11-production.up.railway.app`.
+   - Không cần Redirect URI.
+4. Chép **Client ID** (dạng `123…-abc.apps.googleusercontent.com`; *không* cần Client secret) vào biến `ENGINE_LAB_GOOGLE_CLIENT_ID` của service `backend`.
+5. Quản trị viên vào **Xác minh → Gmail của trường** để khai báo tên miền hoặc địa chỉ email được chấp nhận.
 
 ## Sao lưu
 

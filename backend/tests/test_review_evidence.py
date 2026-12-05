@@ -47,6 +47,7 @@ PUBLIC_ROUTES = {
     ("GET", "/api/courses/{course_id}/lessons"),
     ("GET", "/api/lessons/{lesson_id}"),
     ("POST", "/api/auth/register"),
+    ("GET", "/api/auth/google-config"),  # the sign-up form needs it before an account exists; the client id is public
     ("POST", "/api/auth/login"),
 }
 

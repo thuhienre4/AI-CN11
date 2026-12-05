@@ -65,6 +65,7 @@ api.interceptors.response.use(
 // Auth endpoints
 export const authAPI = {
   register: (data) => api.post('/api/auth/register', data),
+  googleConfig: () => api.get('/api/auth/google-config'),
   login: (data) => api.post('/api/auth/login', data),
   getMe: () => api.get('/api/auth/me'),
   changePassword: (data) => api.post('/api/auth/change-password', data),
@@ -87,6 +88,9 @@ export const accountsAPI = {
   createClassCode: (data) => api.post('/api/accounts/class-codes', data),
   revokeClassCode: (id) => api.delete(`/api/accounts/class-codes/${id}`),
   teacherInvites: () => api.get('/api/accounts/teacher-invites'),
+  googleAccounts: () => api.get('/api/accounts/google-accounts'),
+  addGoogleAccount: (data) => api.post('/api/accounts/google-accounts', data),
+  removeGoogleAccount: (id) => api.delete(`/api/accounts/google-accounts/${id}`),
   createTeacherInvite: (data) => api.post('/api/accounts/teacher-invites', data),
   revokeTeacherInvite: (id) => api.delete(`/api/accounts/teacher-invites/${id}`),
 }

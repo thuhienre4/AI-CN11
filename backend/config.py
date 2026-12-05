@@ -69,6 +69,8 @@ class Settings(BaseSettings):
     enable_chatbot: bool = True
     enable_gamification: bool = True
     allow_teacher_self_registration: bool = False  # True skips administrator approval
+    # Google Sign-In for teachers with a school Google account; unset turns the option off
+    google_client_id: Optional[str] = None
     require_student_verification: bool = True
 
     # Storage of uploaded files. On a host whose disk is wiped at each deploy (Railway), point this at a volume.

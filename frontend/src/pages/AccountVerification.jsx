@@ -10,6 +10,7 @@ const DECISION_LABELS = {
   assign_classes: 'Gán lớp',
   class_code: 'Vào lớp bằng mã',
   invite_code: 'Giáo viên dùng mã mời',
+  google_school: 'Giáo viên xác minh bằng Gmail của trường',
   colleague_vouch: 'Đồng nghiệp xác nhận',
   school_email: 'Xác minh bằng email trường',
   expired: 'Hết hạn chờ xác minh',
@@ -100,6 +101,65 @@ function ClassCodes({ classes, codes, isAdmin, onChanged }) {
               </span>
               <button type="button" onClick={() => copy(code)} className="secondary-button">Sao chép</button>
               <button type="button" onClick={() => revoke(code)} className="secondary-button">Thu hồi</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function SchoolGoogleAccounts({ state, onChanged }) {
+  const [entry, setEntry] = useState('')
+  const [schoolName, setSchoolName] = useState('')
+  const [classes, setClasses] = useState('')
+  const field = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm'
+
+  const add = async (event) => {
+    event.preventDefault()
+    try {
+      await accountsAPI.addGoogleAccount({ entry, school_name: schoolName, classes })
+      toast.success(`Đã thêm ${entry}`)
+      setEntry('')
+      onChanged()
+    } catch (error) {
+      toast.error(errorMessage(error, 'Chưa thêm được.'))
+    }
+  }
+
+  const remove = async (item) => {
+    try {
+      await accountsAPI.removeGoogleAccount(item.id)
+      onChanged()
+    } catch (error) {
+      toast.error(errorMessage(error, 'Chưa xoá được.'))
+    }
+  }
+
+  return (
+    <section className="mt-6">
+      <h2 className="text-lg font-bold text-slate-950">Gmail của trường</h2>
+      <p className="mt-1 text-sm leading-6 text-slate-600">
+        Giáo viên chọn “Gmail của trường” khi đăng kí và đăng nhập bằng Google. Tài khoản Google thuộc tên miền (hoặc đúng địa chỉ) trong danh sách này được xác minh ngay và nhận các lớp ghi kèm.
+        Trường dùng Google Workspace: nhập tên miền, ví dụ <code>nguyenhue.edu.vn</code>. Giáo viên dùng Gmail thường: nhập từng địa chỉ đầy đủ.
+      </p>
+      {!state.enabled && (
+        <p className="mt-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+          Nút Google chưa bật trên máy chủ: cần đặt biến <code>ENGINE_LAB_GOOGLE_CLIENT_ID</code> (xem hướng dẫn cấu hình). Danh sách vẫn lưu được và có tác dụng khi bật.
+        </p>
+      )}
+      <form onSubmit={add} className="mt-3 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-[1.3fr_1fr_0.8fr_auto]">
+        <label className="text-sm font-semibold text-slate-700">Tên miền hoặc địa chỉ Gmail<input required value={entry} onChange={(event) => setEntry(event.target.value)} className={field} placeholder="nguyenhue.edu.vn hoặc gv.lan@gmail.com" /></label>
+        <label className="text-sm font-semibold text-slate-700">Trường<input required minLength={3} value={schoolName} onChange={(event) => setSchoolName(event.target.value)} className={field} placeholder="THPT Nguyễn Huệ" /></label>
+        <label className="text-sm font-semibold text-slate-700">Lớp phụ trách<input value={classes} maxLength={50} onChange={(event) => setClasses(event.target.value)} className={field} placeholder="11A1,11A2" /></label>
+        <div className="flex items-end"><button type="submit" className="primary-button">Thêm</button></div>
+      </form>
+      {state.items.length > 0 && (
+        <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+          {state.items.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+              <span><strong>{item.entry.includes('@') ? item.entry : `@${item.entry}`}</strong> · {item.school_name}{item.classes ? ` · lớp ${item.classes}` : ''}</span>
+              <button type="button" className="secondary-button" onClick={() => remove(item)}>Xoá</button>
             </li>
           ))}
         </ul>
@@ -372,24 +432,27 @@ export default function AccountVerification() {
   const [members, setMembers] = useState([])
   const [classCodes, setClassCodes] = useState({ classes: [], codes: [] })
   const [invites, setInvites] = useState([])
+  const [googleAccounts, setGoogleAccounts] = useState({ enabled: false, items: [] })
   const [selected, setSelected] = useState(() => new Set())
   const [loadError, setLoadError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
 
   const load = useCallback(async () => {
     try {
-      const [pendingResponse, reviewResponse, teacherResponse, memberResponse, codeResponse, inviteResponse] = await Promise.all([
+      const [pendingResponse, reviewResponse, teacherResponse, memberResponse, codeResponse, inviteResponse, googleResponse] = await Promise.all([
         accountsAPI.pending(),
         accountsAPI.reviews(),
         isAdmin ? accountsAPI.teachers() : Promise.resolve({ data: [] }),
         accountsAPI.classMembers(),
         accountsAPI.classCodes(),
         isAdmin ? accountsAPI.teacherInvites() : Promise.resolve({ data: [] }),
+        isAdmin ? accountsAPI.googleAccounts() : Promise.resolve({ data: { enabled: false, items: [] } }),
       ])
       setPending(pendingResponse.data)
       setMembers(memberResponse.data)
       setClassCodes(codeResponse.data)
       setInvites(inviteResponse.data)
+      setGoogleAccounts(googleResponse.data)
       setSelected(new Set())
       setReviews(reviewResponse.data)
       setTeachers(teacherResponse.data)
@@ -443,6 +506,8 @@ export default function AccountVerification() {
       )}
 
       {!loadError && !isLoading && isAdmin && <TeacherInvites invites={invites} onChanged={load} />}
+
+      {!loadError && !isLoading && isAdmin && <SchoolGoogleAccounts state={googleAccounts} onChanged={load} />}
 
       <section className="mt-6" aria-busy={isLoading}>
         <div className="flex flex-wrap items-center justify-between gap-2">

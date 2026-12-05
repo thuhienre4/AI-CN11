@@ -31,6 +31,7 @@ from models import (
     TeacherProfile,
     User,
 )
+from google_auth import google_enabled, school_for, verified_google_email
 from routes.accounts import redeem_class_code, redeem_teacher_invite
 from schemas import AccountDeletion, PasswordChange, Token, UserCreate, UserLogin, UserResponse
 
@@ -57,9 +58,25 @@ def client_address(request: Request) -> str:
             return chain[-hops]
     return request.client.host if request.client else "unknown"
 
+@router.get("/google-config")
+def google_config():
+    """Whether teachers can verify with the school's Google account, and the public client id the button needs."""
+    return {"enabled": google_enabled(), "client_id": settings.google_client_id if google_enabled() else None}
+
+
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(user_data: UserCreate, request: Request, db: Session = Depends(get_db)):
     """Register a new user."""
+    google_school = None
+    if user_data.role.value == "teacher" and user_data.google_credential and not (user_data.invite_code or "").strip():
+        google_email, hosted_domain = verified_google_email(user_data.google_credential)
+        google_school = school_for(db, google_email, hosted_domain)
+        if google_school is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Địa chỉ {google_email} chưa được nhà trường đăng kí. Hãy dùng email do trường cấp hoặc xin mã mời.",
+            )
+        user_data.email = google_email  # the account uses the address Google confirmed
     password_hash = hash_password(user_data.password)  # slow on purpose: keep it outside the transaction
     existing_user = db.query(User).filter(
         (User.username == user_data.username) | (User.email == user_data.email)
@@ -79,8 +96,8 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
 
     is_teacher = user_data.role.value == "teacher"
     has_invite = bool(is_teacher and user_data.invite_code and user_data.invite_code.strip())
-    # A teacher account is created only with the school's invite code
-    if is_teacher and not has_invite and not settings.allow_teacher_self_registration:
+    # A teacher account is created only with the school's invite code or a school Google account
+    if is_teacher and not has_invite and google_school is None and not settings.allow_teacher_self_registration:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Giáo viên cần mã mời của nhà trường để đăng kí. Hãy xin mã từ quản trị viên của trường.",
@@ -99,15 +116,29 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
         password_hash=password_hash,
         role=user_data.role.value,
         student_class=(
-            invite.classes if invite else join_code.class_name if join_code else user_data.student_class.strip()
+            invite.classes if invite
+            else google_school.classes if google_school
+            else join_code.class_name if join_code
+            else user_data.student_class.strip()
         ),
-        account_status=ACCOUNT_VERIFIED if (join_code or invite) else initial_account_status(user_data),
+        account_status=ACCOUNT_VERIFIED if (join_code or invite or google_school) else initial_account_status(user_data),
     )
 
     db.add(new_user)
-    if invite:
+    if invite or google_school:
         db.flush()
-        db.add(TeacherProfile(user_id=new_user.id, school_name=invite.school_name, subjects=""))
+        school_name = invite.school_name if invite else google_school.school_name
+        db.add(TeacherProfile(user_id=new_user.id, school_name=school_name, subjects=""))
+    if google_school:
+        db.add(
+            AccountReview(
+                user_id=new_user.id,
+                reviewer_id=google_school.created_by_id,
+                decision="google_school",
+                note=f"{google_school.school_name} · {user_data.email}",
+                classes=google_school.classes,
+            )
+        )
     if invite:
         db.add(
             AccountReview(

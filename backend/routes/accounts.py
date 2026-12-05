@@ -18,7 +18,8 @@ from auth import (
     teacher_class_names,
 )
 from database import get_db
-from models import AccountReview, ClassJoinCode, TeacherInviteCode, TeacherProfile, User
+from google_auth import google_enabled, normalise_entry
+from models import AccountReview, ClassJoinCode, SchoolGoogleAccount, TeacherInviteCode, TeacherProfile, User
 from schemas import TeacherProfileOut
 
 router = APIRouter(prefix="/api/accounts", tags=["Account verification"])
@@ -536,3 +537,50 @@ def revoke_teacher_invite(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy mã mời.")
     invite.revoked_at = invite.revoked_at or datetime.utcnow()
     db.commit()
+
+
+# ---------------------------------------------------------------- school Google accounts (administrators)
+class GoogleEntryRequest(BaseModel):
+    entry: str = Field(min_length=4, max_length=150)
+    school_name: str = Field(min_length=3, max_length=150)
+    classes: str = Field(default="", max_length=50)
+
+
+class GoogleEntryResponse(BaseModel):
+    id: int
+    entry: str
+    school_name: str
+    classes: str
+
+    class Config:
+        from_attributes = True
+
+
+@router.get("/google-accounts")
+def list_google_accounts(db: Session = Depends(get_db), _admin: User = Depends(require_admin_user)):
+    rows = db.query(SchoolGoogleAccount).order_by(SchoolGoogleAccount.school_name, SchoolGoogleAccount.entry).all()
+    return {"enabled": google_enabled(), "items": [GoogleEntryResponse.model_validate(row) for row in rows]}
+
+
+@router.post("/google-accounts", response_model=GoogleEntryResponse, status_code=status.HTTP_201_CREATED)
+def add_google_account(payload: GoogleEntryRequest, db: Session = Depends(get_db), admin: User = Depends(require_admin_user)):
+    entry = normalise_entry(payload.entry)
+    if db.query(SchoolGoogleAccount).filter(SchoolGoogleAccount.entry == entry).first():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Đã có trong danh sách.")
+    row = SchoolGoogleAccount(
+        entry=entry,
+        school_name=" ".join(payload.school_name.split()),
+        classes=clean_class_list(payload.classes),
+        created_by_id=admin.id,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+@router.delete("/google-accounts/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_google_account(entry_id: int, db: Session = Depends(get_db), _admin: User = Depends(require_admin_user)):
+    db.query(SchoolGoogleAccount).filter(SchoolGoogleAccount.id == entry_id).delete(synchronize_session=False)
+    db.commit()
+

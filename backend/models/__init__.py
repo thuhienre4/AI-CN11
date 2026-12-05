@@ -306,6 +306,19 @@ class TeacherProfile(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
+class SchoolGoogleAccount(Base):
+    """A school's Google domain (nguyenhue.edu.vn) or one listed Gmail address; a teacher who signs in with Google
+    under it is verified, and receives the classes written here."""
+    __tablename__ = "school_google_accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    entry = Column(String(150), unique=True, nullable=False, index=True)
+    school_name = Column(String(150), nullable=False)
+    classes = Column(String(50), nullable=False, default="")
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class LoginEvent(Base):
     """One sign-in attempt, kept 90 days for the administrators' dashboard and to spot password guessing.
     The device is kept as a short summary ("Chrome · Windows"), never the full browser string; no password."""
