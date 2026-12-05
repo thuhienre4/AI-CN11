@@ -121,6 +121,7 @@ async def generate_ai_tutor_reply(
     history: Iterable = (),
     instruction: str | None = None,
     max_output_tokens: int | None = None,
+    timeout_seconds: float | None = None,
 ) -> str:
     if not settings.enable_chatbot:
         raise AITutorError("AI is disabled")
@@ -155,7 +156,7 @@ async def generate_ai_tutor_reply(
     }
 
     try:
-        async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client:
+        async with httpx.AsyncClient(timeout=timeout_seconds or settings.ai_timeout_seconds) as client:
             response = await client.post(
                 url,
                 headers={"x-goog-api-key": settings.ai_api_key, "Content-Type": "application/json"},

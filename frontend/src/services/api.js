@@ -157,7 +157,7 @@ export const assessmentAPI = {
 
 export const chatAPI = {
   workspaceLessons: () => api.get('/api/ai-workspace/lessons'),
-  generate: (data) => api.post('/api/ai-workspace/generate', data, { timeout: 120000 }),
+  generate: (data) => api.post('/api/ai-workspace/generate', data, { timeout: 180000 }),
   message: (userId, data) => api.post(`/api/chat/message?user_id=${userId}`, data),
   status: () => api.get('/api/chat/status'),
   feedback: (messageId, data) => api.post(`/api/chat/message/${messageId}/feedback`, data),

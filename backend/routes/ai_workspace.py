@@ -17,6 +17,7 @@ from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, record_
 from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
 from database import get_db
 from models import Lesson, LessonProgress, User
+from teaching_rules import RULES_VERSION, teacher_rules
 from responsible_ai import CRISIS_REPLY, disclosure_payload, needs_human_support, redact_personal_data
 
 router = APIRouter(prefix="/api/ai-workspace", tags=["AI Workspace"])
@@ -25,8 +26,9 @@ TASKS = {
     "explain": "Giải thích theo từng bước, ví dụ gần gũi, kết thúc bằng một câu hỏi kiểm tra hiểu bài.",
     "review": "Phân tích bài làm người học cung cấp, chỉ ra lỗi và gợi ý sửa. Nếu chưa có bài làm, yêu cầu cung cấp; không tự bịa lỗi.",
     "practice": "Tạo 3 câu luyện tập từ dễ đến khó theo bài học và kết quả hiện có. Chưa đưa đáp án; yêu cầu học sinh thử trả lời.",
-    "lesson_plan": "Soạn bản nháp kế hoạch dạy học gồm mục tiêu, học liệu, hoạt động với thời lượng, sản phẩm và đánh giá. Tổng thời lượng phải khớp yêu cầu; nếu chưa nêu dùng 45 phút và ghi rõ giả định.",
-    "assessment": "Tạo bản nháp đề theo số câu và mức độ được yêu cầu; mặc định 5 câu và ghi rõ giả định. Tách phần đề học sinh khỏi đáp án, giải thích và thang điểm dành cho giáo viên. Kiểm tra tổng điểm và tính nhất quán.",
+    # Lesson plans and tests follow the Ministry's formats in teaching_rules.py
+    "lesson_plan": "Soạn bản nháp kế hoạch bài dạy theo đúng BỘ QUY TẮC bên dưới (Phụ lục IV, Công văn 5512). Nếu chưa nêu số tiết, dùng 1 tiết (45 phút) và ghi rõ giả định.",
+    "assessment": "Soạn bản nháp đề theo đúng BỘ QUY TẮC bên dưới (Công văn 7991; đề ôn thi tốt nghiệp theo Quyết định 764 khi được yêu cầu). Phạm vi mặc định là bài học đang chọn; giáo viên có thể nêu phạm vi nhiều bài. Tách phần đề học sinh khỏi đáp án, hướng dẫn chấm.",
     "rubric": "Tạo bản nháp tiêu chí đánh giá nhiệm vụ người dùng cung cấp: tiêu chí, các mức đạt, điểm và nhận xét mẫu. Nếu thiếu nhiệm vụ, hỏi lại. Không tự đặt điểm cho học sinh.",
 }
 TEACHER_TASKS = {"lesson_plan", "assessment", "rubric"}
@@ -68,6 +70,9 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
         "Phân biệt nội dung dựa trên bài học với ví dụ bổ sung. Không khẳng định đã tra cứu tài liệu khác. "
         + TASKS[data.task]
     )
+    rules = teacher_rules(data.task)
+    if rules:
+        instruction = f"{instruction}\n\nBỘ QUY TẮC (phiên bản {RULES_VERSION}):\n{rules}"
     lesson_context = detached_copy(lesson, *LESSON_CONTEXT_FIELDS)
     user_context = detached_copy(user, *USER_CONTEXT_FIELDS)
     progress_context = detached_copy(progress, *PROGRESS_CONTEXT_FIELDS)
@@ -98,7 +103,9 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
             user=user_context,
             progress=progress_context,
             instruction=instruction,
-            max_output_tokens=4096,
+            # A lesson plan or a test with its matrix is long, and the model also spends tokens thinking
+            max_output_tokens=16384 if is_draft else 4096,
+            timeout_seconds=150 if is_draft else None,
         )
     except AITutorError as exc:
         raise HTTPException(503, "AI hiện chưa sẵn sàng. Vui lòng kiểm tra cấu hình hoặc thử lại sau.") from exc

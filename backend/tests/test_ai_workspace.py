@@ -72,3 +72,22 @@ def test_pending_teacher_may_draft_but_a_rejected_one_or_student_may_not(api, mo
     assert client.get('/api/learning/teacher/analytics', headers=headers['teacher']).status_code == 403
     assert client.post('/api/ai-workspace/generate', json=body, headers=headers['student']).status_code == 403
 
+
+
+def test_teacher_drafts_follow_the_ministry_formats(api, monkeypatch):
+    client, _, _, headers = api
+    captured = []
+
+    async def fake_reply(message, **kwargs):
+        captured.append(kwargs)
+        return 'Bản nháp'
+
+    monkeypatch.setattr('routes.ai_workspace.generate_ai_tutor_reply', fake_reply)
+    for task, marker in [('lesson_plan', 'Phụ lục IV'), ('assessment', '7991')]:
+        body = {'lesson_id': 110101, 'task': task, 'request': 'Soạn cho lớp 10'}
+        assert client.post('/api/ai-workspace/generate', json=body, headers=headers['teacher']).status_code == 200
+        assert marker in captured[-1]['instruction']
+        assert 'Tổ chức thực hiện' in captured[-1]['instruction'] or 'Bản đặc tả' in captured[-1]['instruction']
+        assert captured[-1]['max_output_tokens'] == 16384
+    client.post('/api/ai-workspace/generate', json={'lesson_id': 110101, 'task': 'explain', 'request': 'Giải thích'}, headers=headers['student'])
+    assert 'BỘ QUY TẮC' not in captured[-1]['instruction']

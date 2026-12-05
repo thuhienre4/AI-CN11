@@ -10,10 +10,24 @@ const studentTasks = [
   ['practice', 'Luyện tập', 'Tạo câu hỏi theo bài học và kết quả học tập hiện có.'],
 ]
 const teacherTasks = [
-  ['lesson_plan', 'Soạn bài', 'Tạo kế hoạch dạy học theo mục tiêu và thời lượng.'],
-  ['assessment', 'Tạo đề', 'Soạn câu hỏi, đáp án, giải thích và thang điểm.'],
+  ['lesson_plan', 'Soạn bài', 'Kế hoạch bài dạy theo Phụ lục IV – Công văn 5512.'],
+  ['assessment', 'Tạo đề', 'Ma trận, bản đặc tả, đề và đáp án theo Công văn 7991.'],
   ['rubric', 'Tiêu chí đánh giá', 'Xây dựng tiêu chí và các mức đạt cho nhiệm vụ học tập.'],
 ]
+
+// Ready-made requests a teacher can start from and then edit
+const TEMPLATES = {
+  lesson_plan: [
+    ['1 tiết', 'Soạn kế hoạch bài dạy 1 tiết (45 phút) cho bài đã chọn, có phiếu học tập và đáp án.'],
+    ['2 tiết, tích hợp năng lực số', 'Soạn kế hoạch bài dạy 2 tiết cho bài đã chọn, dạy học theo nhóm, tích hợp năng lực số, có rubric đánh giá sản phẩm.'],
+    ['Bài thực hành', 'Soạn kế hoạch bài dạy thực hành 2 tiết cho bài đã chọn, nêu rõ dụng cụ, quy trình, lưu ý an toàn và bảng kiểm đánh giá.'],
+  ],
+  assessment: [
+    ['Giữa kì (CV 7991)', 'Soạn đề kiểm tra giữa học kì, 45 phút, theo Công văn 7991, không dùng trả lời ngắn. Phạm vi: [ghi các bài]. Đưa đủ ma trận, bản đặc tả, đề, đáp án và hướng dẫn chấm.'],
+    ['15 phút', 'Soạn đề kiểm tra 15 phút cho bài đã chọn: 8 câu nhiều lựa chọn và 1 câu Đúng – Sai, có đáp án.'],
+    ['Ôn thi tốt nghiệp', 'Soạn đề ôn thi tốt nghiệp THPT môn Công nghệ theo định dạng từ 2025 (24 câu nhiều lựa chọn, 4 câu Đúng – Sai), ưu tiên chương của bài đã chọn.'],
+  ],
+}
 
 export default function AIWorkspace() {
   const user = useAuthStore((state) => state.user)
@@ -103,8 +117,20 @@ export default function AIWorkspace() {
             {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}
           </select>
           <label htmlFor="ai-request" className="mt-5 block font-semibold">{teacher ? 'Yêu cầu soạn nội dung' : 'Câu hỏi hoặc bài làm của em'}</label>
+          {teacher && TEMPLATES[task] && (
+            <div className="mt-2 flex flex-wrap gap-2" aria-label="Mẫu yêu cầu">
+              {TEMPLATES[task].map(([label, text]) => (
+                <button key={label} type="button" onClick={() => setRequest(text)} className="rounded-full border border-teal-300 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">{label}</button>
+              ))}
+            </div>
+          )}
           <textarea id="ai-request" required maxLength={6000} rows={7} value={request} onChange={(event) => setRequest(event.target.value)} placeholder={teacher ? 'Ví dụ: Soạn bài 45 phút, có hoạt động nhóm và câu hỏi cuối giờ.' : 'Ví dụ: Em chưa hiểu nguyên lí hoạt động. Hãy giải thích bằng một ví dụ đơn giản.'} className="mt-2 w-full rounded-lg border-slate-300" />
           <p className="mt-2 text-xs text-slate-500">Mỗi yêu cầu được xử lý riêng. Khi hỏi tiếp, hãy kèm phần trả lời hoặc bài làm cần trao đổi.</p>
+          {teacher && ['lesson_plan', 'assessment'].includes(task) && (
+            <p className="mt-2 text-xs text-slate-500">
+              AI theo bộ quy tắc của trường: {task === 'lesson_plan' ? 'khung kế hoạch bài dạy Phụ lục IV – CV 5512 (4 hoạt động, mỗi hoạt động có mục tiêu, nội dung, sản phẩm, tổ chức thực hiện)' : 'CV 7991: trắc nghiệm 7 điểm (nhiều lựa chọn 3, Đúng – Sai 4), tự luận 3; Biết 40% – Hiểu 30% – Vận dụng 30%'}. Ghi trong yêu cầu nếu tổ chuyên môn dùng thông số khác. Bản nháp dài có thể mất 1–2 phút.
+            </p>
+          )}
           <button disabled={loading || !lessonId || !request.trim()} className="mt-4 rounded-xl bg-teal-700 px-5 py-3 font-bold text-white disabled:opacity-50">{loading ? 'AI đang xử lý…' : teacher ? 'Tạo bản nháp' : 'Nhờ AI hướng dẫn'}</button>
         </fieldset>
         {error && <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
