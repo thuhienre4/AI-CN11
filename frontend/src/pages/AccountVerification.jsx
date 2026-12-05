@@ -30,7 +30,7 @@ function ClassCodes({ classes, codes, isAdmin, onChanged }) {
   const [className, setClassName] = useState('')
   const [validDays, setValidDays] = useState(7)
   const [maxUses, setMaxUses] = useState(50)
-  const selectedClass = className || classes[0] || ''
+  const selectedClass = className.trim()
   const field = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm'
 
   const create = async (event) => {
@@ -67,18 +67,13 @@ function ClassCodes({ classes, codes, isAdmin, onChanged }) {
     <section className="mt-6">
       <h2 className="text-lg font-bold text-slate-950">Mã lớp</h2>
       <p className="mt-1 text-sm leading-6 text-slate-600">
-        Phát mã trực tiếp trên lớp. Học sinh nhập đúng mã khi đăng kí sẽ vào lớp ngay, không cần duyệt từng em.
+        Gõ tên lớp bạn dạy (lớp mới được thêm vào danh sách lớp bạn phụ trách) rồi bấm Tạo mã. Phát mã trực tiếp trên lớp: học sinh nhập đúng mã khi đăng kí sẽ vào lớp ngay, không cần duyệt từng em.
       </p>
       <form onSubmit={create} className="mt-3 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
         <div>
           <label htmlFor="code-class" className="text-sm font-semibold text-slate-700">Lớp</label>
-          {isAdmin ? (
-            <input id="code-class" value={className} onChange={(event) => setClassName(event.target.value)} maxLength={50} required placeholder="VD: 11A1" className={field} />
-          ) : (
-            <select id="code-class" value={selectedClass} onChange={(event) => setClassName(event.target.value)} className={field}>
-              {classes.map((name) => <option key={name} value={name}>{name}</option>)}
-            </select>
-          )}
+          <input id="code-class" list="my-classes" value={className} onChange={(event) => setClassName(event.target.value)} maxLength={50} required placeholder="VD: 11A1" className={field} />
+          <datalist id="my-classes">{classes.map((name) => <option key={name} value={name} />)}</datalist>
         </div>
         <div>
           <label htmlFor="code-days" className="text-sm font-semibold text-slate-700">Hiệu lực (ngày)</label>

@@ -17,7 +17,7 @@ class UserBase(BaseModel):
     email: EmailStr
     full_name: Optional[str] = None
     role: UserRole = UserRole.STUDENT
-    student_class: str = Field(default="", max_length=50)
+    student_class: str = Field(default="", max_length=255)
 
 
 class TeacherProfileOut(BaseModel):

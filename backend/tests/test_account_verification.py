@@ -255,10 +255,14 @@ def test_teacher_code_confirms_a_student_into_the_class_immediately(school):
         assert (entry.decision, entry.classes) == ("class_code", "11A1")
 
 
-def test_teacher_cannot_create_a_code_for_another_class_but_admin_can(school):
+def test_teacher_adds_a_class_by_making_its_code_but_others_cannot(school):
     client, Session, _, headers = school
-    assert new_code(client, headers["teacher"], "12C3").status_code == 403
-    assert new_code(client, headers["admin"], "12C3").status_code == 201
+    # A verified teacher adds a class they teach by making its code
+    assert new_code(client, headers["teacher"], "12C3").status_code == 201
+    with Session() as db:
+        assert db.query(User).filter_by(username="teacher_test").one().student_class == "11A1,12C3"
+        assert db.query(AccountReview).filter_by(decision="add_class").one().classes == "12C3"
+    assert new_code(client, headers["admin"], "12C4").status_code == 201
     assert new_code(client, bearer("student_test")).status_code == 403
     pending_teacher(Session, "pending_coder", classes="11A1")
     assert new_code(client, bearer("pending_coder")).status_code == 403
@@ -420,14 +424,15 @@ def test_only_administrators_manage_teacher_invites(school):
     client, _, _, headers = school
     assert create_invite(client, headers["teacher"]).status_code == 403
     assert client.get("/api/accounts/teacher-invites", headers=headers["teacher"]).status_code == 403
-    assert create_invite(client, headers["admin"], classes=" , ").status_code == 422
+    no_class = create_invite(client, headers["admin"], classes="")
+    assert no_class.status_code == 201 and no_class.json()["classes"] == ""
     created = create_invite(client, headers["admin"])
     assert created.status_code == 201
     invite = created.json()
     assert invite["classes"] == "11A1,11A2"
     assert len(invite["code"]) == CODE_LENGTH and set(invite["code"]) <= set(CODE_ALPHABET)
     listed = client.get("/api/accounts/teacher-invites", headers=headers["admin"]).json()
-    assert [item["code"] for item in listed] == [invite["code"]]
+    assert invite["code"] in [item["code"] for item in listed]
 
 
 def test_invite_code_verifies_teacher_at_once_within_its_limit(school):
@@ -500,3 +505,13 @@ def test_startup_erases_identifiers_collected_before_invite_only(school):
     with Session() as db:
         profile = db.query(TeacherProfile).filter_by(user_id=teacher_id).one()
         assert (profile.staff_id, profile.school_phone, profile.school_name) == ("", "", "THPT Nguyễn Huệ")
+
+
+def test_a_teacher_with_many_classes_still_reads_their_account(school):
+    client, _, _, headers = school
+    invite = create_invite(client, headers["admin"], classes="").json()
+    assert register(client, "many_classes", role="teacher", invite_code=invite["code"]).status_code == 201
+    for name in ("10A1", "10A2", "10A3", "11A2", "11A3", "12A1", "12A2", "12A3", "12A4", "12A5", "12A6", "12A7"):
+        assert new_code(client, bearer("many_classes"), name).status_code == 201
+    me = client.get("/api/auth/me", headers=bearer("many_classes"))
+    assert me.status_code == 200 and len(me.json()["student_class"].split(",")) == 12

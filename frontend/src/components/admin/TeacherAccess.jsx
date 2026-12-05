@@ -111,7 +111,7 @@ export function TeacherInvites({ invites, onChanged }) {
     <section className="mt-6">
       <h2 className="text-lg font-bold text-slate-950">Mã mời giáo viên</h2>
       <p className="mt-1 text-sm leading-6 text-slate-600">
-        Trao mã trực tiếp cho giáo viên của trường (buổi họp tổ, nhóm nội bộ). Giáo viên nhập mã khi đăng kí sẽ được xác minh ngay và nhận các lớp ghi dưới đây. Không đăng mã lên nơi công khai.
+        Trao mã trực tiếp cho giáo viên của trường (buổi họp tổ, nhóm nội bộ). Giáo viên nhập mã khi đăng kí sẽ được xác minh ngay. Lớp phụ trách không bắt buộc: giáo viên tự thêm các lớp mình dạy khi tạo mã lớp. Không đăng mã lên nơi công khai.
       </p>
       <form onSubmit={create} className="mt-3 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
@@ -119,8 +119,8 @@ export function TeacherInvites({ invites, onChanged }) {
           <input required minLength={3} maxLength={150} value={schoolName} onChange={(event) => setSchoolName(event.target.value)} className={field} placeholder="VD: THPT Nguyễn Huệ" />
         </label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
-          Lớp phụ trách (cách nhau bằng dấu phẩy)
-          <input required maxLength={50} value={classes} onChange={(event) => setClasses(event.target.value)} className={field} placeholder="VD: 11A1,11A2" />
+          Lớp phụ trách (không bắt buộc)
+          <input maxLength={255} value={classes} onChange={(event) => setClasses(event.target.value)} className={field} placeholder="VD: 11A1,11A2" />
         </label>
         <label className="text-sm font-semibold text-slate-700">
           Hiệu lực (ngày)
@@ -140,7 +140,7 @@ export function TeacherInvites({ invites, onChanged }) {
             <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
               <span>
                 <strong className="font-mono text-base tracking-widest">{invite.code}</strong>
-                {' · '}{invite.school_name} · lớp {invite.classes}
+                {' · '}{invite.school_name}{invite.classes ? ` · lớp ${invite.classes}` : ''}
                 <span className="block text-slate-500">Đã dùng {invite.used_count}/{invite.max_uses} · hết hạn {formatDate(invite.expires_at)}</span>
               </span>
               <span className="flex gap-2">

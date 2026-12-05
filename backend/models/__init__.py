@@ -35,7 +35,7 @@ class User(Base):
     password_hash = Column(String(255), nullable=False)
     full_name = Column(String(100))
     role = Column(String(20), default=UserRole.STUDENT.value)
-    student_class = Column(String(50), default="")
+    student_class = Column(String(255), default="")  # a student's class, or the comma-separated classes a teacher teaches
     is_active = Column(Boolean, default=True)
     account_status = Column(String(20), default="verified", nullable=False, index=True)  # pending, verified, rejected
     last_login_at = Column(DateTime, nullable=True)

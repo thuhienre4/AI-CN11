@@ -55,11 +55,11 @@ class AccountSummary(BaseModel):
 class ReviewRequest(BaseModel):
     decision: Literal["approve", "reject"]
     note: str = Field(default="", max_length=500)
-    classes: str | None = Field(default=None, max_length=50)
+    classes: str | None = Field(default=None, max_length=255)
 
 
 class ClassAssignment(BaseModel):
-    classes: str = Field(min_length=1, max_length=50)
+    classes: str = Field(min_length=1, max_length=255)
 
 
 class BatchReviewRequest(BaseModel):
@@ -92,7 +92,8 @@ class ClassCodeResponse(BaseModel):
 
 class TeacherInviteRequest(BaseModel):
     school_name: str = Field(min_length=3, max_length=150)
-    classes: str = Field(min_length=1, max_length=50)
+    # Optional: a teacher usually teaches several classes and adds them when making class codes
+    classes: str = Field(default="", max_length=255)
     valid_days: int = Field(default=7, ge=1, le=30)
     max_uses: int = Field(default=10, ge=1, le=50)
 
@@ -387,7 +388,13 @@ def create_class_code(
     if not class_name or "," in class_name:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Tên lớp không hợp lệ.")
     if not can_manage_class(reviewer, class_name):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Bạn không phụ trách lớp này.")
+        # A verified teacher adds a class they teach by making its code; the decision is logged
+        current = clean_class_list(reviewer.student_class)
+        added = clean_class_list(f"{current},{class_name}")
+        if len(added) > 255:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Danh sách lớp phụ trách quá dài.")
+        reviewer.student_class = added
+        db.add(AccountReview(user_id=reviewer.id, reviewer_id=reviewer.id, decision="add_class", note="", classes=class_name))
     now = datetime.utcnow()
     db.query(ClassJoinCode).filter(
         ClassJoinCode.class_name == class_name,
@@ -508,8 +515,6 @@ def create_teacher_invite(
     """A code for teachers of one school; whoever signs up with it is verified and given these classes."""
     classes = clean_class_list(payload.classes)
     school_name = " ".join(payload.school_name.split())
-    if not classes:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập ít nhất một lớp.")
     if len(school_name) < 3:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập tên trường.")
     invite = TeacherInviteCode(
@@ -543,7 +548,7 @@ def revoke_teacher_invite(
 class GoogleEntryRequest(BaseModel):
     entry: str = Field(min_length=4, max_length=150)
     school_name: str = Field(min_length=3, max_length=150)
-    classes: str = Field(default="", max_length=50)
+    classes: str = Field(default="", max_length=255)
 
 
 class GoogleEntryResponse(BaseModel):
