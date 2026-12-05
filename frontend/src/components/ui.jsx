@@ -1,13 +1,9 @@
 import { forwardRef } from 'react'
-import { motion } from 'framer-motion'
 import { ArrowUpRight, TrendingDown, TrendingUp } from 'lucide-react'
 import clsx from 'clsx'
 
-export const fadeUp = {
-  initial: { opacity: 0, y: 14 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] },
-}
+// Entrance effects are CSS animations (.ui-fade-up, .ui-progress-track span in styles/index.css), so the
+// first page does not have to download an animation library.
 
 export const Button = forwardRef(function Button(
   { as: Component = 'button', variant = 'primary', size = 'md', className, children, icon: Icon, ...props },
@@ -20,8 +16,8 @@ export const Button = forwardRef(function Button(
   )
 })
 
-export function Card({ as: Component = motion.section, className, interactive = false, children, ...props }) {
-  return <Component className={clsx('ui-card', interactive && 'ui-card-interactive', className)} {...fadeUp} {...props}>{children}</Component>
+export function Card({ as: Component = 'section', className, interactive = false, children, ...props }) {
+  return <Component className={clsx('ui-card', 'ui-fade-up', interactive && 'ui-card-interactive', className)} {...props}>{children}</Component>
 }
 
 export function Badge({ tone = 'blue', icon: Icon, children, className }) {
@@ -33,7 +29,7 @@ export function ProgressBar({ value = 0, label, showValue = false, tone = 'blue'
   return (
     <div className={clsx('ui-progress', className)}>
       {(label || showValue) && <div className="ui-progress-meta"><span>{label}</span>{showValue && <strong>{Math.round(safeValue)}%</strong>}</div>}
-      <div className="ui-progress-track"><motion.span className={`ui-progress-${tone}`} initial={{ width: 0 }} animate={{ width: `${safeValue}%` }} transition={{ duration: .7, ease: 'easeOut' }} /></div>
+      <div className="ui-progress-track"><span className={`ui-progress-${tone}`} style={{ width: `${safeValue}%` }} /></div>
     </div>
   )
 }
@@ -52,11 +48,11 @@ export function StatCard({ label, value, detail, trend, trendDirection = 'up', i
 
 export function PageHeader({ eyebrow, title, description, action, children }) {
   return (
-    <motion.header className="ui-page-header" {...fadeUp}>
+    <header className="ui-page-header ui-fade-up">
       <div><span className="ui-page-eyebrow">{eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>
       {action && <div className="ui-page-actions">{action}</div>}
       {children}
-    </motion.header>
+    </header>
   )
 }
 

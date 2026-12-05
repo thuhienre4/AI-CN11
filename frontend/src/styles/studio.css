@@ -19,14 +19,13 @@ h1,h2,h3{letter-spacing:-.02em}
 .page-container{max-width:1240px;animation:none}
 .primary-button{background:var(--bp-blue);font-weight:600;box-shadow:none;border-radius:4px}.primary-button:hover{background:var(--bp-navy);box-shadow:none}
 .secondary-button{font-weight:600;box-shadow:none;border-radius:4px;border-color:var(--bp-line);color:var(--bp-ink)}.secondary-button:hover{background:var(--bp-tint);color:var(--bp-navy);border-color:var(--bp-blue)}
-.panel,.panel-soft{border-color:var(--bp-line);box-shadow:none}
+.panel{border-color:var(--bp-line);box-shadow:none}
 .panel:hover{box-shadow:none;border-color:#a9bccf}
-.section-title{font-weight:700}
 .muted-label,.studio-eyebrow,.studio-tag,.register-kicker,.register-heading>span{font-family:var(--bp-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
 .studio-eyebrow::before,.muted-label::before{content:"";display:inline-block;width:14px;height:2px;background:var(--bp-accent);vertical-align:middle;margin:-2px 8px 0 0}
 .field-control{border-radius:4px;border-color:var(--bp-line)}
 .bg-classroom-hero{background-color:var(--bp-navy)!important;background-image:linear-gradient(rgb(255 255 255/.06) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.06) 1px,transparent 1px)!important;background-size:24px 24px!important;animation:none}
-.motion-card:hover{transform:none;box-shadow:none}.motion-float,.motion-pulse-soft,.motion-swing,.motion-shimmer::after{animation:none}
+.motion-card:hover{transform:none;box-shadow:none}.motion-pulse-soft,.motion-shimmer::after{animation:none}
 .font-mono,code,kbd{font-family:var(--bp-mono)}
 
 /* Header */
@@ -109,7 +108,7 @@ h1,h2,h3{letter-spacing:-.02em}
 
 /* Nova components (ui.jsx and older pages), redrawn on the sheet */
 :root{--nova-blue:var(--bp-blue);--nova-blue-soft:var(--bp-tint);--nova-orange:var(--bp-accent);--nova-navy:var(--bp-ink);--nova-muted:var(--bp-muted);--nova-line:var(--bp-line);--nova-canvas:var(--bp-paper);--nova-card:#fff;--nova-radius:6px;--nova-shadow:none}
-.panel,.panel-soft{border-radius:6px}
+.panel{border-radius:6px}
 .primary-button,.secondary-button,.ui-button{border-radius:4px;font-weight:600;transform:none!important}
 .primary-button,.ui-button-primary{background:var(--bp-blue);box-shadow:none}.primary-button:hover,.ui-button-primary:hover{background:var(--bp-navy);box-shadow:none}
 .ui-button-secondary{border-color:var(--bp-line);color:var(--bp-ink)}.ui-button-secondary:hover{border-color:var(--bp-blue);color:var(--bp-navy);background:var(--bp-tint)}.ui-button-ghost:hover{background:var(--bp-tint);color:var(--bp-navy)}
@@ -120,8 +119,8 @@ h1,h2,h3{letter-spacing:-.02em}
 .ui-page-eyebrow{font-family:var(--bp-mono);font-weight:500;color:var(--bp-muted)}.ui-page-eyebrow::before{content:"";display:inline-block;width:14px;height:2px;background:var(--bp-accent);vertical-align:middle;margin:-2px 8px 0 0}
 .ui-page-header h1{font-weight:700;letter-spacing:-.03em}
 .ui-empty-state>span{border-radius:4px}
-.talent-dashboard,.nova-ai-page,.nova-quiz-page,.nova-content-page,.nova-dashboard-hero{background:transparent!important}
-.nova-content-page>.panel:first-child,.nova-content-page>section:first-child,.nova-current-lesson,.nova-chat-panel,.nova-quiz-card,.nova-quiz-result,.nova-weekly-leaderboard,.talent-dashboard-main>section,.nova-ai-hero{border-radius:6px!important;box-shadow:none!important}
+.nova-ai-page,.nova-quiz-page,.nova-content-page{background:transparent!important}
+.nova-content-page>.panel:first-child,.nova-content-page>section:first-child,.nova-chat-panel,.nova-quiz-card,.nova-quiz-result,.nova-weekly-leaderboard,.nova-ai-hero{border-radius:6px!important;box-shadow:none!important}
 .nova-content-page [class*="rounded-2xl"],.nova-content-page [class*="rounded-xl"]{border-radius:6px!important}.nova-content-page [class*="rounded-lg"]{border-radius:5px!important}
 .nova-weekly-header,.nova-ai-hero{background-color:var(--bp-navy)!important;background-image:linear-gradient(rgb(255 255 255/.06) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.06) 1px,transparent 1px)!important;background-size:24px 24px!important}
 
@@ -131,7 +130,7 @@ h1,h2,h3{letter-spacing:-.02em}
 [class*="bg-gradient-to-"]{--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-from)!important}
 
 /* Older page-specific themes, brought onto the same sheet */
-.talent-hero,.mechanics-hero,.mechanics-assembly-board{background-color:var(--bp-navy)!important;background-image:linear-gradient(rgb(255 255 255/.06) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.06) 1px,transparent 1px)!important;background-size:24px 24px!important}
+.mechanics-hero,.mechanics-assembly-board{background-color:var(--bp-navy)!important;background-image:linear-gradient(rgb(255 255 255/.06) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.06) 1px,transparent 1px)!important;background-size:24px 24px!important}
 .mechanics-workshop{background:transparent!important}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

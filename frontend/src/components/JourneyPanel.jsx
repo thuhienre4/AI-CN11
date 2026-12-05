@@ -4,7 +4,6 @@ import toast from 'react-hot-toast'
 
 import { learningAPI } from '../services/api'
 import { levelTitle } from '../utils/journey'
-import { buildLocalJourney } from '../utils/learningProgress'
 
 /** The student's journey from the server; from this device when the server cannot be reached or is behind. */
 export function useJourney(userId) {
@@ -13,6 +12,8 @@ export function useJourney(userId) {
     if (!userId) return undefined
     let active = true
     const load = async () => {
+      // Loaded on demand: the device's journey needs the course catalog, which the app shell does not carry
+      const { buildLocalJourney } = await import('../utils/learningProgress')
       const local = buildLocalJourney(userId)
       try {
         const { data } = await learningAPI.getJourney(userId)
