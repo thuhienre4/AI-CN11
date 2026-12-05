@@ -103,6 +103,9 @@ def run_startup_migrations(engine):
         ):
             _add_column_if_missing(connection, inspector, "chat_history", column, ddl)
         _add_column_if_missing(
+            connection, inspector, "teacher_profiles", "school_email", "school_email VARCHAR(150) NOT NULL DEFAULT ''"
+        )
+        _add_column_if_missing(
             connection,
             inspector,
             "learning_events",

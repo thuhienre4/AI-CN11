@@ -69,6 +69,16 @@ class Settings(BaseSettings):
     enable_chatbot: bool = True
     enable_gamification: bool = True
     allow_teacher_self_registration: bool = False  # True skips administrator approval
+    # Automatic teacher verification
+    teacher_vouches_required: int = 2  # verified colleagues of the same school who must confirm
+    teacher_request_days: int = 14  # a request nobody verified by then expires
+    # Outgoing mail for school-email codes (any SMTP service: Gmail, Brevo, Resend, ...). Unset: codes are off.
+    smtp_host: Optional[str] = None
+    smtp_port: int = 587
+    smtp_username: Optional[str] = None
+    smtp_password: Optional[str] = None
+    smtp_use_ssl: bool = False  # True for port 465; otherwise STARTTLS
+    mail_from: Optional[str] = None
     require_student_verification: bool = True
 
     # Storage of uploaded files. On a host whose disk is wiped at each deploy (Railway), point this at a volume.

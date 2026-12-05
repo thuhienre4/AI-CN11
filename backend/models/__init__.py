@@ -300,6 +300,7 @@ class TeacherProfile(Base):
     staff_id = Column(String(30), nullable=False, default="")
     school_phone = Column(String(20), nullable=False, default="")
     note = Column(String(500), nullable=False, default="")
+    school_email = Column(String(150), nullable=False, default="")  # confirmed by a code, when that path was used
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -325,6 +326,42 @@ class ClassAIPause(Base):
     reason = Column(String(200), nullable=False, default="")
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class TeacherVouch(Base):
+    """A verified teacher confirming that a colleague waiting for verification teaches at the same school."""
+    __tablename__ = "teacher_vouches"
+    __table_args__ = (UniqueConstraint("teacher_id", "voucher_id", name="uq_teacher_vouch"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    teacher_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    voucher_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class SchoolEmailDomain(Base):
+    """An email domain only a school hands out; a code sent to an address there verifies a teacher."""
+    __tablename__ = "school_email_domains"
+
+    id = Column(Integer, primary_key=True, index=True)
+    domain = Column(String(120), unique=True, nullable=False, index=True)
+    school_name = Column(String(150), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class EmailCode(Base):
+    """A one-time code sent to a school address. Only its hash is kept."""
+    __tablename__ = "email_codes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    email = Column(String(150), nullable=False)
+    code_hash = Column(String(64), nullable=False)
+    attempts = Column(Integer, default=0, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
 class LessonProgress(Base):

@@ -71,9 +71,9 @@ test('a teacher awaiting verification sees no teacher tools, and the API refuses
   await register(page, { role: 'teacher', username, fullName: 'Giáo viên E2E' })
   const token = await login(page, username, 'teacher')
 
-  await expect(page.getByText(/đang chờ quản trị viên xác minh/)).toBeVisible()
+  await expect(page.getByText(/Tài khoản giáo viên đang chờ xác minh/)).toBeVisible()
   await expect(page.getByText('Chờ xác minh').first()).toBeVisible()
-  await expect(page.getByRole('link', { name: /Xác minh/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Xác minh', exact: true })).toHaveCount(0)
 
   await page.goto('/classroom')
   await expect(page.getByRole('heading', { name: 'Đăng thông báo lớp' })).toHaveCount(0)
@@ -393,4 +393,53 @@ test('a teacher locks the AI during a test, and reviews an answer a student flag
   await flagged.getByRole('textbox').fill('Kì nén: hai xu páp đều đóng, pít tông đi lên.')
   await flagged.getByRole('button', { name: 'AI trả lời sai' }).click()
   await expect(page.getByText('Không có câu trả lời nào đang chờ rà soát.')).toBeVisible()
+})
+
+test('two colleagues of the same school verify a waiting teacher without the administrator', async ({ page, request }) => {
+  const admin = await (await request.post(`${API}/api/auth/login`, { data: E2E_ADMIN })).json()
+  const school = `THPT Đồng Nghiệp ${run}`
+  const invite = await (await request.post(`${API}/api/accounts/teacher-invites`, {
+    headers: { Authorization: `Bearer ${admin.access_token}` },
+    data: { school_name: school, classes: '10A1', valid_days: 1, max_uses: 2 },
+  })).json()
+  const colleagueA = `gvx${run}`
+  const colleagueB = `gvy${run}`
+  for (const username of [colleagueA, colleagueB]) {
+    const created = await request.post(`${API}/api/auth/register`, {
+      data: { username, email: `${username}@example.com`, password: PASSWORD, full_name: username, role: 'teacher', invite_code: invite.code },
+    })
+    expect(created.ok()).toBe(true)
+  }
+
+  // The newcomer types the school name differently; the account page offers the automatic paths
+  const newcomer = `gvz${run}`
+  await page.goto('/register')
+  await page.getByRole('radio', { name: /Giáo viên/ }).click()
+  await page.locator('input[name="full_name"]').fill('Thầy Mới Đến')
+  await page.locator('input[name="school_name"]').fill(school.toLowerCase())
+  await page.locator('input[name="username"]').fill(newcomer)
+  await page.locator('input[name="email"]').fill(`${newcomer}@example.com`)
+  await page.locator('input[name="password"]').fill(PASSWORD)
+  await page.locator('button[type="submit"]').click()
+  await expect(page).toHaveURL(/\/login/)
+  await login(page, newcomer, 'teacher')
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { name: 'Xác minh giáo viên tự động' })).toBeVisible()
+  await expect(page.getByText('0/2')).toBeVisible()
+
+  // Colleague A confirms in the page, colleague B through the API
+  await page.evaluate(() => localStorage.clear())
+  await login(page, colleagueA, 'teacher')
+  await page.goto('/accounts')
+  await page.getByRole('listitem').filter({ hasText: 'Thầy Mới Đến' }).getByRole('button', { name: /Tôi xác nhận/ }).click()
+  await expect(page.getByText(/1\/2/).first()).toBeVisible()
+  const tokenB = (await (await request.post(`${API}/api/auth/login`, { data: { username: colleagueB, password: PASSWORD } })).json()).access_token
+  const colleagues = await (await request.get(`${API}/api/teacher-verification/colleagues`, { headers: { Authorization: `Bearer ${tokenB}` } })).json()
+  const target = colleagues.find((item) => item.name === 'Thầy Mới Đến')
+  const result = await (await request.post(`${API}/api/teacher-verification/colleagues/${target.id}/vouch`, { headers: { Authorization: `Bearer ${tokenB}` } })).json()
+  expect(result.verified).toBe(true)
+
+  await page.evaluate(() => localStorage.clear())
+  await login(page, newcomer, 'teacher')
+  await expect(page.getByText('Giáo viên ✓').first()).toBeVisible()
 })

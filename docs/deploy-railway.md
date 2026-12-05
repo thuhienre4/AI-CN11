@@ -37,6 +37,12 @@ Vào **Variables** của service `backend`, thêm:
 | `ENGINE_LAB_BOOTSTRAP_ADMIN_EMAIL` | email của quản trị viên | |
 | `ENGINE_LAB_BOOTSTRAP_ADMIN_PASSWORD` | mật khẩu ít nhất 8 kí tự, có chữ và số | **Xóa biến này sau lần khởi động đầu tiên** |
 | `GEMINI_API_KEY` | khóa Gemini (không bắt buộc) | Không có khóa thì trợ lý AI dùng phản hồi dự phòng |
+| `ENGINE_LAB_SMTP_HOST` | ví dụ `smtp.gmail.com`, `smtp-relay.brevo.com`, `smtp.resend.com` | Gửi mã xác minh tới email trường (không bắt buộc). Không đặt thì cách xác minh bằng email tắt, cách đồng nghiệp xác nhận vẫn chạy |
+| `ENGINE_LAB_SMTP_PORT` | `587` (STARTTLS) hoặc `465` | Với 465 đặt thêm `ENGINE_LAB_SMTP_USE_SSL=true` |
+| `ENGINE_LAB_SMTP_USERNAME`, `ENGINE_LAB_SMTP_PASSWORD` | tài khoản SMTP | Gmail cần "Mật khẩu ứng dụng", không dùng mật khẩu đăng nhập |
+| `ENGINE_LAB_MAIL_FROM` | ví dụ `EngineLab <no-reply@enginelab.space>` | Địa chỉ người gửi, phải được dịch vụ SMTP cho phép |
+| `ENGINE_LAB_TEACHER_VOUCHES_REQUIRED` | mặc định `2` | Số giáo viên đã xác minh cùng trường cần xác nhận |
+| `ENGINE_LAB_TEACHER_REQUEST_DAYS` | mặc định `14` | Yêu cầu xác minh giáo viên tự hết hạn sau số ngày này |
 
 ## 4. Tạo địa chỉ cho backend
 

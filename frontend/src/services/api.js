@@ -168,6 +168,18 @@ export const chatAPI = {
     }),
 }
 
+// Automatic teacher verification
+export const teacherVerificationAPI = {
+  status: () => api.get('/api/teacher-verification/status'),
+  requestCode: (data) => api.post('/api/teacher-verification/email/request', data),
+  confirmCode: (data) => api.post('/api/teacher-verification/email/confirm', data),
+  colleagues: () => api.get('/api/teacher-verification/colleagues'),
+  vouch: (teacherId) => api.post(`/api/teacher-verification/colleagues/${teacherId}/vouch`),
+  domains: () => api.get('/api/teacher-verification/domains'),
+  addDomain: (data) => api.post('/api/teacher-verification/domains', data),
+  removeDomain: (id) => api.delete(`/api/teacher-verification/domains/${id}`),
+}
+
 // Responsible AI controls for teachers
 export const aiSafetyAPI = {
   examMode: () => api.get('/api/ai-safety/exam-mode'),

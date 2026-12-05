@@ -247,6 +247,9 @@ def list_pending_accounts(
     db: Session = Depends(get_db),
     reviewer: User = Depends(require_teacher_user),
 ):
+    from routes.teacher_verification import expire_stale_requests
+
+    expire_stale_requests(db)
     pending = (
         db.query(User)
         .filter(User.account_status == ACCOUNT_PENDING)
