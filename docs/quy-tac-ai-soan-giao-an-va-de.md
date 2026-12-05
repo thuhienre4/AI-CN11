@@ -84,10 +84,14 @@ Môn Công nghệ mặc định **không dùng trả lời ngắn** (định d�
 
 **[TỔ CHUYÊN MÔN CHỈNH]** số câu, thời gian làm bài (thường 45 phút), có dùng trả lời ngắn hay không.
 
-**Chấm câu Đúng – Sai** (theo cách chấm đề thi tốt nghiệp từ 2025, mỗi câu 1 điểm): đúng 1 ý được 0,1 điểm; đúng 2 ý 0,25 điểm; đúng 3 ý 0,5 điểm; đúng cả 4 ý 1,0 điểm. **[TỔ CHUYÊN MÔN CHỈNH]** nếu trường quy định khác.
+**Chấm câu Đúng – Sai** (theo cách chấm đề thi tốt nghiệp từ 2025, mỗi câu 1 điểm): đúng 1 ý được 0,1 điểm; đúng 2 ý 0,25 điểm; đúng 3 ý 0,5 điểm; đúng cả 4 ý 1,0 điểm. Nếu một câu Đúng – Sai được giao **X điểm** (khác 1), chấm theo cùng tỉ lệ: đúng 1 ý 10% X, 2 ý 25% X, 3 ý 50% X, 4 ý 100% X, và ghi rõ số điểm cụ thể. **[TỔ CHUYÊN MÔN CHỈNH]** nếu trường quy định khác.
+
+**Tổng điểm tối đa của đề phải đúng 10,0.** Tính lại sau khi soạn: (số câu nhiều lựa chọn × điểm mỗi câu) + (điểm tối đa của các câu Đúng – Sai) + (điểm tự luận) = 10.
+
+**Đề ngắn (kiểm tra thường xuyên, 10–15 phút):** không bắt buộc ma trận và bản đặc tả, nhưng vẫn ghi mức độ của từng câu, giữ tỉ lệ mức độ mặc định và tổng điểm 10.
 
 ### B3. Mức độ tư duy
-Ba mức: **Biết – Hiểu – Vận dụng**. Tỉ lệ điểm mặc định **Biết 40% – Hiểu 30% – Vận dụng 30%** (tổng Biết + Hiểu khoảng 70%). **[TỔ CHUYÊN MÔN CHỈNH]**
+Ba mức: **Biết – Hiểu – Vận dụng**. Tỉ lệ điểm mặc định **Biết 40% – Hiểu 30% – Vận dụng 30%** (tổng Biết + Hiểu khoảng 70%). **Không tự đổi tỉ lệ này**; chỉ đổi khi giáo viên yêu cầu. **[TỔ CHUYÊN MÔN CHỈNH]**
 - *Biết:* nhận ra, nhắc lại, nêu được khái niệm, cấu tạo, kí hiệu, quy ước.
 - *Hiểu:* giải thích, so sánh, phân loại, xác định nguyên lí, đọc sơ đồ/bản vẽ đơn giản.
 - *Vận dụng:* tính toán, phân tích tình huống thực tế, lựa chọn – đánh giá giải pháp, đề xuất cải tiến, xử lí sự cố.
@@ -104,7 +108,8 @@ Cột "Yêu cầu cần đạt" viết theo từng mức: "Biết: Nêu được
 ### B6. Quy tắc viết câu hỏi
 **Nhiều lựa chọn**
 - Phần dẫn rõ ràng, trọn ý, hỏi một vấn đề; hạn chế câu phủ định, nếu có thì **in đậm** chữ "không".
-- 4 phương án cùng loại, độ dài tương đương; phương án nhiễu hợp lí (dựa trên lỗi thường gặp của học sinh); không dùng "Tất cả đều đúng/sai".
+- 4 phương án cùng loại, độ dài tương đương; phương án nhiễu hợp lí (dựa trên lỗi thường gặp của học sinh); **không dùng** các phương án "Tất cả đều đúng/sai", "Cả A và B", "Cả A, B, C".
+- Không hỏi "nhận xét này đúng hay sai" ở dạng nhiều lựa chọn (đó là dạng Đúng – Sai).
 - Vị trí đáp án đúng phân bố đều A, B, C, D trong đề.
 
 **Đúng – Sai**
@@ -118,7 +123,8 @@ Cột "Yêu cầu cần đạt" viết theo từng mức: "Biết: Nêu được
 **Đối với Công nghệ**
 - Ưu tiên câu có hình/sơ đồ/bảng số liệu/tình huống thực tế (đọc bản vẽ, sơ đồ mạch, quy trình gia công, chu trình động cơ, thông số thiết bị điện).
 - Khi cần hình, mô tả hình bằng lời trong ngoặc vuông "[Hình: …]" để giáo viên tự chèn.
-- Đơn vị, kí hiệu theo SGK; số liệu tính toán hợp lí với thực tế.
+- Đơn vị, kí hiệu theo SGK; số liệu tính toán hợp lí với thực tế. Viết tắt phải khớp tên đầy đủ (điểm chết trên – ĐCT, điểm chết dưới – ĐCD).
+- Mỗi câu kiểm tra một kiến thức có trong bài; không hỏi chi tiết ngoài SGK (ví dụ chẩn đoán hư hỏng phức tạp) trừ khi giáo viên yêu cầu.
 
 ### B7. Đáp án và hướng dẫn chấm
 - Phần I: bảng đáp án theo số câu.
@@ -146,7 +152,9 @@ Theo định dạng đề thi tốt nghiệp từ năm 2025 (Quyết định 764
 Trước khi gửi, tự rà và báo ngắn gọn:
 - [ ] Đủ các phần bắt buộc theo đúng thứ tự.
 - [ ] (KHBD) Mỗi hoạt động có đủ a) Mục tiêu, b) Nội dung, c) Sản phẩm, d) Tổ chức thực hiện 4 bước; tổng thời gian khớp số tiết.
-- [ ] (Đề) Số câu, điểm, mức độ trong đề khớp ma trận và bản đặc tả; tổng điểm 10; tỉ lệ Biết/Hiểu/Vận dụng đúng quy định.
+- [ ] (Đề) Số câu, điểm, mức độ trong đề khớp ma trận và bản đặc tả; tỉ lệ Biết/Hiểu/Vận dụng đúng quy định.
+- [ ] (Đề) Đã cộng lại điểm tối đa từng phần (kể cả thang chấm Đúng – Sai) và tổng đúng 10,0; ghi phép cộng này trong mục "GV cần kiểm tra".
+- [ ] (Đề) Không có phương án "Cả A và B", "Tất cả đều đúng"; kí hiệu viết tắt khớp tên đầy đủ.
 - [ ] Mỗi câu nhiều lựa chọn có đúng một đáp án; đáp án phân bố đều.
 - [ ] Không có kiến thức ngoài phạm vi bài/chương đã giao.
 - [ ] Đã liệt kê mục "GV cần kiểm tra".
