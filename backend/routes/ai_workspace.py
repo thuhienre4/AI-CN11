@@ -106,6 +106,8 @@ def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User =
             # A lesson plan or a test with its matrix is long, and the model also spends tokens thinking
             max_output_tokens=16384 if is_draft else 4096,
             timeout_seconds=150 if is_draft else None,
+            # Lesson plans and tests follow fixed formats: little variation wanted
+            temperature=0.2 if is_draft else 0.4,
         )
     except AITutorError as exc:
         raise HTTPException(503, "AI hiện chưa sẵn sàng. Vui lòng kiểm tra cấu hình hoặc thử lại sau.") from exc

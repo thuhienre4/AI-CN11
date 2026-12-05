@@ -1,4 +1,5 @@
 import logging
+import re
 from functools import partial
 from types import SimpleNamespace
 from typing import Iterable
@@ -30,7 +31,43 @@ Quy tắc:
 - Với bài kiểm tra, gợi ý cách suy luận trước; chỉ đưa đáp án trực tiếp khi học sinh đã thử hoặc yêu cầu giải thích.
 - Nếu câu hỏi ngoài môn học, nhẹ nhàng hướng học sinh quay lại nội dung Công nghệ.
 - Câu trả lời mặc định ngắn gọn, có thể dùng gạch đầu dòng; kết thúc bằng một câu hỏi kiểm tra hiểu bài khi phù hợp.
+
+Định dạng câu trả lời:
+- Vào thẳng nội dung. Không chào hỏi, không tự giới thiệu ("mình là trợ lý AI…"), không nhắc lại câu hỏi, không câu dẫn kiểu "Dưới đây là…", không câu kết kiểu "Chúc em học tốt", "Nếu cần thêm…".
+- Độ dài: gợi ý khoảng 60–120 từ; lời giải đầy đủ không quá khoảng 250 từ, trừ khi được yêu cầu chi tiết hơn.
+- Chỉ dùng Markdown cơ bản: **đậm** cho thuật ngữ chính, gạch đầu dòng hoặc danh sách đánh số cho các bước; không dùng tiêu đề lớn (#), bảng chỉ khi so sánh.
+- Không dùng LaTeX ($…$); viết kí hiệu trực tiếp: →, ×, √, ≤, ≥, °, Ω.
+- Lưu ý an toàn chỉ thêm khi câu hỏi liên quan thao tác với điện, nhiên liệu, máy móc; viết một câu ngắn ở cuối.
 """
+
+# Common LaTeX the model slips in despite the instruction; replaced by the plain symbol
+_LATEX_SYMBOLS = {
+    "rightarrow": "→", "Rightarrow": "⇒", "leftarrow": "←", "leftrightarrow": "↔", "to": "→",
+    "times": "×", "div": "÷", "cdot": "·", "leq": "≤", "le": "≤", "geq": "≥", "ge": "≥", "neq": "≠",
+    "approx": "≈", "pm": "±", "infty": "∞", "circ": "°", "Omega": "Ω", "omega": "ω", "pi": "π",
+    "alpha": "α", "beta": "β", "Delta": "Δ", "varphi": "φ", "phi": "φ", "lambda": "λ", "mu": "μ",
+}
+_LATEX_COMMAND = re.compile(r"\\(" + "|".join(sorted(_LATEX_SYMBOLS, key=len, reverse=True)) + r")(?![A-Za-z])")
+_LATEX_SQRT = re.compile(r"\\sqrt\{([^{}]*)\}")
+_LATEX_FRAC = re.compile(r"\\frac\{([^{}]*)\}\{([^{}]*)\}")
+_LATEX_TEXT = re.compile(r"\\(?:text|mathrm|mathbf)\{([^{}]*)\}")
+# Only $…$ holding a LaTeX command, superscript or subscript: "$5 và $10" is money, not math
+_INLINE_MATH = re.compile(r"\$([^$\n]{0,120}[\\^_][^$\n]{0,120})\$")
+
+
+def clean_model_text(text: str) -> str:
+    """Turn stray inline LaTeX into plain symbols so answers read the same in the page and in Word."""
+    def plain(match: re.Match) -> str:
+        inner = _LATEX_TEXT.sub(r"\1", match.group(1))
+        inner = _LATEX_FRAC.sub(r"\1/\2", inner)
+        inner = _LATEX_SQRT.sub(r"√\1", inner)
+        inner = _LATEX_COMMAND.sub(lambda m: _LATEX_SYMBOLS[m.group(1)], inner)
+        inner = inner.replace("^{\\circ}", "°").replace("^\\circ", "°").replace("^°", "°")
+        return inner.replace("{", "").replace("}", "").strip()
+
+    text = _INLINE_MATH.sub(plain, text)
+    text = _LATEX_SQRT.sub(r"√\1", text)
+    return _LATEX_COMMAND.sub(lambda m: _LATEX_SYMBOLS[m.group(1)], text)
 
 
 def detached_copy(item, *fields):
@@ -122,6 +159,7 @@ async def generate_ai_tutor_reply(
     instruction: str | None = None,
     max_output_tokens: int | None = None,
     timeout_seconds: float | None = None,
+    temperature: float = 0.4,
 ) -> str:
     if not settings.enable_chatbot:
         raise AITutorError("AI is disabled")
@@ -143,7 +181,7 @@ async def generate_ai_tutor_reply(
         "systemInstruction": {"parts": [{"text": with_safety_rules(instruction or SYSTEM_INSTRUCTION)}]},
         "contents": contents,
         "generationConfig": {
-            "temperature": 0.4,
+            "temperature": temperature,
             "topP": 0.9,
             "maxOutputTokens": max_output_tokens or settings.ai_max_output_tokens,
         },
@@ -171,6 +209,6 @@ async def generate_ai_tutor_reply(
         raise AITutorError("Gemini is temporarily unavailable") from exc
 
     try:
-        return _extract_text(response.json())
+        return clean_model_text(_extract_text(response.json()))
     except (ValueError, TypeError) as exc:
         raise AITutorError("AI returned an invalid response") from exc

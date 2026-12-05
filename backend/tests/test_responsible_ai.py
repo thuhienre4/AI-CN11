@@ -112,3 +112,12 @@ def test_workspace_labels_ai_content_and_teacher_drafts(api, monkeypatch):
     ).json()
     assert draft["disclosure"]["ai_generated"] is True
     assert "Giáo viên chịu trách nhiệm" in draft["disclosure"]["notice"]
+
+
+def test_stray_latex_becomes_plain_symbols_but_money_stays():
+    from ai_tutor import clean_model_text
+
+    bs = chr(92)
+    text = f"Nạp ${bs}rightarrow$ Nén; Ud = ${bs}sqrt{{3}} {bs}times U_p$; góc 90$^{bs}circ$; giá $5 và $10"
+    assert clean_model_text(text) == "Nạp → Nén; Ud = √3 × U_p; góc 90°; giá $5 và $10"
+    assert clean_model_text("Không có kí hiệu") == "Không có kí hiệu"

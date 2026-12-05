@@ -1,3 +1,4 @@
+import { markdownToHtml } from '../utils/markdown'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getSampleLesson } from '../data/courseCatalog'
@@ -439,7 +440,10 @@ export default function ChatBot() {
                           : 'border border-slate-200 bg-white text-slate-800'
                       }`}
                     >
-                      {msg.text}
+                      {msg.sender === 'assistant'
+                        // markdownToHtml escapes every piece of text before adding its own tags
+                        ? <div className="ai-preview ai-chat" dangerouslySetInnerHTML={{ __html: markdownToHtml(msg.text) }} />
+                        : msg.text}
                       {msg.sender === 'assistant' && msg.solutionWithheld && (
                         <span className="mt-2 block text-xs text-violet-700">
                           Lời giải đầy đủ sẽ mở sau khi em tự thử thêm. Hãy trả lời câu hỏi gợi mở ở trên trước nhé.

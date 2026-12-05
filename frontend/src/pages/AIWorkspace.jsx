@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { chatAPI } from '../services/api'
 import { useAuthStore } from '../store'
+import { markdownToHtml, wordDocument } from '../utils/markdown'
 import { canDraftAsTeacher } from '../utils/roles'
 
 const studentTasks = [
@@ -44,6 +45,7 @@ export default function AIWorkspace() {
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const [reviewed, setReviewed] = useState(false)
+  const [view, setView] = useState('preview')
 
   useEffect(() => {
     let active = true
@@ -71,10 +73,32 @@ export default function AIWorkspace() {
       setResult(data)
       setDraft(data.answer)
       setReviewed(false)
+      setView('preview')
     } catch (error) {
       const detail = error.response?.data?.detail
       setError(typeof detail === 'string' ? detail : 'Không tạo được nội dung. Vui lòng thử lại; bản nháp trước vẫn được giữ.')
     } finally { setLoading(false) }
+  }
+
+  const save = (content, type, extension) => {
+    const url = URL.createObjectURL(new Blob([content], { type }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `enginelab-ai-${new Date().toISOString().slice(0, 10)}.${extension}`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  // The file says it was made by AI; in Word this is a small note above the document
+  const downloadWord = () => {
+    const label = [
+      'NỘI DUNG DO AI TẠO RA — EngineLab',
+      'Bản nháp đã được giáo viên rà soát và chỉnh sửa trước khi sử dụng.',
+      `Ngày tạo: ${new Date().toLocaleDateString('vi-VN')}`,
+    ].join(' · ')
+    const note = `<p class="ai-note">${label}</p>`
+    const doc = wordDocument(draft, result.context.title).replace('<body>', `<body>${note}`)
+    save(`\ufeff${doc}`, 'application/msword', 'doc')
   }
 
   const download = () => {
@@ -84,13 +108,7 @@ export default function AIWorkspace() {
       `Ngày tạo: ${new Date().toLocaleDateString('vi-VN')}`,
       `Ngữ cảnh: ${result.context.title}`,
     ].join('\n')
-    const text = `${label}\n\n${draft}`
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'enginelab-ai.txt'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    save(`${label}\n\n${draft}`, 'text/plain;charset=utf-8', 'txt')
   }
 
   return <main className="page-container ai-studio">
@@ -143,12 +161,25 @@ export default function AIWorkspace() {
           {result.disclosure?.notice && <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><strong>Nội dung do AI tạo.</strong> {result.disclosure.notice}</p>}
           {result.privacy_redacted && <p className="mb-3 text-sm text-slate-600">Thông tin cá nhân trong yêu cầu đã được che trước khi gửi cho AI.</p>}
           {result.safety_referral && <p className="mb-3 text-sm font-semibold text-red-800">Đây là hướng dẫn an toàn soạn sẵn, không phải câu trả lời của AI.</p>}
-          {result.is_draft ? <textarea aria-label="Chỉnh sửa bản nháp" rows={20} value={draft} onChange={(event) => setDraft(event.target.value)} className="w-full rounded-lg border-slate-300 text-sm leading-7" /> : <div className="whitespace-pre-wrap break-words text-sm leading-7">{draft}</div>}
+          {result.is_draft && (
+            <div className="mb-3 flex gap-2" role="group" aria-label="Cách xem bản nháp">
+              {[['preview', 'Xem trước'], ['edit', 'Chỉnh sửa']].map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} className={`rounded-lg border px-3 py-1 text-sm font-semibold ${view === value ? 'border-teal-600 bg-teal-50 text-teal-900' : 'border-slate-300'}`}>{label}</button>
+              ))}
+            </div>
+          )}
+          {result.is_draft && view === 'edit'
+            ? <textarea aria-label="Chỉnh sửa bản nháp" rows={22} value={draft} onChange={(event) => setDraft(event.target.value)} className="w-full rounded-lg border-slate-300 font-mono text-sm leading-6" />
+            // markdownToHtml escapes every piece of text before adding its own tags
+            : <div className="ai-preview max-h-[70vh] overflow-y-auto break-words" dangerouslySetInnerHTML={{ __html: markdownToHtml(draft) }} />}
           {result.is_draft && <label className="mt-4 flex items-start gap-2 text-sm">
             <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} className="mt-1" />
             <span>Tôi đã kiểm tra tính chính xác, đáp án, thang điểm và mức độ phù hợp với học sinh.</span>
           </label>}
-          <button type="button" onClick={download} disabled={result.is_draft && !reviewed} className="mt-4 rounded-lg border px-4 py-2 disabled:opacity-50">Tải xuống (.txt)</button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {result.is_draft && <button type="button" onClick={downloadWord} disabled={!reviewed} className="rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white disabled:opacity-50">Tải Word (.doc)</button>}
+            <button type="button" onClick={download} disabled={result.is_draft && !reviewed} className="rounded-lg border px-4 py-2 disabled:opacity-50">Tải văn bản (.txt)</button>
+          </div>
           <p className="mt-3 text-xs text-slate-500">Nội dung tại đây chưa được lưu lâu dài. Hãy tải xuống trước khi rời trang.</p>
         </>}
       </section>
