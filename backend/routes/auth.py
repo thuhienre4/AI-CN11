@@ -78,11 +78,11 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
 
     is_teacher = user_data.role.value == "teacher"
     has_invite = bool(is_teacher and user_data.invite_code and user_data.invite_code.strip())
-    # Without a school's invite code, a reviewer has to check the teacher: the profile is what they check
-    if is_teacher and not has_invite and not settings.allow_teacher_self_registration and user_data.teacher_profile is None:
+    # A teacher account is created only with the school's invite code
+    if is_teacher and not has_invite and not settings.allow_teacher_self_registration:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Giáo viên cần nhập mã mời của nhà trường hoặc điền hồ sơ trường, môn dạy để được xác minh.",
+            detail="Giáo viên cần mã mời của nhà trường để đăng kí. Hãy xin mã từ quản trị viên của trường.",
         )
     invite = redeem_teacher_invite(db, user_data.invite_code, client_address(request)) if has_invite else None
 
@@ -104,14 +104,9 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
     )
 
     db.add(new_user)
-    if is_teacher and (user_data.teacher_profile or invite):
+    if invite:
         db.flush()
-        profile = user_data.teacher_profile.model_dump() if user_data.teacher_profile else {}
-        if invite:
-            # The school vouched for the teacher: the identifiers are not needed and are not kept
-            profile.update(school_name=invite.school_name, staff_id="", school_phone="")
-            profile.setdefault("subjects", "")
-        db.add(TeacherProfile(user_id=new_user.id, **profile))
+        db.add(TeacherProfile(user_id=new_user.id, school_name=invite.school_name, subjects=""))
     if invite:
         db.add(
             AccountReview(

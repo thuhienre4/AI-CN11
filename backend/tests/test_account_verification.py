@@ -11,19 +11,23 @@ from test_learning_workflow import api  # noqa: F401  (pytest fixture)
 PASSWORD = "account-pass-1"
 
 
-TEACHER_PROFILE = {
-    "school_name": "THPT Nguyễn Huệ", "department": "Tổ Công nghệ", "subjects": "Công nghệ 11",
-    "staff_id": "GV-0012345", "school_phone": "024 3826 1234",
-}
-
-
 def register(client, username, role="student", student_class="11A1", **extra):
-    if role == "teacher" and "invite_code" not in extra:
-        extra.setdefault("teacher_profile", TEACHER_PROFILE)
     return client.post("/api/auth/register", json={
         "username": username, "email": f"{username}@example.com", "password": PASSWORD,
         "full_name": username, "role": role, "student_class": student_class, **extra,
     })
+
+
+def pending_teacher(Session, username, classes=""):
+    """A teacher account waiting for review, as accounts created before invite codes were required."""
+    from auth import hash_password
+
+    with Session() as db:
+        user = User(username=username, email=f"{username}@example.com", full_name=username, role="teacher",
+                    password_hash=hash_password(PASSWORD), student_class=classes, account_status="pending")
+        db.add(user)
+        db.commit()
+        return user.id
 
 
 def bearer(username):
@@ -55,11 +59,16 @@ def review(client, user_id, headers, decision="approve", **extra):
 
 
 # ---------------------------------------------------------------- teachers
-def test_new_teacher_waits_for_approval_without_teacher_rights(school):
-    client, _, _, _ = school
-    created = register(client, "new_teacher", role="teacher")
-    assert created.status_code == 201
-    assert created.json()["account_status"] == "pending"
+def test_a_teacher_cannot_register_without_an_invite_code(school):
+    client, *_ = school
+    refused = register(client, "uninvited_teacher", role="teacher")
+    assert refused.status_code == 422
+    assert "mã mời" in refused.json()["detail"]
+
+
+def test_a_waiting_teacher_has_no_teacher_rights(school):
+    client, Session, _, _ = school
+    pending_teacher(Session, "new_teacher")
     assert client.post("/api/auth/login", json={"username": "new_teacher", "password": PASSWORD}).status_code == 200
     headers = bearer("new_teacher")
     assert client.get("/api/learning/teacher/analytics", headers=headers).status_code == 403
@@ -68,15 +77,15 @@ def test_new_teacher_waits_for_approval_without_teacher_rights(school):
 
 
 def test_pending_teacher_cannot_read_a_class_they_claimed(school):
-    client, _, identities, _ = school
-    register(client, "claiming_teacher", role="teacher", student_class="11A1")
+    client, Session, identities, _ = school
+    pending_teacher(Session, "claiming_teacher", classes="11A1")
     url = f"/api/learning/users/{identities['student']}/dashboard"
     assert client.get(url, headers=bearer("claiming_teacher")).status_code == 403
 
 
 def test_admin_approves_teacher_and_assigns_classes(school):
-    client, _, identities, headers = school
-    teacher_id = register(client, "approved_teacher", role="teacher", student_class="").json()["id"]
+    client, Session, identities, headers = school
+    teacher_id = pending_teacher(Session, "approved_teacher")
     assert review(client, teacher_id, headers["admin"]).status_code == 422
     approved = review(client, teacher_id, headers["admin"], classes=" 11A1, 11A1 ,11A2")
     assert approved.status_code == 200
@@ -87,8 +96,8 @@ def test_admin_approves_teacher_and_assigns_classes(school):
 
 
 def test_teacher_cannot_approve_another_teacher(school):
-    client, _, _, headers = school
-    teacher_id = register(client, "peer_teacher", role="teacher").json()["id"]
+    client, Session, _, headers = school
+    teacher_id = pending_teacher(Session, "peer_teacher")
     assert review(client, teacher_id, headers["teacher"], classes="11A1").status_code == 403
 
 
@@ -220,8 +229,7 @@ def test_registration_cannot_grant_itself_a_verified_status(school):
     client, *_ = school
     response = client.post("/api/auth/register", json={
         "username": "forged_status", "email": "forged@example.com", "password": PASSWORD,
-        "role": "teacher", "student_class": "11A1", "account_status": "verified",
-        "teacher_profile": TEACHER_PROFILE,
+        "role": "student", "student_class": "11A1", "account_status": "verified",
     })
     assert response.json()["account_status"] == "pending"
 
@@ -248,11 +256,11 @@ def test_teacher_code_confirms_a_student_into_the_class_immediately(school):
 
 
 def test_teacher_cannot_create_a_code_for_another_class_but_admin_can(school):
-    client, _, _, headers = school
+    client, Session, _, headers = school
     assert new_code(client, headers["teacher"], "12C3").status_code == 403
     assert new_code(client, headers["admin"], "12C3").status_code == 201
     assert new_code(client, bearer("student_test")).status_code == 403
-    register(client, "pending_coder", role="teacher", student_class="11A1")
+    pending_teacher(Session, "pending_coder", classes="11A1")
     assert new_code(client, bearer("pending_coder")).status_code == 403
 
 
@@ -319,16 +327,16 @@ def test_a_failed_sign_up_does_not_spend_a_seat(school):
 def test_a_teacher_gains_nothing_from_a_class_code(school):
     client, _, _, headers = school
     code = new_code(client, headers["teacher"]).json()["code"]
-    assert register(client, "code_teacher", role="teacher", class_code=code).json()["account_status"] == "pending"
+    assert register(client, "code_teacher", role="teacher", class_code=code).status_code == 422
 
 
 # ---------------------------------------------------------------- batch review
 def test_batch_approval_reports_what_it_could_not_do(school):
-    client, _, identities, headers = school
+    client, Session, identities, headers = school
     first = register(client, "batch_one").json()["id"]
     second = register(client, "batch_two").json()["id"]
     other_class = register(client, "batch_other", student_class="12C3").json()["id"]
-    teacher = register(client, "batch_teacher", role="teacher").json()["id"]
+    teacher = pending_teacher(Session, "batch_teacher")
     response = client.post("/api/accounts/review-batch", json={
         "user_ids": [first, second, other_class, teacher, identities["student"], 999999, first],
         "decision": "approve",
@@ -396,30 +404,16 @@ def create_invite(client, headers, **fields):
     return client.post("/api/accounts/teacher-invites", json=body, headers=headers)
 
 
-def test_teacher_without_invite_must_give_a_profile(school):
-    client, *_ = school
-    missing = register(client, "bare_teacher", role="teacher", teacher_profile=None)
-    assert missing.status_code == 422
-    too_short = register(client, "short_teacher", role="teacher", teacher_profile={"school_name": "A", "subjects": "CN"})
-    assert too_short.status_code == 422
-    phone = register(client, "phone_teacher", role="teacher", teacher_profile={**TEACHER_PROFILE, "school_phone": "12"})
-    assert phone.status_code == 422
-
-
-def test_reviewer_sees_profile_and_identifiers_are_erased_after_the_decision(school):
+def test_invited_teacher_keeps_no_personal_identifiers(school):
     client, Session, _, headers = school
-    teacher_id = register(client, "profiled_teacher", role="teacher").json()["id"]
-    pending = {item["username"]: item for item in client.get("/api/accounts/pending", headers=headers["admin"]).json()}
-    profile = pending["profiled_teacher"]["teacher_profile"]
-    assert profile["school_name"] == "THPT Nguyễn Huệ"
-    assert profile["staff_id"] == "GV-0012345"
-    assert profile["school_phone"] == "02438261234"
-
-    assert review(client, teacher_id, headers["admin"], classes="11A1").status_code == 200
+    invite = create_invite(client, headers["admin"]).json()
+    created = register(client, "plain_invited", role="teacher", invite_code=invite["code"],
+                       teacher_profile={"staff_id": "GV-1", "school_phone": "0912345678"})
+    assert created.status_code == 201
     with Session() as db:
-        stored = db.query(TeacherProfile).filter_by(user_id=teacher_id).one()
-        assert (stored.school_name, stored.subjects) == ("THPT Nguyễn Huệ", "Công nghệ 11")
-        assert (stored.staff_id, stored.school_phone) == ("", "")
+        profile = db.query(TeacherProfile).filter_by(user_id=created.json()["id"]).one()
+        assert profile.school_name == "THPT Nguyễn Huệ"
+        assert (profile.staff_id, profile.school_phone) == ("", "")
 
 
 def test_only_administrators_manage_teacher_invites(school):
@@ -490,3 +484,19 @@ def test_wrong_invite_guesses_are_limited(school):
         assert register(client, f"guess_{index}", role="teacher", invite_code="ZZZZZZZZ").status_code == 422
     assert register(client, "guess_last", role="teacher", invite_code="ZZZZZZZZ").status_code == 429
 
+
+
+def test_startup_erases_identifiers_collected_before_invite_only(school):
+    from migrations import run_startup_migrations
+
+    client, Session, _, headers = school
+    invite = create_invite(client, headers["admin"]).json()
+    teacher_id = register(client, "old_profile", role="teacher", invite_code=invite["code"]).json()["id"]
+    with Session() as db:
+        db.query(TeacherProfile).filter_by(user_id=teacher_id).update({"staff_id": "GV-9", "school_phone": "0912345678"})
+        db.commit()
+        engine = db.get_bind()
+    run_startup_migrations(engine)
+    with Session() as db:
+        profile = db.query(TeacherProfile).filter_by(user_id=teacher_id).one()
+        assert (profile.staff_id, profile.school_phone, profile.school_name) == ("", "", "THPT Nguyễn Huệ")

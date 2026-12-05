@@ -21,12 +21,8 @@ Lưu ý:
 
 ### Đăng kí
 - **Học sinh:** chọn Học sinh, nhập họ tên và **mã lớp** giáo viên phát (vào lớp ngay), hoặc tên lớp (chờ giáo viên xác nhận).
-- **Giáo viên:**
-  - Có **mã mời giáo viên** của trường: nhập khi đăng kí, được xác minh ngay.
-  - Chưa có mã: điền trường, môn dạy (và mã định danh, số điện thoại trường nếu có). Sau đó vào **Tài khoản**, mục **Xác minh giáo viên tự động**:
-    - nhập **email do trường cấp**, nhận mã 6 số và nhập lại; hoặc
-    - nhờ **2 giáo viên đã xác minh cùng trường** vào mục **Xác minh** bấm "Tôi xác nhận người này dạy cùng trường".
-  - Trong lúc chờ: dùng được Không gian AI để soạn bài; lớp học và dữ liệu học sinh mở sau khi xác minh. Yêu cầu chờ quá 14 ngày tự hết hạn.
+- **Giáo viên:** cần **Mã mời giáo viên** do quản trị viên của trường cấp. Chọn Giáo viên, nhập họ tên, mã mời, tên đăng nhập, email, mật khẩu. Mã đúng thì được xác minh ngay và nhận các lớp nhà trường đã gán. Không cần khai mã định danh, số điện thoại hay hồ sơ nào khác.
+- **Quản trị viên cấp mã:** trang **Xác minh** → **Mã mời giáo viên**: nhập tên trường, lớp phụ trách, hiệu lực, số giáo viên dùng được, bấm **Tạo mã mời** rồi gửi mã cho giáo viên.
 
 ---
 

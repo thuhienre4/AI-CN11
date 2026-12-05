@@ -20,32 +20,9 @@ class UserBase(BaseModel):
     student_class: str = Field(default="", max_length=50)
 
 
-class TeacherProfileIn(BaseModel):
-    """Evidence a teacher gives at sign-up for the reviewer to check."""
-    school_name: str = Field(..., min_length=3, max_length=150)
-    department: str = Field(default="", max_length=100)
-    subjects: str = Field(..., min_length=2, max_length=150)
-    staff_id: str = Field(default="", max_length=30)
-    school_phone: str = Field(default="", max_length=20)
-    note: str = Field(default="", max_length=500)
-
-    @field_validator("school_name", "department", "subjects", "staff_id", "note")
-    @classmethod
-    def trimmed(cls, value: str) -> str:
-        return " ".join(value.split())
-
-    @field_validator("school_phone")
-    @classmethod
-    def phone_digits(cls, value: str) -> str:
-        cleaned = "".join(ch for ch in value if ch.isdigit() or ch == "+")
-        if cleaned and not (8 <= len(cleaned.lstrip("+")) <= 15):
-            raise ValueError("Số điện thoại trường không hợp lệ.")
-        return cleaned
-
-
-class TeacherProfileOut(TeacherProfileIn):
+class TeacherProfileOut(BaseModel):
+    """The school a teacher's invite code belongs to. No personal identifiers are collected."""
     school_name: str = ""
-    subjects: str = ""
 
     class Config:
         from_attributes = True
@@ -54,9 +31,8 @@ class TeacherProfileOut(TeacherProfileIn):
 class UserCreate(UserBase):
     password: str = Field(..., min_length=8, max_length=128)
     class_code: Optional[str] = Field(default=None, max_length=16)
-    # Teachers: a school's invite code verifies at once; otherwise the profile is what the reviewer checks
+    # Teachers register with the invite code their school gave them; it verifies them at once
     invite_code: Optional[str] = Field(default=None, max_length=16)
-    teacher_profile: Optional[TeacherProfileIn] = None
 
     @field_validator("password")
     @classmethod

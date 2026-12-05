@@ -10,7 +10,6 @@ async function register(page, { role, username, fullName, studentClass = '', inv
   if (role === 'teacher') await page.getByRole('radio', { name: /Giáo viên/ }).click()
   await page.locator('input[name="full_name"]').fill(fullName)
   if (inviteCode) await page.locator('input[name="invite_code"]').fill(inviteCode)
-  else if (role === 'teacher') await page.locator('input[name="school_name"]').fill('THPT Kiểm thử E2E')
   if (studentClass) await page.locator('input[name="student_class"]').fill(studentClass)
   await page.locator('input[name="username"]').fill(username)
   await page.locator('input[name="email"]').fill(`${username}@example.com`)
@@ -25,6 +24,17 @@ async function register(page, { role, username, fullName, studentClass = '', inv
 }
 
 // One form for every role: the server knows which role an account has
+// A school's invite code made by the administrator through the API
+async function teacherInvite(request, classes, schoolName = 'THPT Kiểm thử E2E') {
+  const admin = await (await request.post(`${API}/api/auth/login`, { data: E2E_ADMIN })).json()
+  const response = await request.post(`${API}/api/accounts/teacher-invites`, {
+    headers: { Authorization: `Bearer ${admin.access_token}` },
+    data: { school_name: schoolName, classes, valid_days: 1, max_uses: 1 },
+  })
+  expect(response.ok()).toBe(true)
+  return (await response.json()).code
+}
+
 async function login(page, username) {
   if (!page.url().includes('/login')) await page.goto('/login')
   await page.fill('#username', username)
@@ -66,32 +76,27 @@ test('a student registers, studies Bài 18 and the server scores the quiz', asyn
   expect(attempt.results).toHaveLength(2)
 })
 
-test('a teacher awaiting verification sees no teacher tools, and the API refuses them too', async ({ page, request }) => {
-  const username = `gv${run}`
-  await register(page, { role: 'teacher', username, fullName: 'Giáo viên E2E' })
-  const token = await login(page, username, 'teacher')
-
-  await expect(page.getByText(/Tài khoản giáo viên đang chờ xác minh/)).toBeVisible()
-  await expect(page.getByText('Chờ xác minh').first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Xác minh', exact: true })).toHaveCount(0)
-
-  await page.goto('/classroom')
-  await expect(page.getByRole('heading', { name: 'Đăng thông báo lớp' })).toHaveCount(0)
-
-  const refused = await request.post(`${API}/api/classroom/posts`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { title: 'Thử', content: 'Thử', post_type: 'announcement' },
-  })
-  expect(refused.status()).toBe(403)
+test('teacher sign-up asks only for the school invite code and refuses an account without one', async ({ page }) => {
+  await page.goto('/register')
+  await page.getByRole('radio', { name: /Giáo viên/ }).click()
+  await expect(page.locator('input[name="invite_code"]')).toBeVisible()
+  for (const field of ['school_name', 'staff_id', 'school_phone', 'subjects']) {
+    await expect(page.locator(`input[name="${field}"]`)).toHaveCount(0)
+  }
+  await page.locator('input[name="full_name"]').fill('Giáo viên E2E')
+  await page.locator('input[name="username"]').fill(`gv${run}`)
+  await page.locator('input[name="email"]').fill(`gv${run}@example.com`)
+  await page.locator('input[name="password"]').fill(PASSWORD)
+  await page.locator('input[name="invite_code"]').fill('ZZZZZZZZ')
+  await page.locator('button[type="submit"]').click()
+  await expect(page.getByText(/Mã mời giáo viên không đúng hoặc đã hết hạn/)).toBeVisible()
+  await expect(page).toHaveURL(/\/register/)
 })
 
-test('a school invite code verifies a teacher at once, and the reviewer sees the evidence of others', async ({ page, request }) => {
+test('a school invite code made in the page verifies a teacher at once', async ({ page, request }) => {
   const admin = await (await request.post(`${API}/api/auth/login`, { data: E2E_ADMIN })).json()
   const adminHeaders = { Authorization: `Bearer ${admin.access_token}` }
 
-  // A teacher without a code fills in the profile: the administrator sees it next to the decision
-  const profiled = `gvp${run}`
-  await register(page, { role: 'teacher', username: profiled, fullName: 'Cô Hồ sơ' })
   // An administrator signs in through the same form as everyone
   await page.goto('/login')
   await page.fill('#username', E2E_ADMIN.username)
@@ -99,7 +104,6 @@ test('a school invite code verifies a teacher at once, and the reviewer sees the
   await page.click('button[type="submit"]')
   await expect(page).not.toHaveURL(/\/login/)
   await page.goto('/accounts')
-  await expect(page.getByText('THPT Kiểm thử E2E').first()).toBeVisible()
 
   // The administrator makes a code in the page; a teacher who enters it is verified with its classes
   const invitePanel = page.locator('section', { has: page.getByRole('heading', { name: 'Mã mời giáo viên' }) })
@@ -135,14 +139,9 @@ test('the chapter test follows its blueprint and scores the objective part', asy
 })
 
 test('a teacher runs a live quiz room and a student plays it on another device', async ({ page, browser, request }) => {
-  // The administrator approves the new teacher, as happens in a school
+  // The teacher signs up with the invite code the school gave
   const teacherName = `gvq${run}`
-  await register(page, { role: 'teacher', username: teacherName, fullName: 'Cô Hiền' })
-  const admin = await (await request.post(`${API}/api/auth/login`, { data: E2E_ADMIN })).json()
-  const adminHeaders = { Authorization: `Bearer ${admin.access_token}` }
-  const pending = await (await request.get(`${API}/api/accounts/pending`, { headers: adminHeaders })).json()
-  const teacherAccount = pending.find((account) => account.username === teacherName)
-  expect((await request.post(`${API}/api/accounts/${teacherAccount.id}/review`, { headers: adminHeaders, data: { decision: 'approve', classes: '11A1' } })).ok()).toBe(true)
+  await register(page, { role: 'teacher', username: teacherName, fullName: 'Cô Hiền', inviteCode: await teacherInvite(request, '11A1') })
   await login(page, teacherName, 'teacher')
 
   // Design a one-question game and open the room
@@ -262,8 +261,7 @@ test('a student earns points by finishing a quick test, and the teacher sees and
   const teacherContext = await browser.newContext()
   const teacherPage = await teacherContext.newPage()
   const teacherName = `gvj${run}`
-  await register(teacherPage, { role: 'teacher', username: teacherName, fullName: 'Thầy Bảo' })
-  await approve(teacherName, { decision: 'approve', classes: className })
+  await register(teacherPage, { role: 'teacher', username: teacherName, fullName: 'Thầy Bảo', inviteCode: await teacherInvite(request, className) })
   const teacherToken = await login(teacherPage, teacherName, 'teacher')
   await teacherPage.goto('/classroom')
   const report = teacherPage.locator('section', { has: teacherPage.getByRole('heading', { name: 'Báo cáo kết quả của lớp' }) })
@@ -394,51 +392,3 @@ test('a teacher locks the AI during a test, and reviews an answer a student flag
   await expect(page.getByText('Không có câu trả lời nào đang chờ rà soát.')).toBeVisible()
 })
 
-test('two colleagues of the same school verify a waiting teacher without the administrator', async ({ page, request }) => {
-  const admin = await (await request.post(`${API}/api/auth/login`, { data: E2E_ADMIN })).json()
-  const school = `THPT Đồng Nghiệp ${run}`
-  const invite = await (await request.post(`${API}/api/accounts/teacher-invites`, {
-    headers: { Authorization: `Bearer ${admin.access_token}` },
-    data: { school_name: school, classes: '10A1', valid_days: 1, max_uses: 2 },
-  })).json()
-  const colleagueA = `gvx${run}`
-  const colleagueB = `gvy${run}`
-  for (const username of [colleagueA, colleagueB]) {
-    const created = await request.post(`${API}/api/auth/register`, {
-      data: { username, email: `${username}@example.com`, password: PASSWORD, full_name: username, role: 'teacher', invite_code: invite.code },
-    })
-    expect(created.ok()).toBe(true)
-  }
-
-  // The newcomer types the school name differently; the account page offers the automatic paths
-  const newcomer = `gvz${run}`
-  await page.goto('/register')
-  await page.getByRole('radio', { name: /Giáo viên/ }).click()
-  await page.locator('input[name="full_name"]').fill('Thầy Mới Đến')
-  await page.locator('input[name="school_name"]').fill(school.toLowerCase())
-  await page.locator('input[name="username"]').fill(newcomer)
-  await page.locator('input[name="email"]').fill(`${newcomer}@example.com`)
-  await page.locator('input[name="password"]').fill(PASSWORD)
-  await page.locator('button[type="submit"]').click()
-  await expect(page).toHaveURL(/\/login/)
-  await login(page, newcomer, 'teacher')
-  await page.goto('/account')
-  await expect(page.getByRole('heading', { name: 'Xác minh giáo viên tự động' })).toBeVisible()
-  await expect(page.getByText('0/2')).toBeVisible()
-
-  // Colleague A confirms in the page, colleague B through the API
-  await page.evaluate(() => localStorage.clear())
-  await login(page, colleagueA, 'teacher')
-  await page.goto('/accounts')
-  await page.getByRole('listitem').filter({ hasText: 'Thầy Mới Đến' }).getByRole('button', { name: /Tôi xác nhận/ }).click()
-  await expect(page.getByText(/1\/2/).first()).toBeVisible()
-  const tokenB = (await (await request.post(`${API}/api/auth/login`, { data: { username: colleagueB, password: PASSWORD } })).json()).access_token
-  const colleagues = await (await request.get(`${API}/api/teacher-verification/colleagues`, { headers: { Authorization: `Bearer ${tokenB}` } })).json()
-  const target = colleagues.find((item) => item.name === 'Thầy Mới Đến')
-  const result = await (await request.post(`${API}/api/teacher-verification/colleagues/${target.id}/vouch`, { headers: { Authorization: `Bearer ${tokenB}` } })).json()
-  expect(result.verified).toBe(true)
-
-  await page.evaluate(() => localStorage.clear())
-  await login(page, newcomer, 'teacher')
-  await expect(page.getByText('Giáo viên ✓').first()).toBeVisible()
-})

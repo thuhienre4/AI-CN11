@@ -13,7 +13,7 @@ export const QUICK_START = {
     'Học trên mô hình, làm Kiểm tra nhanh, xem Tiến độ để biết việc tiếp theo.',
   ],
   teacher: [
-    'Đăng kí với vai trò Giáo viên bằng mã mời của trường, hoặc điền hồ sơ rồi xác minh bằng email trường hay đồng nghiệp.',
+    'Xin Mã mời giáo viên từ quản trị viên của trường, đăng kí với vai trò Giáo viên và nhập mã.',
     'Tạo mã lớp ở trang Xác minh, gửi mã cho học sinh.',
     'Soạn bài, tạo đề trong Không gian AI; dùng Lớp học, Phòng quiz và Tiến độ để dạy và theo dõi.',
   ],
@@ -120,10 +120,10 @@ export const GUIDE_TASKS = {
       to: '/register',
       linkLabel: 'Đăng kí',
       steps: [
-        'Có Mã mời giáo viên của trường: nhập khi đăng kí, tài khoản được xác minh ngay và nhận lớp nhà trường đã gán.',
-        'Chưa có mã: điền trường, môn dạy. Trong lúc chờ vẫn dùng Không gian AI để soạn bài; lớp và dữ liệu học sinh mở sau khi xác minh.',
-        'Xác minh nhanh ở trang Tài khoản: nhận mã 6 số qua email trường, hoặc nhờ 2 giáo viên đã xác minh cùng trường bấm xác nhận.',
-        'Yêu cầu chờ quá 14 ngày tự hết hạn. Sau khi được xác minh, menu hiện “Giáo viên ✓” và mục “Xác minh”.',
+        'Tài khoản giáo viên chỉ tạo được bằng Mã mời giáo viên do quản trị viên của trường cấp; không cần khai thêm thông tin cá nhân.',
+        'Khi đăng kí chọn Giáo viên, nhập họ tên, Mã mời, tên đăng nhập, email và mật khẩu.',
+        'Mã đúng: tài khoản được xác minh ngay, nhận các lớp nhà trường đã gán; menu hiện “Giáo viên ✓” và mục “Xác minh”.',
+        'Mã sai hoặc hết hạn: liên hệ quản trị viên để được cấp mã mới.',
       ],
     },
     {

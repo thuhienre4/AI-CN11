@@ -105,6 +105,17 @@ def run_startup_migrations(engine):
         _add_column_if_missing(
             connection, inspector, "teacher_profiles", "school_email", "school_email VARCHAR(150) NOT NULL DEFAULT ''"
         )
+        # Teachers are verified by invite code only: identifiers collected earlier are no longer kept
+        if inspector.has_table("teacher_profiles"):
+            connection.execute(
+                text(
+                    "UPDATE teacher_profiles SET staff_id = '', school_phone = '', school_email = '', note = '' "
+                    "WHERE staff_id != '' OR school_phone != '' OR school_email != '' OR note != ''"
+                )
+            )
+        for table in ("email_codes", "teacher_vouches", "school_email_domains"):
+            if inspector.has_table(table):
+                connection.execute(text(f"DROP TABLE {table}"))
         _add_column_if_missing(
             connection,
             inspector,

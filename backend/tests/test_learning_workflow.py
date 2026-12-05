@@ -172,11 +172,10 @@ def test_teacher_self_registration_and_nova_generation_are_restricted(api):
             "full_name": "Unapproved",
             "role": "teacher",
             "student_class": "",
-            "teacher_profile": {"school_name": "THPT Thử nghiệm", "subjects": "Công nghệ"},
         },
     )
-    assert registration.status_code == 201
-    assert registration.json()["account_status"] == "pending"
+    # Teacher accounts need the school's invite code
+    assert registration.status_code == 422
     assert client.post(
         "/api/nova3d/four-stroke-engine",
         json={},

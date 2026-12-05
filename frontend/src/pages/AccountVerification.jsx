@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { accountsAPI, teacherVerificationAPI } from '../services/api'
+import { accountsAPI } from '../services/api'
 import { useAuthStore } from '../store'
 
 const ROLE_LABELS = { student: 'Học sinh', teacher: 'Giáo viên' }
@@ -194,118 +194,6 @@ function TeacherInvites({ invites, onChanged }) {
   )
 }
 
-function ColleagueRequests({ requests, canVouch, onChanged }) {
-  const vouch = async (item) => {
-    try {
-      const { data } = await teacherVerificationAPI.vouch(item.id)
-      toast.success(data.verified ? `${item.name} đã được xác minh` : `Đã xác nhận ${item.name} (${data.vouches}/${data.vouches_required})`)
-      onChanged()
-    } catch (error) {
-      toast.error(errorMessage(error, 'Chưa xác nhận được.'))
-    }
-  }
-  return (
-    <section className="mt-6">
-      <h2 className="text-lg font-bold text-slate-950">Đồng nghiệp chờ xác nhận ({requests.length})</h2>
-      <p className="mt-1 text-sm leading-6 text-slate-600">
-        {canVouch
-          ? 'Giáo viên cùng trường với bạn đang chờ xác minh. Chỉ bấm xác nhận khi bạn biết chắc người này đang dạy ở trường. Đủ số đồng nghiệp xác nhận, tài khoản tự được duyệt; lớp phụ trách do quản trị viên gán.'
-          : 'Giáo viên đang chờ đồng nghiệp cùng trường xác nhận. Quản trị viên duyệt trực tiếp ở danh sách chờ bên dưới.'}
-      </p>
-      {requests.length === 0 ? (
-        <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Không có đồng nghiệp nào đang chờ.</p>
-      ) : (
-        <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
-          {requests.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-              <span>
-                <strong>{item.name}</strong> · {item.school_name}
-                <span className="block text-slate-500">{[item.department, item.subjects].filter(Boolean).join(' · ')} · {item.vouches}/{item.vouches_required} xác nhận</span>
-              </span>
-              {canVouch && (item.vouched_by_me
-                ? <span className="text-slate-500">Bạn đã xác nhận</span>
-                : <button type="button" className="primary-button" onClick={() => vouch(item)}>Tôi xác nhận người này dạy cùng trường</button>)}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-function SchoolDomains({ domains, onChanged }) {
-  const [domain, setDomain] = useState('')
-  const [schoolName, setSchoolName] = useState('')
-  const field = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm'
-  const add = async (event) => {
-    event.preventDefault()
-    try {
-      await teacherVerificationAPI.addDomain({ domain, school_name: schoolName })
-      toast.success(`Đã thêm tên miền ${domain}`)
-      setDomain('')
-      onChanged()
-    } catch (error) {
-      toast.error(errorMessage(error, 'Chưa thêm được tên miền.'))
-    }
-  }
-  const remove = async (item) => {
-    try {
-      await teacherVerificationAPI.removeDomain(item.id)
-      onChanged()
-    } catch (error) {
-      toast.error(errorMessage(error, 'Chưa xoá được.'))
-    }
-  }
-  return (
-    <section className="mt-6">
-      <h2 className="text-lg font-bold text-slate-950">Tên miền email của trường</h2>
-      <p className="mt-1 text-sm leading-6 text-slate-600">
-        Giáo viên chờ duyệt nhập email thuộc tên miền này sẽ nhận mã 6 số; nhập đúng là được xác minh. Chỉ thêm tên miền mà trường tự cấp cho giáo viên (không thêm gmail.com hay tên miền dùng chung).
-      </p>
-      <form onSubmit={add} className="mt-3 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto]">
-        <label className="text-sm font-semibold text-slate-700">Tên miền<input required value={domain} onChange={(event) => setDomain(event.target.value)} className={field} placeholder="VD: nguyenhue.edu.vn" /></label>
-        <label className="text-sm font-semibold text-slate-700">Trường<input required minLength={3} value={schoolName} onChange={(event) => setSchoolName(event.target.value)} className={field} placeholder="VD: THPT Nguyễn Huệ" /></label>
-        <div className="flex items-end"><button type="submit" className="primary-button">Thêm</button></div>
-      </form>
-      {domains.length > 0 && (
-        <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
-          {domains.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-2 p-3 text-sm">
-              <span><strong>@{item.domain}</strong> · {item.school_name}</span>
-              <button type="button" className="secondary-button" onClick={() => remove(item)}>Xoá</button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-function TeacherEvidence({ profile }) {
-  if (!profile) {
-    return <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">Tài khoản này không gửi hồ sơ giáo viên. Hãy liên hệ để đối chiếu trước khi duyệt.</p>
-  }
-  const rows = [
-    ['Trường', profile.school_name],
-    ['Tổ chuyên môn', profile.department],
-    ['Môn dạy', profile.subjects],
-    ['Mã định danh', profile.staff_id],
-    ['SĐT trường', profile.school_phone],
-    ['Ghi chú', profile.note],
-  ].filter(([, value]) => value)
-  return (
-    <dl className="mt-3 grid gap-x-4 gap-y-1 rounded-md bg-slate-50 p-3 text-sm sm:grid-cols-[auto_1fr]">
-      {rows.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt className="font-semibold text-slate-600">{label}</dt>
-          <dd className="text-slate-900">{value}</dd>
-        </div>
-      ))}
-      <dd className="text-xs text-slate-500 sm:col-span-2">Đối chiếu với nhà trường (gọi số văn phòng trường, không gọi số giáo viên tự khai). Mã định danh và SĐT được xoá sau khi bạn duyệt hoặc từ chối.</dd>
-    </dl>
-  )
-}
-
 function ClassMembers({ members, onChanged }) {
   const [notes, setNotes] = useState({})
   const reset = async (member) => {
@@ -399,7 +287,6 @@ function PendingAccount({ account, isAdmin, onDecided, isSelected, onToggle }) {
           {account.student_class ? ` · ${account.student_class}` : ''}
         </p>
       </div>
-      {account.role === 'teacher' && <TeacherEvidence profile={account.teacher_profile} />}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {isAdmin && (
@@ -485,30 +372,24 @@ export default function AccountVerification() {
   const [members, setMembers] = useState([])
   const [classCodes, setClassCodes] = useState({ classes: [], codes: [] })
   const [invites, setInvites] = useState([])
-  const [colleagues, setColleagues] = useState([])
-  const [domains, setDomains] = useState([])
   const [selected, setSelected] = useState(() => new Set())
   const [loadError, setLoadError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
 
   const load = useCallback(async () => {
     try {
-      const [pendingResponse, reviewResponse, teacherResponse, memberResponse, codeResponse, inviteResponse, colleagueResponse, domainResponse] = await Promise.all([
+      const [pendingResponse, reviewResponse, teacherResponse, memberResponse, codeResponse, inviteResponse] = await Promise.all([
         accountsAPI.pending(),
         accountsAPI.reviews(),
         isAdmin ? accountsAPI.teachers() : Promise.resolve({ data: [] }),
         accountsAPI.classMembers(),
         accountsAPI.classCodes(),
         isAdmin ? accountsAPI.teacherInvites() : Promise.resolve({ data: [] }),
-        teacherVerificationAPI.colleagues(),
-        isAdmin ? teacherVerificationAPI.domains() : Promise.resolve({ data: [] }),
       ])
       setPending(pendingResponse.data)
       setMembers(memberResponse.data)
       setClassCodes(codeResponse.data)
       setInvites(inviteResponse.data)
-      setColleagues(colleagueResponse.data)
-      setDomains(domainResponse.data)
       setSelected(new Set())
       setReviews(reviewResponse.data)
       setTeachers(teacherResponse.data)
@@ -561,13 +442,7 @@ export default function AccountVerification() {
         <ClassCodes classes={classCodes.classes} codes={classCodes.codes} isAdmin={isAdmin} onChanged={load} />
       )}
 
-      {!loadError && !isLoading && (isAdmin ? colleagues.length > 0 : true) && (
-        <ColleagueRequests requests={colleagues} canVouch={!isAdmin} onChanged={load} />
-      )}
-
       {!loadError && !isLoading && isAdmin && <TeacherInvites invites={invites} onChanged={load} />}
-
-      {!loadError && !isLoading && isAdmin && <SchoolDomains domains={domains} onChanged={load} />}
 
       <section className="mt-6" aria-busy={isLoading}>
         <div className="flex flex-wrap items-center justify-between gap-2">
