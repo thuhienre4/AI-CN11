@@ -13,7 +13,7 @@ from ai_tutor import (
     generate_ai_tutor_reply,
     generate_reply_from_thread,
 )
-from auth import can_manage_content, get_authenticated_user
+from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
 from database import get_db
 from models import Lesson, LessonProgress, User
 from responsible_ai import CRISIS_REPLY, disclosure_payload, needs_human_support, redact_personal_data
@@ -44,7 +44,8 @@ def list_lessons(db: Session = Depends(get_db), user: User = Depends(get_authent
 
 @router.post("/generate")
 def generate(data: WorkspaceRequest, db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
-    if data.task in TEACHER_TASKS and not can_manage_content(user):
+    # A teacher still awaiting verification may draft lessons: drafts reach no student and touch no class data
+    if data.task in TEACHER_TASKS and not (can_manage_content(user) or can_draft_as_teacher(user)):
         raise HTTPException(403, "Tác vụ này dành cho giáo viên.")
     if not data.request.strip():
         raise HTTPException(422, "Vui lòng nhập yêu cầu.")

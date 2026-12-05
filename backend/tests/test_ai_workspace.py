@@ -49,3 +49,26 @@ def test_workspace_reports_provider_failure_and_missing_lesson(api, monkeypatch)
     assert client.post('/api/ai-workspace/generate', json=body, headers=headers['student']).status_code == 404
     body['request'] = '   '
     assert client.post('/api/ai-workspace/generate', json=body, headers=headers['student']).status_code == 422
+
+
+def test_pending_teacher_may_draft_but_a_rejected_one_or_student_may_not(api, monkeypatch):
+    from auth import create_access_token
+    from models import User
+
+    client, Session, _, headers = api
+
+    async def fake_reply(message, **kwargs):
+        return 'Bản nháp'
+
+    monkeypatch.setattr('routes.ai_workspace.generate_ai_tutor_reply', fake_reply)
+    body = {'lesson_id': 110101, 'task': 'lesson_plan', 'request': 'Soạn bài 45 phút'}
+    with Session() as db:
+        db.query(User).filter_by(username='teacher_test').update({'account_status': 'pending'})
+        db.commit()
+    response = client.post('/api/ai-workspace/generate', json=body, headers=headers['teacher'])
+    assert response.status_code == 200
+    assert response.json()['is_draft'] is True
+    # Pending still means no class data
+    assert client.get('/api/learning/teacher/analytics', headers=headers['teacher']).status_code == 403
+    assert client.post('/api/ai-workspace/generate', json=body, headers=headers['student']).status_code == 403
+

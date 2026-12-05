@@ -104,6 +104,11 @@ def can_manage_content(user: User) -> bool:
     return is_administrator(user) or (user.role == "teacher" and is_verified(user))
 
 
+def can_draft_as_teacher(user: User) -> bool:
+    """Teaching drafts (lesson plans, tests, rubrics) are open to a teacher whose verification is pending."""
+    return user.role == "teacher" and user.account_status in {ACCOUNT_VERIFIED, ACCOUNT_PENDING}
+
+
 def teacher_class_names(user: User) -> set[str]:
     """Classes a verified teacher is assigned to; ``student_class`` holds them comma-separated."""
     if not is_verified(user):

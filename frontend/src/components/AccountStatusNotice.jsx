@@ -3,7 +3,7 @@ import { authAPI } from '../services/api'
 import { useAuthStore } from '../store'
 
 const MESSAGES = {
-  teacher: 'Tài khoản giáo viên đang chờ quản trị viên xác minh. Bạn chưa dùng được quyền giáo viên và chưa xem được dữ liệu lớp.',
+  teacher: 'Tài khoản giáo viên đang chờ quản trị viên xác minh. Trong lúc chờ, bạn đã dùng được Không gian AI để soạn bài, tạo đề và tiêu chí đánh giá; lớp học và dữ liệu học sinh mở sau khi được duyệt.',
   student: 'Giáo viên chưa xác nhận bạn thuộc lớp này. Bạn vẫn học bình thường, nhưng kết quả chưa hiện với giáo viên của lớp.',
 }
 

@@ -11,6 +11,11 @@ export const canActAsTeacher = (user) => isStaffRole(user) && isVerified(user)
 
 export const isVerifiedTeacher = (user) => user?.role === 'teacher' && isVerified(user)
 
+export const isPendingTeacher = (user) => user?.role === 'teacher' && user?.account_status === 'pending'
+
+// Same rule as POST /api/ai-workspace/generate: lesson drafts are open to a teacher still awaiting verification
+export const canDraftAsTeacher = (user) => canActAsTeacher(user) || isPendingTeacher(user)
+
 // Same rule as DELETE /api/materials/{id}: the uploader or an administrator. Materials kept only on this device
 // (local-material-…) belong to whoever created them here.
 export const canDeleteMaterial = (user, material) => {

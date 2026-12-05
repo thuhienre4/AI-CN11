@@ -80,6 +80,9 @@ export const accountsAPI = {
   classCodes: () => api.get('/api/accounts/class-codes'),
   createClassCode: (data) => api.post('/api/accounts/class-codes', data),
   revokeClassCode: (id) => api.delete(`/api/accounts/class-codes/${id}`),
+  teacherInvites: () => api.get('/api/accounts/teacher-invites'),
+  createTeacherInvite: (data) => api.post('/api/accounts/teacher-invites', data),
+  revokeTeacherInvite: (id) => api.delete(`/api/accounts/teacher-invites/${id}`),
 }
 
 // Courses

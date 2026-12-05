@@ -18,7 +18,8 @@ from auth import (
     teacher_class_names,
 )
 from database import get_db
-from models import AccountReview, ClassJoinCode, User
+from models import AccountReview, ClassJoinCode, TeacherInviteCode, TeacherProfile, User
+from schemas import TeacherProfileOut
 
 router = APIRouter(prefix="/api/accounts", tags=["Account verification"])
 
@@ -29,6 +30,7 @@ MAX_BATCH_SIZE = 100
 MAX_FAILED_CODES = 10
 FAILED_CODE_WINDOW_SECONDS = 600
 INVALID_CODE_MESSAGE = "Mã lớp không đúng hoặc đã hết hạn. Hãy hỏi lại giáo viên."
+INVALID_INVITE_MESSAGE = "Mã mời giáo viên không đúng hoặc đã hết hạn. Hãy hỏi lại nhà trường."
 
 # Per process: with several workers each one counts separately.
 failed_code_attempts: dict[str, deque] = defaultdict(deque)
@@ -43,6 +45,7 @@ class AccountSummary(BaseModel):
     student_class: str = ""
     account_status: str
     created_at: datetime
+    teacher_profile: TeacherProfileOut | None = None
 
     class Config:
         from_attributes = True
@@ -78,6 +81,26 @@ class ClassCodeResponse(BaseModel):
     id: int
     code: str
     class_name: str
+    max_uses: int
+    used_count: int
+    expires_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class TeacherInviteRequest(BaseModel):
+    school_name: str = Field(min_length=3, max_length=150)
+    classes: str = Field(min_length=1, max_length=50)
+    valid_days: int = Field(default=7, ge=1, le=30)
+    max_uses: int = Field(default=10, ge=1, le=50)
+
+
+class TeacherInviteResponse(BaseModel):
+    id: int
+    code: str
+    school_name: str
+    classes: str
     max_uses: int
     used_count: int
     expires_at: datetime
@@ -134,10 +157,60 @@ def ensure_code_attempts_allowed(client_key: str) -> None:
         )
 
 
+def new_code() -> str:
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+
+
+def normalise_code(raw_code: str) -> str:
+    return raw_code.strip().upper().replace(" ", "").replace("-", "")
+
+
+def redeem_teacher_invite(db: Session, raw_code: str, client_key: str) -> TeacherInviteCode:
+    """Use up one seat of a teacher invite; failed guesses count against the same limit as class codes."""
+    ensure_code_attempts_allowed(client_key)
+    code = normalise_code(raw_code)
+    claimed = (
+        db.query(TeacherInviteCode)
+        .filter(
+            TeacherInviteCode.code == code,
+            TeacherInviteCode.revoked_at.is_(None),
+            TeacherInviteCode.expires_at > datetime.utcnow(),
+            TeacherInviteCode.used_count < TeacherInviteCode.max_uses,
+        )
+        .update({"used_count": TeacherInviteCode.used_count + 1}, synchronize_session=False)
+    )
+    if not claimed:
+        record_failed_code(client_key)
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=INVALID_INVITE_MESSAGE)
+    return db.query(TeacherInviteCode).filter(TeacherInviteCode.code == code).one()
+
+
+def erase_profile_identifiers(db: Session, account: User) -> None:
+    """Once a teacher is decided, the staff id and phone number have served their purpose."""
+    db.query(TeacherProfile).filter(TeacherProfile.user_id == account.id).update(
+        {"staff_id": "", "school_phone": ""}, synchronize_session=False
+    )
+
+
+def with_profiles(db: Session, accounts: list[User]) -> list[AccountSummary]:
+    teacher_ids = [account.id for account in accounts if account.role == "teacher"]
+    profiles = (
+        {item.user_id: item for item in db.query(TeacherProfile).filter(TeacherProfile.user_id.in_(teacher_ids))}
+        if teacher_ids
+        else {}
+    )
+    return [
+        AccountSummary.model_validate(account).model_copy(
+            update={"teacher_profile": TeacherProfileOut.model_validate(profiles[account.id]) if account.id in profiles else None}
+        )
+        for account in accounts
+    ]
+
+
 def redeem_class_code(db: Session, raw_code: str, client_key: str) -> ClassJoinCode:
     """Use up one seat of a code; the conditional update keeps concurrent sign-ups within max_uses."""
     ensure_code_attempts_allowed(client_key)
-    code = raw_code.strip().upper().replace(" ", "").replace("-", "")
+    code = normalise_code(raw_code)
     claimed = (
         db.query(ClassJoinCode)
         .filter(
@@ -157,6 +230,8 @@ def redeem_class_code(db: Session, raw_code: str, client_key: str) -> ClassJoinC
 def apply_decision(db: Session, account: User, reviewer: User, decision: str, note: str, classes: str) -> None:
     account.student_class = classes
     account.account_status = ACCOUNT_VERIFIED if decision == "approve" else ACCOUNT_REJECTED
+    if account.role == "teacher":
+        erase_profile_identifiers(db, account)
     db.add(AccountReview(user_id=account.id, reviewer_id=reviewer.id, decision=decision, note=note, classes=classes))
 
 
@@ -178,7 +253,7 @@ def list_pending_accounts(
         .order_by(User.created_at)
         .all()
     )
-    return [account for account in pending if can_review(reviewer, account)]
+    return with_profiles(db, [account for account in pending if can_review(reviewer, account)])
 
 
 @router.post("/{user_id}/review", response_model=AccountSummary)
@@ -318,7 +393,7 @@ def create_class_code(
         ClassJoinCode.revoked_at.is_(None),
     ).update({"revoked_at": now}, synchronize_session=False)
     code = ClassJoinCode(
-        code="".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH)),
+        code=new_code(),
         class_name=class_name,
         created_by_id=reviewer.id,
         max_uses=payload.max_uses,
@@ -407,3 +482,57 @@ def list_reviews(
         )
         for row in rows
     ]
+
+
+# ---------------------------------------------------------------- teacher invite codes (administrators)
+@router.get("/teacher-invites", response_model=list[TeacherInviteResponse])
+def list_teacher_invites(
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin_user),
+):
+    return (
+        db.query(TeacherInviteCode)
+        .filter(TeacherInviteCode.revoked_at.is_(None), TeacherInviteCode.expires_at > datetime.utcnow())
+        .order_by(TeacherInviteCode.created_at.desc())
+        .all()
+    )
+
+
+@router.post("/teacher-invites", response_model=TeacherInviteResponse, status_code=status.HTTP_201_CREATED)
+def create_teacher_invite(
+    payload: TeacherInviteRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin_user),
+):
+    """A code for teachers of one school; whoever signs up with it is verified and given these classes."""
+    classes = clean_class_list(payload.classes)
+    school_name = " ".join(payload.school_name.split())
+    if not classes:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập ít nhất một lớp.")
+    if len(school_name) < 3:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập tên trường.")
+    invite = TeacherInviteCode(
+        code=new_code(),
+        school_name=school_name,
+        classes=classes,
+        created_by_id=admin.id,
+        max_uses=payload.max_uses,
+        expires_at=datetime.utcnow() + timedelta(days=payload.valid_days),
+    )
+    db.add(invite)
+    db.commit()
+    db.refresh(invite)
+    return invite
+
+
+@router.delete("/teacher-invites/{invite_id}", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_teacher_invite(
+    invite_id: int,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin_user),
+):
+    invite = db.query(TeacherInviteCode).filter(TeacherInviteCode.id == invite_id).first()
+    if not invite:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy mã mời.")
+    invite.revoked_at = invite.revoked_at or datetime.utcnow()
+    db.commit()

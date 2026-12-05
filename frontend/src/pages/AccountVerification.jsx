@@ -9,6 +9,7 @@ const DECISION_LABELS = {
   reject: 'Từ chối',
   assign_classes: 'Gán lớp',
   class_code: 'Vào lớp bằng mã',
+  invite_code: 'Giáo viên dùng mã mời',
   reset: 'Đặt lại',
 }
 
@@ -101,6 +102,117 @@ function ClassCodes({ classes, codes, isAdmin, onChanged }) {
         </ul>
       )}
     </section>
+  )
+}
+
+function TeacherInvites({ invites, onChanged }) {
+  const [schoolName, setSchoolName] = useState('')
+  const [classes, setClasses] = useState('')
+  const [validDays, setValidDays] = useState(7)
+  const [maxUses, setMaxUses] = useState(5)
+  const field = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm'
+
+  const create = async (event) => {
+    event.preventDefault()
+    try {
+      const { data } = await accountsAPI.createTeacherInvite({ school_name: schoolName, classes, valid_days: validDays, max_uses: maxUses })
+      toast.success(`Đã tạo mã mời ${data.code} cho ${data.school_name}`)
+      setClasses('')
+      onChanged()
+    } catch (error) {
+      toast.error(errorMessage(error, 'Chưa tạo được mã mời.'))
+    }
+  }
+
+  const revoke = async (invite) => {
+    try {
+      await accountsAPI.revokeTeacherInvite(invite.id)
+      toast.success(`Đã thu hồi mã mời ${invite.code}`)
+      onChanged()
+    } catch (error) {
+      toast.error(errorMessage(error, 'Chưa thu hồi được mã mời.'))
+    }
+  }
+
+  const copy = async (invite) => {
+    try {
+      await navigator.clipboard.writeText(invite.code)
+      toast.success('Đã sao chép mã mời')
+    } catch {
+      toast.error('Trình duyệt không cho sao chép; hãy chép mã thủ công.')
+    }
+  }
+
+  return (
+    <section className="mt-6">
+      <h2 className="text-lg font-bold text-slate-950">Mã mời giáo viên</h2>
+      <p className="mt-1 text-sm leading-6 text-slate-600">
+        Trao mã trực tiếp cho giáo viên của trường (buổi họp tổ, nhóm nội bộ). Giáo viên nhập mã khi đăng kí sẽ được xác minh ngay và nhận các lớp ghi dưới đây. Không đăng mã lên nơi công khai.
+      </p>
+      <form onSubmit={create} className="mt-3 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+          Trường
+          <input required minLength={3} maxLength={150} value={schoolName} onChange={(event) => setSchoolName(event.target.value)} className={field} placeholder="VD: THPT Nguyễn Huệ" />
+        </label>
+        <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+          Lớp phụ trách (cách nhau bằng dấu phẩy)
+          <input required maxLength={50} value={classes} onChange={(event) => setClasses(event.target.value)} className={field} placeholder="VD: 11A1,11A2" />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Hiệu lực (ngày)
+          <input type="number" min={1} max={30} value={validDays} onChange={(event) => setValidDays(Number(event.target.value))} className={field} />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Số giáo viên dùng được
+          <input type="number" min={1} max={50} value={maxUses} onChange={(event) => setMaxUses(Number(event.target.value))} className={field} />
+        </label>
+        <div className="flex items-end sm:col-span-2">
+          <button type="submit" className="primary-button">Tạo mã mời</button>
+        </div>
+      </form>
+      {invites.length > 0 && (
+        <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+          {invites.map((invite) => (
+            <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+              <span>
+                <strong className="font-mono text-base tracking-widest">{invite.code}</strong>
+                {' · '}{invite.school_name} · lớp {invite.classes}
+                <span className="block text-slate-500">Đã dùng {invite.used_count}/{invite.max_uses} · hết hạn {formatDate(invite.expires_at)}</span>
+              </span>
+              <span className="flex gap-2">
+                <button type="button" className="secondary-button" onClick={() => copy(invite)}>Sao chép</button>
+                <button type="button" className="secondary-button" onClick={() => revoke(invite)}>Thu hồi</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function TeacherEvidence({ profile }) {
+  if (!profile) {
+    return <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">Tài khoản này không gửi hồ sơ giáo viên. Hãy liên hệ để đối chiếu trước khi duyệt.</p>
+  }
+  const rows = [
+    ['Trường', profile.school_name],
+    ['Tổ chuyên môn', profile.department],
+    ['Môn dạy', profile.subjects],
+    ['Mã định danh', profile.staff_id],
+    ['SĐT trường', profile.school_phone],
+    ['Ghi chú', profile.note],
+  ].filter(([, value]) => value)
+  return (
+    <dl className="mt-3 grid gap-x-4 gap-y-1 rounded-md bg-slate-50 p-3 text-sm sm:grid-cols-[auto_1fr]">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="font-semibold text-slate-600">{label}</dt>
+          <dd className="text-slate-900">{value}</dd>
+        </div>
+      ))}
+      <dd className="text-xs text-slate-500 sm:col-span-2">Đối chiếu với nhà trường (gọi số văn phòng trường, không gọi số giáo viên tự khai). Mã định danh và SĐT được xoá sau khi bạn duyệt hoặc từ chối.</dd>
+    </dl>
   )
 }
 
@@ -197,6 +309,7 @@ function PendingAccount({ account, isAdmin, onDecided, isSelected, onToggle }) {
           {account.student_class ? ` · ${account.student_class}` : ''}
         </p>
       </div>
+      {account.role === 'teacher' && <TeacherEvidence profile={account.teacher_profile} />}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {isAdmin && (
@@ -281,22 +394,25 @@ export default function AccountVerification() {
   const [reviews, setReviews] = useState([])
   const [members, setMembers] = useState([])
   const [classCodes, setClassCodes] = useState({ classes: [], codes: [] })
+  const [invites, setInvites] = useState([])
   const [selected, setSelected] = useState(() => new Set())
   const [loadError, setLoadError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
 
   const load = useCallback(async () => {
     try {
-      const [pendingResponse, reviewResponse, teacherResponse, memberResponse, codeResponse] = await Promise.all([
+      const [pendingResponse, reviewResponse, teacherResponse, memberResponse, codeResponse, inviteResponse] = await Promise.all([
         accountsAPI.pending(),
         accountsAPI.reviews(),
         isAdmin ? accountsAPI.teachers() : Promise.resolve({ data: [] }),
         accountsAPI.classMembers(),
         accountsAPI.classCodes(),
+        isAdmin ? accountsAPI.teacherInvites() : Promise.resolve({ data: [] }),
       ])
       setPending(pendingResponse.data)
       setMembers(memberResponse.data)
       setClassCodes(codeResponse.data)
+      setInvites(inviteResponse.data)
       setSelected(new Set())
       setReviews(reviewResponse.data)
       setTeachers(teacherResponse.data)
@@ -348,6 +464,8 @@ export default function AccountVerification() {
       {!loadError && !isLoading && (
         <ClassCodes classes={classCodes.classes} codes={classCodes.codes} isAdmin={isAdmin} onChanged={load} />
       )}
+
+      {!loadError && !isLoading && isAdmin && <TeacherInvites invites={invites} onChanged={load} />}
 
       <section className="mt-6" aria-busy={isLoading}>
         <div className="flex flex-wrap items-center justify-between gap-2">

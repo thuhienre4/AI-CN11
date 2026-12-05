@@ -204,7 +204,8 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
-  register: async (username, email, password, full_name, role = 'student', student_class = '', class_code = '') => {
+  // teacher: { invite_code, teacher_profile } for a teacher account, else omitted
+  register: async (username, email, password, full_name, role = 'student', student_class = '', class_code = '', teacher = {}) => {
     set({ isLoading: true, error: null })
     try {
       const response = await authAPI.register({
@@ -215,10 +216,13 @@ export const useAuthStore = create((set, get) => ({
         role,
         student_class,
         class_code: class_code || null,
+        ...(role === 'teacher'
+          ? { invite_code: teacher.invite_code || null, teacher_profile: teacher.invite_code ? null : teacher.teacher_profile || null }
+          : {}),
       })
       saveProfileMeta(username, { role, student_class: response.data?.student_class ?? student_class, full_name })
       set({ isLoading: false })
-      return { success: true }
+      return { success: true, account_status: response.data?.account_status }
     } catch (error) {
       const backendUnavailable =
         !error.response ||

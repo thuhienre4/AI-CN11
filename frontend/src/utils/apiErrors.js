@@ -7,6 +7,13 @@ const REGISTER_FIELDS = {
   student_class: 'Lớp không hợp lệ.',
   class_code: 'Mã lớp không hợp lệ.',
   role: 'Vai trò không hợp lệ.',
+  invite_code: 'Mã mời giáo viên không hợp lệ.',
+  school_name: 'Tên trường cần ít nhất 3 kí tự.',
+  subjects: 'Vui lòng nhập môn dạy.',
+  department: 'Tổ chuyên môn quá dài.',
+  staff_id: 'Mã định danh giáo viên quá dài (tối đa 30 kí tự).',
+  school_phone: 'Số điện thoại trường không hợp lệ.',
+  note: 'Ghi chú quá dài (tối đa 500 kí tự).',
 }
 export const registrationErrorMessage = (data) => {
   const fields = (Array.isArray(data?.errors) ? data.errors : [])

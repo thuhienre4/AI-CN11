@@ -26,9 +26,10 @@ from models import (
     QuizAttempt,
     QuizDesign,
     QuizResult,
+    TeacherProfile,
     User,
 )
-from routes.accounts import redeem_class_code
+from routes.accounts import redeem_class_code, redeem_teacher_invite
 from schemas import AccountDeletion, PasswordChange, Token, UserCreate, UserLogin, UserResponse
 
 logger = logging.getLogger("enginelab")
@@ -74,6 +75,16 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
             detail="Admin and moderator accounts must be created by an administrator.",
         )
 
+    is_teacher = user_data.role.value == "teacher"
+    has_invite = bool(is_teacher and user_data.invite_code and user_data.invite_code.strip())
+    # Without a school's invite code, a reviewer has to check the teacher: the profile is what they check
+    if is_teacher and not has_invite and not settings.allow_teacher_self_registration and user_data.teacher_profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Giáo viên cần nhập mã mời của nhà trường hoặc điền hồ sơ trường, môn dạy để được xác minh.",
+        )
+    invite = redeem_teacher_invite(db, user_data.invite_code, client_address(request)) if has_invite else None
+
     join_code = None
     if user_data.class_code and user_data.class_code.strip() and user_data.role.value == "student":
         client_key = client_address(request)
@@ -85,11 +96,31 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
         full_name=user_data.full_name,
         password_hash=password_hash,
         role=user_data.role.value,
-        student_class=join_code.class_name if join_code else user_data.student_class.strip(),
-        account_status=ACCOUNT_VERIFIED if join_code else initial_account_status(user_data),
+        student_class=(
+            invite.classes if invite else join_code.class_name if join_code else user_data.student_class.strip()
+        ),
+        account_status=ACCOUNT_VERIFIED if (join_code or invite) else initial_account_status(user_data),
     )
 
     db.add(new_user)
+    if is_teacher and (user_data.teacher_profile or invite):
+        db.flush()
+        profile = user_data.teacher_profile.model_dump() if user_data.teacher_profile else {}
+        if invite:
+            # The school vouched for the teacher: the identifiers are not needed and are not kept
+            profile.update(school_name=invite.school_name, staff_id="", school_phone="")
+            profile.setdefault("subjects", "")
+        db.add(TeacherProfile(user_id=new_user.id, **profile))
+    if invite:
+        db.add(
+            AccountReview(
+                user_id=new_user.id,
+                reviewer_id=invite.created_by_id,
+                decision="invite_code",
+                note=invite.school_name,
+                classes=invite.classes,
+            )
+        )
     if join_code:
         db.flush()
         db.add(
@@ -250,6 +281,7 @@ async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_
     for item in submissions:
         db.delete(item)
     db.query(AccountReview).filter(AccountReview.user_id == user_id).delete()
+    db.query(TeacherProfile).filter(TeacherProfile.user_id == user_id).delete()
     db.delete(user)  # progress, quiz attempts and answers, events and chats go with it
     db.commit()
     for name in stored_files:

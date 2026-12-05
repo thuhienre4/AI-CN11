@@ -264,6 +264,39 @@ class ClassJoinCode(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class TeacherInviteCode(Base):
+    """Code a school hands to its teachers in person; entering it at sign-up verifies the teacher at once."""
+    __tablename__ = "teacher_invite_codes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(16), unique=True, index=True, nullable=False)
+    school_name = Column(String(150), nullable=False)
+    classes = Column(String(50), nullable=False)  # comma-separated, given to every teacher who uses the code
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    max_uses = Column(Integer, nullable=False)
+    used_count = Column(Integer, default=0, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    revoked_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class TeacherProfile(Base):
+    """What a teacher states at sign-up so a reviewer can check it. The identifiers (staff id, school phone)
+    are only needed for that check and are erased once the account is decided."""
+    __tablename__ = "teacher_profiles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False, index=True)
+    school_name = Column(String(150), nullable=False, default="")
+    department = Column(String(100), nullable=False, default="")
+    subjects = Column(String(150), nullable=False, default="")
+    staff_id = Column(String(30), nullable=False, default="")
+    school_phone = Column(String(20), nullable=False, default="")
+    note = Column(String(500), nullable=False, default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class LessonProgress(Base):
     """Per-student progress for each lesson."""
     __tablename__ = "lesson_progress"

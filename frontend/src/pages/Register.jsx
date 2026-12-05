@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
   ArrowLeft, ArrowRight, AtSign, BookOpenCheck, Check, CheckCircle2, Cog, Eye, EyeOff,
-  GraduationCap, LockKeyhole, Mail, School, ShieldCheck, Sparkles, UserRound, UsersRound,
+  GraduationCap, LockKeyhole, Mail, Phone, School, ShieldCheck, Sparkles, UserRound, UsersRound,
 } from 'lucide-react'
 import { useAuthStore } from '../store'
 import { PASSWORD_HINT, passwordProblem } from '../utils/passwordRules'
@@ -22,7 +22,7 @@ const roles = [
     title: 'Giáo viên Công nghệ',
     shortTitle: 'Giáo viên',
     subtitle: 'Tổ chức và quản lý lớp học',
-    note: 'Quản lý học liệu, giao nhiệm vụ và theo dõi học sinh sau khi quản trị viên xác minh tài khoản.',
+    note: 'Có mã mời của nhà trường thì được xác minh ngay; nếu chưa có, quản trị viên đối chiếu hồ sơ. Trong lúc chờ vẫn dùng được AI soạn bài.',
     icon: UsersRound,
   },
 ]
@@ -62,6 +62,12 @@ export default function Register() {
     student_class: '',
     class_code: '',
     role: 'student',
+    invite_code: '',
+    school_name: '',
+    department: '',
+    subjects: 'Công nghệ',
+    staff_id: '',
+    school_phone: '',
   })
 
   const handleChange = ({ target: { name, value } }) => {
@@ -99,6 +105,18 @@ export default function Register() {
       return
     }
 
+    const hasInvite = formData.role === 'teacher' && Boolean(formData.invite_code.trim())
+    if (formData.role === 'teacher' && !hasInvite) {
+      if (!formData.full_name.trim()) {
+        toast.error('Giáo viên cần nhập họ và tên để nhà trường đối chiếu')
+        return
+      }
+      if (formData.school_name.trim().length < 3 || formData.subjects.trim().length < 2) {
+        toast.error('Hãy nhập mã mời của nhà trường, hoặc điền tên trường và môn dạy để được xác minh')
+        return
+      }
+    }
+
     if (formData.role === 'student' && !formData.full_name.trim()) {
       toast.error('Học sinh cần nhập đầy đủ họ và tên')
       return
@@ -115,13 +133,27 @@ export default function Register() {
       formData.full_name.trim(),
       formData.role,
       formData.student_class.trim(),
-      formData.role === 'student' ? formData.class_code.trim() : ''
+      formData.role === 'student' ? formData.class_code.trim() : '',
+      formData.role === 'teacher'
+        ? {
+            invite_code: formData.invite_code.trim(),
+            teacher_profile: {
+              school_name: formData.school_name.trim(),
+              department: formData.department.trim(),
+              subjects: formData.subjects.trim(),
+              staff_id: formData.staff_id.trim(),
+              school_phone: formData.school_phone.trim(),
+            },
+          }
+        : {}
     )
 
     if (result.success) {
       toast.success(
         formData.role === 'teacher'
-          ? 'Đã gửi đăng kí. Quản trị viên cần xác minh trước khi bạn dùng được quyền giáo viên.'
+          ? result.account_status === 'verified'
+            ? 'Tạo tài khoản thành công. Mã mời của nhà trường đã xác minh bạn là giáo viên.'
+            : 'Đã gửi đăng kí. Trong lúc quản trị viên đối chiếu hồ sơ, bạn đã dùng được Không gian AI để soạn bài.'
           : formData.class_code.trim()
             ? 'Tạo tài khoản thành công. Bạn đã vào lớp bằng mã của giáo viên.'
             : 'Tạo tài khoản thành công. Giáo viên sẽ xác nhận bạn vào lớp.'
@@ -200,7 +232,7 @@ export default function Register() {
 
           <form onSubmit={handleSubmit} className="register-form">
             <div className="register-form-row">
-              <Field icon={UserRound} label="Họ và tên" hint={formData.role === 'teacher' ? 'không bắt buộc' : 'bắt buộc'}>
+              <Field icon={UserRound} label="Họ và tên" hint={formData.role === 'teacher' && formData.invite_code.trim() ? 'không bắt buộc' : 'bắt buộc'}>
                 <input
                   type="text"
                   name="full_name"
@@ -208,7 +240,7 @@ export default function Register() {
                   onChange={handleChange}
                   placeholder={formData.role === 'student' ? 'VD: Nguyễn Minh An' : 'VD: Cô Nguyễn Thị Lan'}
                   autoComplete="name"
-                  required={formData.role === 'student'}
+                  required={formData.role === 'student' || !formData.invite_code.trim()}
                 />
               </Field>
 
@@ -238,11 +270,49 @@ export default function Register() {
                   </Field>
                 </>
               ) : (
-                <Field icon={School} label="Chuyên môn">
-                  <input type="text" value="Giáo viên Công nghệ" disabled readOnly />
+                <Field icon={ShieldCheck} label="Mã mời giáo viên" hint="nhà trường cung cấp">
+                  <input
+                    type="text"
+                    name="invite_code"
+                    value={formData.invite_code}
+                    onChange={handleChange}
+                    placeholder="VD: 7HQK2M9X"
+                    autoComplete="off"
+                    maxLength={16}
+                  />
                 </Field>
               )}
             </div>
+
+            {formData.role === 'teacher' && (
+              formData.invite_code.trim() ? (
+                <p className="register-password-hint">Có mã mời: tài khoản được xác minh ngay và nhận lớp nhà trường đã gán. Không cần điền hồ sơ.</p>
+              ) : (
+                <fieldset className="register-teacher-profile">
+                  <legend>Hồ sơ để quản trị viên xác minh</legend>
+                  <p className="register-password-hint">Chưa có mã mời? Điền thông tin dưới đây. Quản trị viên sẽ đối chiếu với nhà trường; mã định danh và số điện thoại được xoá sau khi xét duyệt.</p>
+                  <div className="register-form-row">
+                    <Field icon={School} label="Trường đang dạy" hint="bắt buộc">
+                      <input type="text" name="school_name" value={formData.school_name} onChange={handleChange} placeholder="VD: THPT Nguyễn Huệ, Hà Nội" autoComplete="organization" maxLength={150} required />
+                    </Field>
+                    <Field icon={UsersRound} label="Tổ chuyên môn" hint="không bắt buộc">
+                      <input type="text" name="department" value={formData.department} onChange={handleChange} placeholder="VD: Tổ Lý – Tin – Công nghệ" maxLength={100} />
+                    </Field>
+                  </div>
+                  <div className="register-form-row">
+                    <Field icon={BookOpenCheck} label="Môn dạy" hint="bắt buộc">
+                      <input type="text" name="subjects" value={formData.subjects} onChange={handleChange} placeholder="VD: Công nghệ 11 – Cơ khí" maxLength={150} required />
+                    </Field>
+                    <Field icon={ShieldCheck} label="Mã định danh giáo viên" hint="nếu có">
+                      <input type="text" name="staff_id" value={formData.staff_id} onChange={handleChange} placeholder="Mã trên CSDL ngành" autoComplete="off" maxLength={30} />
+                    </Field>
+                  </div>
+                  <Field icon={Phone} label="Số điện thoại văn phòng trường" hint="để đối chiếu, nếu có">
+                    <input type="tel" name="school_phone" value={formData.school_phone} onChange={handleChange} placeholder="VD: 024 3xxx xxxx" autoComplete="off" maxLength={20} />
+                  </Field>
+                </fieldset>
+              )
+            )}
 
             <div className="register-form-row">
               <Field icon={AtSign} label="Tên đăng nhập" hint="tối thiểu 3 ký tự">

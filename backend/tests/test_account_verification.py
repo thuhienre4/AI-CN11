@@ -4,14 +4,22 @@ from datetime import datetime, timedelta
 
 from auth import create_access_token
 from config import settings
-from models import AccountReview, ClassJoinCode, User
+from models import AccountReview, ClassJoinCode, TeacherInviteCode, TeacherProfile, User
 from routes.accounts import CODE_ALPHABET, CODE_LENGTH, MAX_FAILED_CODES, failed_code_attempts
 from test_learning_workflow import api  # noqa: F401  (pytest fixture)
 
 PASSWORD = "account-pass-1"
 
 
+TEACHER_PROFILE = {
+    "school_name": "THPT Nguyễn Huệ", "department": "Tổ Công nghệ", "subjects": "Công nghệ 11",
+    "staff_id": "GV-0012345", "school_phone": "024 3826 1234",
+}
+
+
 def register(client, username, role="student", student_class="11A1", **extra):
+    if role == "teacher" and "invite_code" not in extra:
+        extra.setdefault("teacher_profile", TEACHER_PROFILE)
     return client.post("/api/auth/register", json={
         "username": username, "email": f"{username}@example.com", "password": PASSWORD,
         "full_name": username, "role": role, "student_class": student_class, **extra,
@@ -213,6 +221,7 @@ def test_registration_cannot_grant_itself_a_verified_status(school):
     response = client.post("/api/auth/register", json={
         "username": "forged_status", "email": "forged@example.com", "password": PASSWORD,
         "role": "teacher", "student_class": "11A1", "account_status": "verified",
+        "teacher_profile": TEACHER_PROFILE,
     })
     assert response.json()["account_status"] == "pending"
 
@@ -379,3 +388,105 @@ def test_reset_stays_within_scope_and_needs_a_reason(school):
                        headers=bearer("student_test")).status_code == 403
     assert client.post(f"/api/accounts/{teacher_id}/reset", json={"note": "Nghỉ dạy"}, headers=headers["admin"]).status_code == 200
     assert client.get("/api/learning/teacher/analytics", headers=headers["teacher"]).status_code == 403
+
+
+# ---------------------------------------------------------------- teacher evidence and invite codes
+def create_invite(client, headers, **fields):
+    body = {"school_name": "THPT Nguyễn Huệ", "classes": "11A1, 11A2", "valid_days": 7, "max_uses": 2, **fields}
+    return client.post("/api/accounts/teacher-invites", json=body, headers=headers)
+
+
+def test_teacher_without_invite_must_give_a_profile(school):
+    client, *_ = school
+    missing = register(client, "bare_teacher", role="teacher", teacher_profile=None)
+    assert missing.status_code == 422
+    too_short = register(client, "short_teacher", role="teacher", teacher_profile={"school_name": "A", "subjects": "CN"})
+    assert too_short.status_code == 422
+    phone = register(client, "phone_teacher", role="teacher", teacher_profile={**TEACHER_PROFILE, "school_phone": "12"})
+    assert phone.status_code == 422
+
+
+def test_reviewer_sees_profile_and_identifiers_are_erased_after_the_decision(school):
+    client, Session, _, headers = school
+    teacher_id = register(client, "profiled_teacher", role="teacher").json()["id"]
+    pending = {item["username"]: item for item in client.get("/api/accounts/pending", headers=headers["admin"]).json()}
+    profile = pending["profiled_teacher"]["teacher_profile"]
+    assert profile["school_name"] == "THPT Nguyễn Huệ"
+    assert profile["staff_id"] == "GV-0012345"
+    assert profile["school_phone"] == "02438261234"
+
+    assert review(client, teacher_id, headers["admin"], classes="11A1").status_code == 200
+    with Session() as db:
+        stored = db.query(TeacherProfile).filter_by(user_id=teacher_id).one()
+        assert (stored.school_name, stored.subjects) == ("THPT Nguyễn Huệ", "Công nghệ 11")
+        assert (stored.staff_id, stored.school_phone) == ("", "")
+
+
+def test_only_administrators_manage_teacher_invites(school):
+    client, _, _, headers = school
+    assert create_invite(client, headers["teacher"]).status_code == 403
+    assert client.get("/api/accounts/teacher-invites", headers=headers["teacher"]).status_code == 403
+    assert create_invite(client, headers["admin"], classes=" , ").status_code == 422
+    created = create_invite(client, headers["admin"])
+    assert created.status_code == 201
+    invite = created.json()
+    assert invite["classes"] == "11A1,11A2"
+    assert len(invite["code"]) == CODE_LENGTH and set(invite["code"]) <= set(CODE_ALPHABET)
+    listed = client.get("/api/accounts/teacher-invites", headers=headers["admin"]).json()
+    assert [item["code"] for item in listed] == [invite["code"]]
+
+
+def test_invite_code_verifies_teacher_at_once_within_its_limit(school):
+    client, Session, identities, headers = school
+    invite = create_invite(client, headers["admin"]).json()
+    first = register(client, "invited_one", role="teacher", invite_code=invite["code"].lower(), full_name="Cô Lan")
+    assert first.status_code == 201
+    assert first.json()["account_status"] == "verified"
+    assert first.json()["student_class"] == "11A1,11A2"
+    url = f"/api/learning/users/{identities['student']}/dashboard"
+    assert client.get(url, headers=bearer("invited_one")).status_code == 200
+
+    with Session() as db:
+        teacher_id = first.json()["id"]
+        log = db.query(AccountReview).filter_by(user_id=teacher_id).one()
+        assert (log.decision, log.classes) == ("invite_code", "11A1,11A2")
+        profile = db.query(TeacherProfile).filter_by(user_id=teacher_id).one()
+        assert profile.school_name == "THPT Nguyễn Huệ" and profile.staff_id == ""
+
+    assert register(client, "invited_two", role="teacher", invite_code=invite["code"]).status_code == 201
+    third = register(client, "invited_three", role="teacher", invite_code=invite["code"])
+    assert third.status_code == 422
+    assert "Mã mời" in third.json()["detail"]
+
+
+def test_expired_revoked_and_class_codes_do_not_verify_teachers(school):
+    client, Session, _, headers = school
+    invite = create_invite(client, headers["admin"]).json()
+    with Session() as db:
+        db.query(TeacherInviteCode).filter_by(id=invite["id"]).update({"expires_at": datetime.utcnow() - timedelta(minutes=1)})
+        db.commit()
+    assert register(client, "late_teacher", role="teacher", invite_code=invite["code"]).status_code == 422
+
+    revoked = create_invite(client, headers["admin"]).json()
+    assert client.delete(f"/api/accounts/teacher-invites/{revoked['id']}", headers=headers["admin"]).status_code == 204
+    assert register(client, "revoked_teacher", role="teacher", invite_code=revoked["code"]).status_code == 422
+
+    class_code = client.post("/api/accounts/class-codes", json={"class_name": "11A1"}, headers=headers["teacher"]).json()["code"]
+    assert register(client, "class_code_teacher", role="teacher", invite_code=class_code).status_code == 422
+
+
+def test_invite_code_is_ignored_for_students(school):
+    client, *_ = school
+    invite = create_invite(client, school[3]["admin"]).json()
+    student = register(client, "sneaky_student", invite_code=invite["code"])
+    assert student.status_code == 201
+    assert student.json()["role"] == "student"
+    assert student.json()["account_status"] == "pending"
+
+
+def test_wrong_invite_guesses_are_limited(school):
+    client, *_ = school
+    for index in range(MAX_FAILED_CODES):
+        assert register(client, f"guess_{index}", role="teacher", invite_code="ZZZZZZZZ").status_code == 422
+    assert register(client, "guess_last", role="teacher", invite_code="ZZZZZZZZ").status_code == 429
+

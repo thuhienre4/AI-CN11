@@ -5,10 +5,12 @@ import { API, E2E_ADMIN } from '../playwright.config.js'
 const run = Date.now().toString(36)
 const PASSWORD = 'MatKhau#2026'
 
-async function register(page, { role, username, fullName, studentClass = '' }) {
+async function register(page, { role, username, fullName, studentClass = '', inviteCode = '' }) {
   await page.goto('/register')
   if (role === 'teacher') await page.getByRole('radio', { name: /Giáo viên/ }).click()
   await page.locator('input[name="full_name"]').fill(fullName)
+  if (inviteCode) await page.locator('input[name="invite_code"]').fill(inviteCode)
+  else if (role === 'teacher') await page.locator('input[name="school_name"]').fill('THPT Kiểm thử E2E')
   if (studentClass) await page.locator('input[name="student_class"]').fill(studentClass)
   await page.locator('input[name="username"]').fill(username)
   await page.locator('input[name="email"]').fill(`${username}@example.com`)
@@ -81,6 +83,41 @@ test('a teacher awaiting verification sees no teacher tools, and the API refuses
     data: { title: 'Thử', content: 'Thử', post_type: 'announcement' },
   })
   expect(refused.status()).toBe(403)
+})
+
+test('a school invite code verifies a teacher at once, and the reviewer sees the evidence of others', async ({ page, request }) => {
+  const admin = await (await request.post(`${API}/api/auth/login`, { data: E2E_ADMIN })).json()
+  const adminHeaders = { Authorization: `Bearer ${admin.access_token}` }
+
+  // A teacher without a code fills in the profile: the administrator sees it next to the decision
+  const profiled = `gvp${run}`
+  await register(page, { role: 'teacher', username: profiled, fullName: 'Cô Hồ sơ' })
+  // The administrator's session is placed directly: the sign-in form offers only the student and teacher tabs
+  await page.evaluate(([token, user]) => {
+    localStorage.setItem('token', token)
+    localStorage.setItem('local_auth_current_user', JSON.stringify(user))
+  }, [admin.access_token, admin.user])
+  await page.goto('/accounts')
+  await expect(page.getByText('THPT Kiểm thử E2E').first()).toBeVisible()
+
+  // The administrator makes a code in the page; a teacher who enters it is verified with its classes
+  const invitePanel = page.locator('section', { has: page.getByRole('heading', { name: 'Mã mời giáo viên' }) })
+  await invitePanel.getByPlaceholder('VD: THPT Nguyễn Huệ').fill('THPT Mã mời')
+  await invitePanel.getByPlaceholder('VD: 11A1,11A2').fill('10A3')
+  await invitePanel.getByRole('button', { name: 'Tạo mã mời' }).click()
+  await expect(page.getByText(/Đã tạo mã mời/)).toBeVisible()
+  const invites = await (await request.get(`${API}/api/accounts/teacher-invites`, { headers: adminHeaders })).json()
+  const invite = invites.find((item) => item.school_name === 'THPT Mã mời')
+  expect(invite).toBeTruthy()
+
+  await page.evaluate(() => localStorage.clear())
+  const invited = `gvm${run}`
+  await register(page, { role: 'teacher', username: invited, fullName: 'Thầy Mã mời', inviteCode: invite.code })
+  const token = await login(page, invited, 'teacher')
+  await expect(page.getByText('Giáo viên · đã xác minh').first()).toBeVisible()
+  const me = await (await request.get(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).json()
+  expect(me.account_status).toBe('verified')
+  expect(me.student_class).toBe('10A3')
 })
 
 test('the chapter test follows its blueprint and scores the objective part', async ({ page }) => {
