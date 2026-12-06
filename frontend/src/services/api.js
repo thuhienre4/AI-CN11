@@ -72,6 +72,8 @@ export const authAPI = {
   logoutEverywhere: () => api.post('/api/auth/logout-all'),
   exportMyData: () => api.get('/api/auth/me/data'),
   deleteMyAccount: (password) => api.delete('/api/auth/me', { data: { password } }),
+  resetPassword: (data) => api.post('/api/auth/reset-password', data),
+  resetPasswordWithGoogle: (data) => api.post('/api/auth/reset-password/google', data),
 }
 
 // Account verification
@@ -93,6 +95,8 @@ export const accountsAPI = {
   removeGoogleAccount: (id) => api.delete(`/api/accounts/google-accounts/${id}`),
   createTeacherInvite: (data) => api.post('/api/accounts/teacher-invites', data),
   revokeTeacherInvite: (id) => api.delete(`/api/accounts/teacher-invites/${id}`),
+  updateTeacherInvite: (id, data) => api.patch(`/api/accounts/teacher-invites/${id}`, data),
+  passwordResetCode: (userId) => api.post(`/api/accounts/${userId}/password-reset-code`),
 }
 
 // Courses

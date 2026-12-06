@@ -155,7 +155,7 @@ const contests = [
     badge: 'CN12',
     color: 'from-emerald-500 to-teal-400',
     time: '12 phút',
-    route: '/lessons/120801/circuit-lab',
+    route: '/lessons/120801',
     description:
       'Hoàn thành sơ đồ khối hệ thống điện tử số: cảm biến, chuẩn hóa tín hiệu, cổng logic, vi điều khiển, đầu ra và phản hồi.',
     learningGoals: [

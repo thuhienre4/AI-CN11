@@ -1,3 +1,4 @@
+import hmac
 import logging
 from datetime import datetime, timedelta
 
@@ -26,6 +27,7 @@ from models import (
     ChatHistory,
     LearningEvent,
     LessonProgress,
+    PasswordResetCode,
     QuizAttempt,
     QuizDesign,
     QuizResult,
@@ -34,8 +36,23 @@ from models import (
 )
 from google_auth import google_enabled, school_for, verified_google_email
 from notifications import notify_about_student, student_label
-from routes.accounts import redeem_class_code, redeem_teacher_invite
-from schemas import AccountDeletion, PasswordChange, Token, UserCreate, UserLogin, UserResponse
+from routes.accounts import (
+    ensure_code_attempts_allowed,
+    hash_reset_code,
+    record_failed_code,
+    redeem_class_code,
+    redeem_teacher_invite,
+)
+from schemas import (
+    AccountDeletion,
+    GooglePasswordReset,
+    PasswordChange,
+    PasswordReset,
+    Token,
+    UserCreate,
+    UserLogin,
+    UserResponse,
+)
 
 logger = logging.getLogger("enginelab")
 
@@ -293,6 +310,64 @@ async def change_password(payload: PasswordChange, db: Session = Depends(get_db)
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Mật khẩu mới cần khác mật khẩu hiện tại.")
     user.password_hash = await run_in_threadpool(hash_password, payload.new_password)
     return _fresh_token(db, user)
+
+
+INVALID_RESET_MESSAGE = "Tên đăng nhập hoặc mã đặt lại không đúng, hoặc mã đã hết hạn. Hãy xin mã mới từ quản trị viên."
+
+
+async def _set_new_password(db: Session, user: User, new_password: str) -> None:
+    """Shared by both ways of recovering an account: every device signed in before is signed out."""
+    problem = password_problem(new_password, user.username)
+    if problem:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
+    user.password_hash = await run_in_threadpool(hash_password, new_password)
+    user.token_version = (user.token_version or 0) + 1
+    login_guard.succeeded(user.username)
+    login_guard.succeeded(user.email)
+
+
+@router.post("/reset-password")
+async def reset_password(payload: PasswordReset, request: Request, db: Session = Depends(get_db)):
+    """Forgotten password: the one-time code from an administrator lets the person choose a new password."""
+    address = client_address(request)
+    ensure_code_attempts_allowed(address)
+    account = payload.username.strip()
+    user = db.query(User).filter((User.username == account) | (User.email == account)).first()
+    now = datetime.utcnow()
+    codes = (
+        db.query(PasswordResetCode)
+        .filter(PasswordResetCode.user_id == user.id, PasswordResetCode.used_at.is_(None), PasswordResetCode.expires_at > now)
+        .all()
+        if user
+        else []
+    )
+    given = hash_reset_code(payload.code)
+    match = next((item for item in codes if hmac.compare_digest(item.code_hash, given)), None)
+    if not match or not user.is_active:
+        record_failed_code(address)
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=INVALID_RESET_MESSAGE)
+    await _set_new_password(db, user, payload.new_password)
+    match.used_at = now
+    db.commit()
+    return {"username": user.username}
+
+
+@router.post("/reset-password/google")
+async def reset_password_with_google(payload: GooglePasswordReset, request: Request, db: Session = Depends(get_db)):
+    """A teacher whose account uses a Google address proves it with Google and chooses a new password at once."""
+    address = client_address(request)
+    ensure_code_attempts_allowed(address)
+    google_email, _ = await run_in_threadpool(verified_google_email, payload.google_credential)
+    user = db.query(User).filter(User.email == google_email, User.role == "teacher").first()
+    if not user or not user.is_active:
+        record_failed_code(address)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Không có tài khoản giáo viên dùng địa chỉ {google_email}. Hãy xin mã đặt lại từ quản trị viên.",
+        )
+    await _set_new_password(db, user, payload.new_password)
+    db.commit()
+    return {"username": user.username}
 
 
 @router.post("/logout-all")

@@ -317,7 +317,6 @@ export default function LessonDetail() {
   const quizRoomLink = canActAsTeacher(user)
     ? `/game-rooms?grade=${lesson?.grade_level || ''}&lesson=${lessonNumber}`
     : '/game-rooms/join'
-  const showCircuitLab = lesson?.grade_level === 12 && Number(lesson?.source_course_id || lesson?.course_id) >= 5
   const usesEngineLabels = lesson?.flow === 'engine'
   const lessonFiles = materialsForLesson(lesson)
   const reading = lessonReading(lesson)
@@ -454,12 +453,6 @@ export default function LessonDetail() {
                 <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs">G</span>
                 {canActAsTeacher(user) ? 'Tạo phòng quiz trò chơi' : 'Vào phòng quiz'}
               </Link>
-              {showCircuitLab && (
-                <Link to={`/lessons/${lessonId}/circuit-lab`} className="secondary-button w-full">
-                  <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs">E</span>
-                  Thiết kế thí nghiệm mạch
-                </Link>
-              )}
               {CAREER_LESSONS[Number(lessonId)] && (
                 <Link to={`/lessons/${lessonId}/career`} className="primary-button w-full">
                   <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">N</span>

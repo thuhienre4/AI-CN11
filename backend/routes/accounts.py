@@ -1,3 +1,4 @@
+import hashlib
 import secrets
 import time
 from collections import defaultdict, deque
@@ -19,7 +20,15 @@ from auth import (
 )
 from database import get_db
 from google_auth import google_enabled, normalise_entry
-from models import AccountReview, ClassJoinCode, SchoolGoogleAccount, TeacherInviteCode, TeacherProfile, User
+from models import (
+    AccountReview,
+    ClassJoinCode,
+    PasswordResetCode,
+    SchoolGoogleAccount,
+    TeacherInviteCode,
+    TeacherProfile,
+    User,
+)
 from schemas import TeacherProfileOut
 
 router = APIRouter(prefix="/api/accounts", tags=["Account verification"])
@@ -32,6 +41,8 @@ MAX_FAILED_CODES = 10
 FAILED_CODE_WINDOW_SECONDS = 600
 INVALID_CODE_MESSAGE = "Mã lớp không đúng hoặc đã hết hạn. Hãy hỏi lại giáo viên."
 INVALID_INVITE_MESSAGE = "Mã mời giáo viên không đúng hoặc đã hết hạn. Hãy hỏi lại nhà trường."
+MAX_INVITE_CLASSES = 50  # length of teacher_invite_codes.classes
+RESET_CODE_HOURS = 24
 
 # Per process: with several workers each one counts separately.
 failed_code_attempts: dict[str, deque] = defaultdict(deque)
@@ -96,6 +107,23 @@ class TeacherInviteRequest(BaseModel):
     classes: str = Field(default="", max_length=255)
     valid_days: int = Field(default=7, ge=1, le=30)
     max_uses: int = Field(default=10, ge=1, le=50)
+
+
+class TeacherInviteUpdate(BaseModel):
+    """Only the fields sent are changed."""
+    school_name: str | None = Field(default=None, min_length=3, max_length=150)
+    classes: str | None = Field(default=None, max_length=255)
+    max_uses: int | None = Field(default=None, ge=1, le=50)
+    # Counted from now: 0 keeps the current end date
+    extend_days: int = Field(default=0, ge=0, le=30)
+    # A code shown somewhere it should not be gets a fresh one; teachers already signed up keep their accounts
+    new_code: bool = False
+
+
+class PasswordResetIssued(BaseModel):
+    username: str
+    code: str
+    expires_at: datetime
 
 
 class TeacherInviteResponse(BaseModel):
@@ -185,6 +213,20 @@ def redeem_teacher_invite(db: Session, raw_code: str, client_key: str) -> Teache
         record_failed_code(client_key)
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=INVALID_INVITE_MESSAGE)
     return db.query(TeacherInviteCode).filter(TeacherInviteCode.code == code).one()
+
+
+def hash_reset_code(code: str) -> str:
+    return hashlib.sha256(normalise_code(code).encode()).hexdigest()
+
+
+def invite_classes(classes: str) -> str:
+    cleaned = clean_class_list(classes)
+    if len(cleaned) > MAX_INVITE_CLASSES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Danh sách lớp quá dài (tối đa {MAX_INVITE_CLASSES} kí tự). Giáo viên tự thêm lớp khi tạo mã lớp.",
+        )
+    return cleaned
 
 
 def erase_profile_identifiers(db: Session, account: User) -> None:
@@ -513,7 +555,7 @@ def create_teacher_invite(
     admin: User = Depends(require_admin_user),
 ):
     """A code for teachers of one school; whoever signs up with it is verified and given these classes."""
-    classes = clean_class_list(payload.classes)
+    classes = invite_classes(payload.classes)
     school_name = " ".join(payload.school_name.split())
     if len(school_name) < 3:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập tên trường.")
@@ -531,6 +573,42 @@ def create_teacher_invite(
     return invite
 
 
+@router.patch("/teacher-invites/{invite_id}", response_model=TeacherInviteResponse)
+def update_teacher_invite(
+    invite_id: int,
+    payload: TeacherInviteUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin_user),
+):
+    """Correct the school or classes, change how many teachers may use it, extend it, or swap in a new code."""
+    invite = db.query(TeacherInviteCode).filter(TeacherInviteCode.id == invite_id).first()
+    if not invite or invite.revoked_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy mã mời.")
+    if payload.school_name is not None:
+        school_name = " ".join(payload.school_name.split())
+        if len(school_name) < 3:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập tên trường.")
+        invite.school_name = school_name
+    if payload.classes is not None:
+        invite.classes = invite_classes(payload.classes)
+    if payload.max_uses is not None:
+        if payload.max_uses < invite.used_count:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Mã này đã có {invite.used_count} giáo viên dùng; số lượt không thể nhỏ hơn.",
+            )
+        invite.max_uses = payload.max_uses
+    if payload.extend_days:
+        invite.expires_at = datetime.utcnow() + timedelta(days=payload.extend_days)
+    elif invite.expires_at <= datetime.utcnow():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Mã mời đã hết hạn; hãy gia hạn thêm ngày.")
+    if payload.new_code:
+        invite.code = new_code()
+    db.commit()
+    db.refresh(invite)
+    return invite
+
+
 @router.delete("/teacher-invites/{invite_id}", status_code=status.HTTP_204_NO_CONTENT)
 def revoke_teacher_invite(
     invite_id: int,
@@ -542,6 +620,33 @@ def revoke_teacher_invite(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy mã mời.")
     invite.revoked_at = invite.revoked_at or datetime.utcnow()
     db.commit()
+
+
+# ---------------------------------------------------------------- forgotten passwords (administrators)
+@router.post("/{user_id}/password-reset-code", response_model=PasswordResetIssued, status_code=status.HTTP_201_CREATED)
+def issue_password_reset_code(
+    user_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin_user),
+):
+    """A one-time code, shown once, that the person enters on "Quên mật khẩu" to choose a new password.
+    Hand it over in person or by phone, after checking who is asking. A new code cancels earlier ones."""
+    account = account_or_404(db, user_id)
+    if account.id == admin.id or is_administrator(account):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Tài khoản quản trị viên đổi mật khẩu trong mục Tài khoản của mình.",
+        )
+    now = datetime.utcnow()
+    db.query(PasswordResetCode).filter(
+        PasswordResetCode.user_id == account.id, PasswordResetCode.used_at.is_(None)
+    ).update({"used_at": now}, synchronize_session=False)
+    code = new_code()
+    expires_at = now + timedelta(hours=RESET_CODE_HOURS)
+    db.add(PasswordResetCode(user_id=account.id, code_hash=hash_reset_code(code), created_by_id=admin.id, expires_at=expires_at))
+    db.add(AccountReview(user_id=account.id, reviewer_id=admin.id, decision="password_code", note="", classes=account.student_class or ""))
+    db.commit()
+    return {"username": account.username, "code": code, "expires_at": expires_at}
 
 
 # ---------------------------------------------------------------- school Google accounts (administrators)

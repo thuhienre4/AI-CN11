@@ -80,7 +80,39 @@ function DailyChart({ days }) {
   )
 }
 
+/** Forgotten password: a one-time code the administrator hands over in person or by phone. */
+function ResetCodeButton({ account, onIssued }) {
+  const [busy, setBusy] = useState(false)
+  const issue = async () => {
+    if (!window.confirm(`Cấp mã đặt lại mật khẩu cho ${account.full_name || account.username}?\nChỉ cấp khi đã chắc chắn đúng người đang hỏi (gặp trực tiếp hoặc gọi điện).`)) return
+    setBusy(true)
+    try {
+      const { data } = await accountsAPI.passwordResetCode(account.id)
+      onIssued({ ...data, name: account.full_name || account.username })
+    } catch (failure) {
+      onIssued({ error: errorMessage(failure, 'Chưa cấp được mã.') })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <button type="button" className="secondary-button whitespace-nowrap text-xs" disabled={busy} onClick={issue}>Cấp mã đặt lại</button>
+}
+
+function IssuedCode({ issued, onClose }) {
+  if (issued.error) return <p role="alert" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{issued.error}</p>
+  const copy = () => navigator.clipboard?.writeText(issued.code).catch(() => {})
+  return (
+    <div role="status" className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+      <p>Mã đặt lại mật khẩu cho <strong>{issued.name}</strong> (tên đăng nhập <strong>{issued.username}</strong>):</p>
+      <p className="my-2 font-mono text-2xl font-bold tracking-widest">{issued.code}</p>
+      <p>Dùng một lần, hết hạn {dateTime(issued.expires_at)}. Mã chỉ hiện lúc này: hãy đọc hoặc gửi riêng cho người đó. Họ vào trang đăng nhập → <em>Quên mật khẩu?</em> để đặt mật khẩu mới.</p>
+      <div className="mt-2 flex gap-2"><button type="button" className="secondary-button" onClick={copy}>Sao chép mã</button><button type="button" className="secondary-button" onClick={onClose}>Đóng</button></div>
+    </div>
+  )
+}
+
 function Accounts() {
+  const [issued, setIssued] = useState(null)
   const [filters, setFilters] = useState({ q: '', role: 'all', state: 'all', page: 1 })
   const [data, setData] = useState({ total: 0, items: [], size: 50 })
   const [error, setError] = useState('')
@@ -111,9 +143,10 @@ function Accounts() {
         </select>
       </div>
       {error && <p role="alert" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
+      {issued && <IssuedCode issued={issued} onClose={() => setIssued(null)} />}
       <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="p-2">Tài khoản</th><th className="p-2">Vai trò</th><th className="p-2">Lớp</th><th className="p-2">Trạng thái</th><th className="p-2">Tạo lúc</th><th className="p-2">Đăng nhập gần nhất</th></tr></thead>
+          <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="p-2">Tài khoản</th><th className="p-2">Vai trò</th><th className="p-2">Lớp</th><th className="p-2">Trạng thái</th><th className="p-2">Tạo lúc</th><th className="p-2">Đăng nhập gần nhất</th><th className="p-2">Quên mật khẩu</th></tr></thead>
           <tbody>
             {data.items.map((item) => (
               <tr key={item.id} className="border-t border-slate-100">
@@ -123,9 +156,10 @@ function Accounts() {
                 <td className="p-2">{STATUS_LABELS[item.account_status] || item.account_status}</td>
                 <td className="p-2 text-xs">{dateTime(item.created_at)}</td>
                 <td className="p-2 text-xs">{item.last_login_at ? dateTime(item.last_login_at) : <span className="text-slate-400">Chưa đăng nhập</span>}</td>
+                <td className="p-2">{ROLE_LABELS[item.role] && !['admin', 'moderator'].includes(item.role) ? <ResetCodeButton account={item} onIssued={setIssued} /> : <span className="text-xs text-slate-400">—</span>}</td>
               </tr>
             ))}
-            {!data.items.length && <tr><td colSpan={6} className="p-4 text-center text-slate-500">Không có tài khoản phù hợp.</td></tr>}
+            {!data.items.length && <tr><td colSpan={7} className="p-4 text-center text-slate-500">Không có tài khoản phù hợp.</td></tr>}
           </tbody>
         </table>
       </div>

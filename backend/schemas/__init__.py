@@ -52,6 +52,17 @@ class UserLogin(BaseModel):
     password: str = Field(..., max_length=128)
 
 
+class PasswordReset(BaseModel):
+    username: str = Field(..., min_length=1, max_length=100)
+    code: str = Field(..., min_length=4, max_length=20)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class GooglePasswordReset(BaseModel):
+    google_credential: str = Field(..., min_length=10, max_length=4096)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
 class PasswordChange(BaseModel):
     current_password: str = Field(..., max_length=128)
     new_password: str = Field(..., min_length=8, max_length=128)

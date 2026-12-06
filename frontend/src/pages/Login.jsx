@@ -8,7 +8,7 @@ function Brand() { return <Link to="/" className="app-brand"><span className="ap
 
 // Only an address inside this app is followed after sign-in
 const returnPath = (from) =>
-  typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !/^\/(login|register)(\/|\?|#|$)/.test(from) ? from : '/'
+  typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !/^\/(login|register|forgot-password)(\/|\?|#|$)/.test(from) ? from : '/'
 
 // The page opened after sign-in is fetched while the form is being filled in, so it appears at once
 const prefetchNextPage = () => import('./Dashboard').catch(() => {})
@@ -92,7 +92,7 @@ export default function Login() {
             {error && <div role="alert" className="studio-auth-error">{error}</div>}
             <button type="submit" className="studio-button" disabled={isLoading}>{isLoading ? 'Đang đăng nhập…' : 'Đăng nhập'}<ArrowRight size={17} /></button>
           </form>
-          <p className="studio-auth-signup">Quên mật khẩu? Nhờ giáo viên chủ nhiệm hoặc quản trị viên của trường hỗ trợ.</p>
+          <p className="studio-auth-signup">{HAS_SERVER ? <Link to="/forgot-password" state={{ username: username.trim() }}>Quên mật khẩu?</Link> : 'Quên mật khẩu? Nhờ giáo viên chủ nhiệm hoặc quản trị viên của trường hỗ trợ.'}</p>
           <p className="studio-auth-signup">Chưa có tài khoản? <Link to="/register">Đăng ký</Link> · <Link to="/guide">Hướng dẫn sử dụng</Link></p>
         </div>
       </section>

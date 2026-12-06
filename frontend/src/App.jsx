@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useAuthStore } from './store'
 
@@ -35,6 +35,7 @@ const lazyPage = (loader) =>
 
 const Login = lazyPage(() => import('./pages/Login'))
 const Register = lazyPage(() => import('./pages/Register'))
+const ForgotPassword = lazyPage(() => import('./pages/ForgotPassword'))
 const Dashboard = lazyPage(() => import('./pages/Dashboard'))
 const CourseDetail = lazyPage(() => import('./pages/CourseDetail'))
 const LessonDetail = lazyPage(() => import('./pages/LessonDetail'))
@@ -56,7 +57,6 @@ const AccountSettings = lazyPage(() => import('./pages/AccountSettings'))
 const GameRoomJoin = lazyPage(() => import('./pages/GameRoomJoin'))
 const PracticeBank = lazyPage(() => import('./pages/PracticeBank'))
 const ProjectionPractice = lazyPage(() => import('./pages/ProjectionPractice'))
-const CircuitExperimentLab = lazyPage(() => import('./pages/CircuitExperimentLab'))
 const AvatarStudio = lazyPage(() => import('./pages/AvatarStudio'))
 const MechanicalWorkshop = lazyPage(() => import('./pages/MechanicalWorkshop'))
 const GameDemo = lazyPage(() => import('./pages/GameDemo'))
@@ -87,6 +87,8 @@ const ProtectedRoute = ({ children }) => {
   const from = `${location.pathname}${location.search}${location.hash}`
   return isAuthenticated ? children : <Navigate to="/login" replace state={{ from }} />
 }
+
+const LessonRedirect = () => <Navigate to={`/lessons/${useParams().lessonId}`} replace />
 
 const PublicOnlyRoute = ({ children }) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -248,6 +250,7 @@ function App() {
             {/* Public Routes */}
             <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
             <Route path="/register" element={<PublicOnlyRoute><Register /></PublicOnlyRoute>} />
+            <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute>} />
             <Route path="/guide" element={<UserGuide />} />
             <Route path="/challenge" element={<ProtectedRoute><DailyChallenge /></ProtectedRoute>} />
             <Route path="/career" element={<ProtectedRoute><CareerExperience /></ProtectedRoute>} />
@@ -452,14 +455,8 @@ function App() {
             }
           />
           <Route path="/lessons/:lessonId/design" element={<Navigate to="/game-rooms" replace />} />
-          <Route
-            path="/lessons/:lessonId/circuit-lab"
-            element={
-              <ProtectedRoute>
-                <CircuitExperimentLab />
-              </ProtectedRoute>
-            }
-          />
+          {/* The circuit experiment page was removed; old links open the lesson */}
+          <Route path="/lessons/:lessonId/circuit-lab" element={<LessonRedirect />} />
 
           {/* 404 */}
             <Route path="*" element={<NotFound />} />

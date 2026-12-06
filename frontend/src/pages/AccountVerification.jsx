@@ -16,6 +16,7 @@ const DECISION_LABELS = {
   school_email: 'Xác minh bằng email trường',
   expired: 'Hết hạn chờ xác minh',
   reset: 'Đặt lại',
+  password_code: 'Cấp mã đặt lại mật khẩu',
 }
 
 const errorMessage = (error, fallback) => {

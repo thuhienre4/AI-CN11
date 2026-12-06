@@ -288,6 +288,20 @@ class TeacherInviteCode(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class PasswordResetCode(Base):
+    """One-time code an administrator gives a teacher who forgot the password (there is no e-mail to send a link).
+    Only a hash is kept, so the code cannot be read back from the database."""
+    __tablename__ = "password_reset_codes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    code_hash = Column(String(64), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class TeacherProfile(Base):
     """What a teacher states at sign-up so a reviewer can check it. The identifiers (staff id, school phone)
     are only needed for that check and are erased once the account is decided."""

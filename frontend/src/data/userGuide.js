@@ -292,6 +292,6 @@ export const FAQ = [
   ['Vì sao em không thấy kết quả của mình ở trang giáo viên?', 'Có thể giáo viên chưa xác nhận em thuộc lớp, hoặc máy đang ngoại tuyến và chưa đồng bộ. Kiểm tra dòng thông báo trên đầu trang và kết nối mạng.'],
   ['Mô hình 3D không hiện hoặc chạy chậm?', 'Thử trình duyệt Chrome hoặc Edge bản mới, đóng bớt thẻ, rồi bấm “Góc nhìn chuẩn”. Máy rất cũ có thể không hỗ trợ đồ họa 3D.'],
   ['Không có nút “Xem bằng VR”?', 'Nút chỉ hiện trên trình duyệt hỗ trợ WebXR, thường là trình duyệt của kính thực tế ảo. Trên máy tính và điện thoại, mô hình vẫn dùng bình thường.'],
-  ['Quên mật khẩu thì làm thế nào?', 'Hiện chưa có khôi phục qua email; hãy nhờ giáo viên chủ nhiệm hoặc quản trị viên của trường hỗ trợ.'],
+  ['Quên mật khẩu thì làm thế nào?', 'Bấm “Quên mật khẩu?” ở trang đăng nhập. Xin quản trị viên của trường một mã đặt lại (dùng một lần, hiệu lực 24 giờ), nhập tên đăng nhập, mã và mật khẩu mới. Giáo viên đăng kí bằng Gmail của trường có thể bấm nút Google để tự đặt lại, không cần mã.'],
   ['Câu hỏi trong ứng dụng có dùng để kiểm tra lấy điểm được không?', 'Ngân hàng câu hỏi là dữ liệu khởi tạo, chưa được tổ chuyên môn thẩm định; giáo viên nên rà soát trước khi dùng cho bài kiểm tra chính thức.'],
 ]

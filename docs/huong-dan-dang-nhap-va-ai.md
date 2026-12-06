@@ -16,7 +16,10 @@ Lưu ý:
 - Ô nhắc **"Phím Caps Lock đang bật"** xuất hiện khi gõ mật khẩu bằng chữ hoa.
 - Nhập sai 5 lần liên tiếp sẽ bị tạm khóa 15 phút.
 - Thông báo **"Chưa kết nối được máy chủ"**: kiểm tra mạng rồi thử lại. Hệ thống không tự tạo tài khoản tạm.
-- **Quên mật khẩu:** nhờ giáo viên chủ nhiệm hoặc quản trị viên của trường hỗ trợ.
+- **Quên mật khẩu:** bấm **Quên mật khẩu?** ở trang đăng nhập.
+  - **Mã từ quản trị viên:** quản trị viên vào **Quản trị → Tài khoản**, bấm **Cấp mã đặt lại** ở dòng của người cần hỗ trợ và đưa mã trực tiếp hoặc qua điện thoại. Mã dùng một lần, hết hạn sau 24 giờ; cấp mã mới thì mã cũ hết tác dụng.
+  - **Gmail của trường:** giáo viên đăng kí bằng Gmail của trường bấm nút Google để tự đặt lại, không cần mã.
+  - Sau khi đổi, mọi thiết bị đang đăng nhập bằng mật khẩu cũ bị đăng xuất.
 - Đổi mật khẩu, đăng xuất trên mọi thiết bị: bấm vào tên của bạn ở góc phải, vào trang **Tài khoản**.
 
 ### Đăng kí
@@ -25,7 +28,7 @@ Lưu ý:
   - **Mã mời của trường:** nhập Mã mời giáo viên do quản trị viên cấp.
   - **Gmail của trường:** bấm **Gmail của trường** → nút **Tiếp tục với Google** → chọn tài khoản email do trường cấp (hoặc địa chỉ Gmail nhà trường đã đăng kí). Tài khoản EngineLab dùng chính email đó.
   - Cách nào cũng được xác minh ngay và nhận các lớp nhà trường đã gán.
-- **Quản trị viên cấp mã:** trang **Quản trị** (mục đầu tiên trên menu của admin) → thẻ **Mã mời giáo viên**: nhập tên trường, lớp phụ trách, hiệu lực, số giáo viên dùng được, bấm **Tạo mã mời** rồi gửi mã cho giáo viên.
+- **Quản trị viên cấp mã:** trang **Quản trị** (mục đầu tiên trên menu của admin) → thẻ **Mã mời giáo viên**: nhập tên trường, lớp phụ trách, hiệu lực, số giáo viên dùng được, bấm **Tạo mã mời** rồi gửi mã cho giáo viên. Bấm **Sửa** ở một mã để đổi tên trường, lớp, số lượt dùng, gia hạn, hoặc đổi sang mã mới khi mã cũ bị lộ.
 - **Quản trị viên khai báo Gmail của trường:** trang **Quản trị** → thẻ **Gmail của trường**: nhập tên miền email của trường (ví dụ `nguyenhue.edu.vn`) hoặc từng địa chỉ Gmail của giáo viên, tên trường và lớp phụ trách, bấm **Thêm**. Không thêm được `gmail.com` cho cả dịch vụ.
 
 ---

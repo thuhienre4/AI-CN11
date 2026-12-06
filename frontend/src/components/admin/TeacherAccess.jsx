@@ -69,7 +69,58 @@ export function SchoolGoogleAccounts({ state, onChanged }) {
   )
 }
 
+/** Inline form to correct one invite: school, classes, seats, a later end date, or a fresh code. */
+function InviteEditor({ invite, onDone, onCancel }) {
+  const [schoolName, setSchoolName] = useState(invite.school_name)
+  const [classes, setClasses] = useState(invite.classes)
+  const [maxUses, setMaxUses] = useState(invite.max_uses)
+  const [extendDays, setExtendDays] = useState(0)
+  const [freshCode, setFreshCode] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const field = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm'
+
+  const save = async (event) => {
+    event.preventDefault()
+    setSaving(true)
+    try {
+      const { data } = await accountsAPI.updateTeacherInvite(invite.id, {
+        school_name: schoolName, classes, max_uses: maxUses, extend_days: extendDays, new_code: freshCode,
+      })
+      toast.success(freshCode ? `Đã lưu. Mã mới: ${data.code} (mã cũ không dùng được nữa)` : 'Đã lưu thay đổi mã mời')
+      onDone()
+    } catch (error) {
+      toast.error(errorMessage(error, 'Chưa lưu được thay đổi.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="mt-3 grid w-full gap-3 rounded-md bg-slate-50 p-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Trường<input required minLength={3} maxLength={150} value={schoolName} onChange={(event) => setSchoolName(event.target.value)} className={field} /></label>
+      <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Lớp phụ trách<input maxLength={50} value={classes} onChange={(event) => setClasses(event.target.value)} className={field} placeholder="VD: 11A1,11A2" /></label>
+      <label className="text-sm font-semibold text-slate-700">Số giáo viên dùng được<input type="number" min={Math.max(1, invite.used_count)} max={50} value={maxUses} onChange={(event) => setMaxUses(Number(event.target.value))} className={field} /></label>
+      <label className="text-sm font-semibold text-slate-700">
+        Hạn dùng
+        <select value={extendDays} onChange={(event) => setExtendDays(Number(event.target.value))} className={field}>
+          <option value={0}>Giữ nguyên ({formatDate(invite.expires_at)})</option>
+          {[1, 3, 7, 14, 30].map((days) => <option key={days} value={days}>Còn {days} ngày kể từ hôm nay</option>)}
+        </select>
+      </label>
+      <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2">
+        <input type="checkbox" checked={freshCode} onChange={(event) => setFreshCode(event.target.checked)} />
+        Đổi sang mã mới (khi mã cũ bị lộ; giáo viên đã đăng kí không bị ảnh hưởng)
+      </label>
+      <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
+        <button type="submit" className="primary-button" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu'}</button>
+        <button type="button" className="secondary-button" onClick={onCancel}>Huỷ</button>
+      </div>
+    </form>
+  )
+}
+
 export function TeacherInvites({ invites, onChanged }) {
+  const [editing, setEditing] = useState(null)
   const [schoolName, setSchoolName] = useState('')
   const [classes, setClasses] = useState('')
   const [validDays, setValidDays] = useState(7)
@@ -120,7 +171,7 @@ export function TeacherInvites({ invites, onChanged }) {
         </label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
           Lớp phụ trách (không bắt buộc)
-          <input maxLength={255} value={classes} onChange={(event) => setClasses(event.target.value)} className={field} placeholder="VD: 11A1,11A2" />
+          <input maxLength={50} value={classes} onChange={(event) => setClasses(event.target.value)} className={field} placeholder="VD: 11A1,11A2" />
         </label>
         <label className="text-sm font-semibold text-slate-700">
           Hiệu lực (ngày)
@@ -145,8 +196,12 @@ export function TeacherInvites({ invites, onChanged }) {
               </span>
               <span className="flex gap-2">
                 <button type="button" className="secondary-button" onClick={() => copy(invite)}>Sao chép</button>
+                <button type="button" className="secondary-button" aria-expanded={editing === invite.id} onClick={() => setEditing(editing === invite.id ? null : invite.id)}>Sửa</button>
                 <button type="button" className="secondary-button" onClick={() => revoke(invite)}>Thu hồi</button>
               </span>
+              {editing === invite.id && (
+                <InviteEditor invite={invite} onCancel={() => setEditing(null)} onDone={() => { setEditing(null); onChanged() }} />
+              )}
             </li>
           ))}
         </ul>
