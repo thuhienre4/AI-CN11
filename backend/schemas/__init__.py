@@ -31,8 +31,11 @@ class TeacherProfileOut(BaseModel):
 class UserCreate(UserBase):
     password: str = Field(..., min_length=8, max_length=128)
     class_code: Optional[str] = Field(default=None, max_length=16)
-    # Teachers register with the invite code their school gave them; it verifies them at once
+    # Teachers register with their school's code (or a limited invite); it verifies them at once.
+    # A teacher writes the classes they teach in student_class, comma-separated.
     invite_code: Optional[str] = Field(default=None, max_length=16)
+    # A student who types a class instead of a class code chooses the school
+    school_id: Optional[int] = None
     # Or a Google Sign-In credential for an address the school listed
     google_credential: Optional[str] = Field(default=None, max_length=4096)
 
@@ -74,6 +77,7 @@ class AccountDeletion(BaseModel):
 
 class UserResponse(UserBase):
     id: int
+    school_id: Optional[int] = None
     is_active: bool
     account_status: str = "verified"
     created_at: datetime

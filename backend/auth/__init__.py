@@ -121,12 +121,40 @@ def confirmed_class(student: User) -> str:
     return (student.student_class or "").strip() if is_verified(student) else ""
 
 
+def same_school(column, school_id):
+    """SQL condition: the row belongs to this school (rows without a school match accounts without one)."""
+    return column.is_(None) if school_id is None else column == school_id
+
+
+def school_scope(column, viewer: User):
+    """SQL condition for what a viewer may see by school: their own school; an administrator who belongs to
+    no school looks after the whole system and sees every school."""
+    if is_administrator(viewer) and viewer.school_id is None:
+        return column.isnot(None) | column.is_(None)
+    return same_school(column, viewer.school_id)
+
+
+def class_key(school_id, class_name: str) -> str:
+    """A class is its name inside a school: 11A1 of two schools are two classes."""
+    return f"{school_id or 0}|{(class_name or '').strip()}"
+
+
+def teacher_class_keys(user: User) -> set[str]:
+    return {class_key(user.school_id, name) for name in teacher_class_names(user)}
+
+
+def confirmed_class_key(student: User) -> str:
+    name = confirmed_class(student)
+    return class_key(student.school_id, name) if name else ""
+
+
 def can_view_student(viewer: User, student: User) -> bool:
     if viewer.id == student.id or is_administrator(viewer):
         return True
     return (
         viewer.role == "teacher"
         and student.role == "student"
+        and viewer.school_id == student.school_id
         and confirmed_class(student) in teacher_class_names(viewer)
     )
 

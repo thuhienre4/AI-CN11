@@ -14,6 +14,7 @@ from auth import (
     get_authenticated_user,
     is_administrator,
     require_teacher_user,
+    school_scope,
     teacher_class_names,
 )
 from database import get_db
@@ -63,8 +64,11 @@ def _journeys(db: Session, user_ids: list[int]) -> dict[int, dict]:
     }
 
 
-def _class_students(db: Session, class_names: Optional[set[str]]) -> list[User]:
-    query = db.query(User).filter(User.role == "student", User.account_status == ACCOUNT_VERIFIED)
+def _class_students(db: Session, class_names: Optional[set[str]], viewer: User) -> list[User]:
+    """Verified students of these classes in the viewer's school (class names repeat across schools)."""
+    query = db.query(User).filter(
+        User.role == "student", User.account_status == ACCOUNT_VERIFIED, school_scope(User.school_id, viewer)
+    )
     if class_names is not None:
         query = query.filter(User.student_class.in_(class_names))
     return query.order_by(User.student_class, User.full_name, User.username).all()
@@ -115,7 +119,7 @@ def get_leaderboard(
         if scope is None or len(scope) != 1:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Hãy chọn một lớp.")
 
-    students = _class_students(db, scope)
+    students = _class_students(db, scope, current_user)
     journeys = _journeys(db, [student.id for student in students])
     ranked = sorted(
         students,
@@ -238,8 +242,8 @@ def _self_assessment_flags(db: Session, students: list) -> list[dict]:
     return sorted(flags, key=lambda flag: (flag["class_name"], flag["name"], flag["lesson_id"]))
 
 
-def build_class_report(db: Session, scope: Optional[set[str]]) -> dict:
-    students = _class_students(db, scope)
+def build_class_report(db: Session, scope: Optional[set[str]], viewer: User) -> dict:
+    students = _class_students(db, scope, viewer)
     student_ids = [student.id for student in students]
     journeys = _journeys(db, student_ids)
     progress_by_student: dict[int, list] = {student_id: [] for student_id in student_ids}
@@ -322,7 +326,7 @@ def get_class_report(
     current_user: User = Depends(require_teacher_user),
 ):
     """Per-student results, completion per lesson and the questions most often answered wrongly."""
-    report = build_class_report(db, _teacher_scope(current_user, class_name))
+    report = build_class_report(db, _teacher_scope(current_user, class_name), current_user)
     report["available_classes"] = (
         sorted(teacher_class_names(current_user)) if not is_administrator(current_user) else report["classes"]
     )
@@ -342,7 +346,7 @@ def download_class_report(
     current_user: User = Depends(require_teacher_user),
 ):
     """The per-student table of the class report as a CSV file that opens in Excel."""
-    report = build_class_report(db, _teacher_scope(current_user, class_name))
+    report = build_class_report(db, _teacher_scope(current_user, class_name), current_user)
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(

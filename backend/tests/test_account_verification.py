@@ -11,7 +11,10 @@ from test_learning_workflow import api  # noqa: F401  (pytest fixture)
 PASSWORD = "account-pass-1"
 
 
-def register(client, username, role="student", student_class="11A1", **extra):
+def register(client, username, role="student", student_class=None, **extra):
+    """A student types class 11A1 by default; a teacher writes no class of their own unless given."""
+    if student_class is None:
+        student_class = "" if role == "teacher" else "11A1"
     return client.post("/api/auth/register", json={
         "username": username, "email": f"{username}@example.com", "password": PASSWORD,
         "full_name": username, "role": role, "student_class": student_class, **extra,
@@ -63,7 +66,7 @@ def test_a_teacher_cannot_register_without_an_invite_code(school):
     client, *_ = school
     refused = register(client, "uninvited_teacher", role="teacher")
     assert refused.status_code == 422
-    assert "mã mời" in refused.json()["detail"]
+    assert "mã trường" in refused.json()["detail"]
 
 
 def test_a_waiting_teacher_has_no_teacher_rights(school):
@@ -443,6 +446,9 @@ def test_invite_code_verifies_teacher_at_once_within_its_limit(school):
     assert first.json()["account_status"] == "verified"
     assert first.json()["student_class"] == "11A1,11A2"
     url = f"/api/learning/users/{identities['student']}/dashboard"
+    # 11A1 of another school is not this teacher's class
+    assert client.get(url, headers=bearer("invited_one")).status_code == 403
+    update_user(Session, "student_test", school_id=invite["school_id"])
     assert client.get(url, headers=bearer("invited_one")).status_code == 200
 
     with Session() as db:
@@ -477,7 +483,7 @@ def test_expired_revoked_and_class_codes_do_not_verify_teachers(school):
 def test_invite_code_is_ignored_for_students(school):
     client, *_ = school
     invite = create_invite(client, school[3]["admin"]).json()
-    student = register(client, "sneaky_student", invite_code=invite["code"])
+    student = register(client, "sneaky_student", invite_code=invite["code"], school_id=invite["school_id"])
     assert student.status_code == 201
     assert student.json()["role"] == "student"
     assert student.json()["account_status"] == "pending"

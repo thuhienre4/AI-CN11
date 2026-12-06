@@ -11,8 +11,8 @@ KEEP_DAYS = 60
 SUPPORT_QUIET_HOURS = 6
 
 
-def recipients_for(db: Session, class_name: str) -> list[User]:
-    """Verified teachers assigned to the class, and every verified administrator."""
+def recipients_for(db: Session, class_name: str, school_id: int | None = None) -> list[User]:
+    """Verified teachers of the school assigned to the class, and every verified administrator."""
     staff = (
         db.query(User)
         .filter(User.role.in_(["teacher", "admin", "moderator"]), User.account_status == ACCOUNT_VERIFIED, User.is_active.is_(True))
@@ -20,7 +20,8 @@ def recipients_for(db: Session, class_name: str) -> list[User]:
     )
     return [
         user for user in staff
-        if user.role in ("admin", "moderator") or (class_name and class_name in teacher_class_names(user))
+        if user.role in ("admin", "moderator")
+        or (class_name and user.school_id == school_id and class_name in teacher_class_names(user))
     ]
 
 
@@ -35,7 +36,7 @@ def notify_about_student(
     """Add one notification per recipient; the caller commits. Returns how many were added."""
     target_class = class_name if class_name is not None else (student.student_class or "").strip()
     count = 0
-    for recipient in recipients_for(db, target_class):
+    for recipient in recipients_for(db, target_class, student.school_id):
         if recipient.id == student.id:
             continue
         db.add(Notification(recipient_id=recipient.id, student_id=student.id, kind=kind, title=title, body=body, link=link))

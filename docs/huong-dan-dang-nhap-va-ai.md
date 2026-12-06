@@ -25,10 +25,13 @@ Lưu ý:
 ### Đăng kí
 - **Học sinh:** chọn Học sinh, nhập họ tên và **mã lớp** giáo viên phát (vào lớp ngay), hoặc tên lớp (chờ giáo viên xác nhận).
 - **Giáo viên:** chọn Giáo viên, nhập họ tên, tên đăng nhập, mật khẩu, rồi xác minh bằng **một trong hai cách**. Không cần khai mã định danh, số điện thoại hay hồ sơ nào khác.
-  - **Mã mời của trường:** nhập Mã mời giáo viên do quản trị viên cấp.
+  - **Mã trường:** nhập mã trường do quản trị viên cấp (mã mời có hạn cũng dùng được ở ô này), rồi ghi **Lớp bạn dạy**, ví dụ `10A1, 11A2`. Sau này sửa ở **Xác minh tài khoản → Lớp tôi dạy**.
+  - Lớp được tính trong từng trường: lớp 11A1 của hai trường là hai lớp khác nhau, giáo viên chỉ thấy học sinh của trường mình.
   - **Gmail của trường:** bấm **Gmail của trường** → nút **Tiếp tục với Google** → chọn tài khoản email do trường cấp (hoặc địa chỉ Gmail nhà trường đã đăng kí). Tài khoản EngineLab dùng chính email đó.
   - Cách nào cũng được xác minh ngay và nhận các lớp nhà trường đã gán.
-- **Quản trị viên cấp mã:** trang **Quản trị** (mục đầu tiên trên menu của admin) → thẻ **Mã mời giáo viên**: nhập tên trường, lớp phụ trách, hiệu lực, số giáo viên dùng được, bấm **Tạo mã mời** rồi gửi mã cho giáo viên. Bấm **Sửa** ở một mã để đổi tên trường, lớp, số lượt dùng, gia hạn, hoặc đổi sang mã mới khi mã cũ bị lộ.
+- **Quản trị viên tạo trường:** trang **Quản trị** → thẻ **Trường** → nhập tên trường, bấm **Tạo trường**. Mỗi trường có một mã trường dùng lâu dài; chỉ đưa mã cho giáo viên (không đưa học sinh). Mã bị lộ thì bấm **Đổi mã**; giáo viên đã đăng kí không bị ảnh hưởng.
+- **Học sinh:** nhập mã lớp của giáo viên (vào đúng lớp, đúng trường ngay). Nếu chưa có mã lớp, gõ tên lớp và chọn trường, rồi chờ giáo viên xác nhận.
+- **Mã mời có hạn (không bắt buộc):** trang **Quản trị** → thẻ **Mã mời giáo viên**: chọn trường, lớp phụ trách, hiệu lực, số giáo viên dùng được, bấm **Tạo mã mời** rồi gửi mã cho giáo viên. Bấm **Sửa** ở một mã để đổi tên trường, lớp, số lượt dùng, gia hạn, hoặc đổi sang mã mới khi mã cũ bị lộ.
 - **Quản trị viên khai báo Gmail của trường:** trang **Quản trị** → thẻ **Gmail của trường**: nhập tên miền email của trường (ví dụ `nguyenhue.edu.vn`) hoặc từng địa chỉ Gmail của giáo viên, tên trường và lớp phụ trách, bấm **Thêm**. Không thêm được `gmail.com` cho cả dịch vụ.
 
 ---

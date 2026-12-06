@@ -16,6 +16,9 @@ const DECISION_LABELS = {
   school_email: 'Xác minh bằng email trường',
   expired: 'Hết hạn chờ xác minh',
   reset: 'Đặt lại',
+  school_code: 'Giáo viên dùng mã trường',
+  own_classes: 'Giáo viên tự khai lớp dạy',
+  add_class: 'Giáo viên thêm lớp',
   password_code: 'Cấp mã đặt lại mật khẩu',
 }
 
@@ -26,6 +29,41 @@ const errorMessage = (error, fallback) => {
 
 const formatDate = (value) =>
   new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value))
+
+/** A teacher writes the classes they teach in their school; the class list, codes and reports follow it. */
+function MyClasses({ classes, onChanged }) {
+  const [value, setValue] = useState(classes.join(', '))
+  const [saving, setSaving] = useState(false)
+  useEffect(() => { setValue(classes.join(', ')) }, [classes])
+
+  const save = async (event) => {
+    event.preventDefault()
+    setSaving(true)
+    try {
+      const { data } = await accountsAPI.setMyClasses(value)
+      useAuthStore.setState((state) => ({ user: state.user ? { ...state.user, student_class: data.student_class } : state.user }))
+      toast.success(data.student_class ? `Đã lưu lớp dạy: ${data.student_class}` : 'Đã xoá hết lớp dạy')
+      onChanged()
+    } catch (error) {
+      toast.error(errorMessage(error, 'Chưa lưu được lớp dạy.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section className="mt-6">
+      <h2 className="text-lg font-bold text-slate-950">Lớp tôi dạy</h2>
+      <p className="mt-1 text-sm leading-6 text-slate-600">
+        Ghi các lớp bạn dạy trong trường, cách nhau bởi dấu phẩy. Bạn sẽ thấy học sinh, tiến độ và báo cáo của các lớp này. Lớp của trường khác không bao giờ bị lẫn vào.
+      </p>
+      <form onSubmit={save} className="mt-3 flex flex-wrap gap-2 rounded-lg border border-slate-200 bg-white p-4">
+        <input aria-label="Lớp tôi dạy" maxLength={255} value={value} onChange={(event) => setValue(event.target.value)} placeholder="VD: 10A1, 11A2, 12A3" className="min-w-56 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+        <button type="submit" className="primary-button" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu lớp dạy'}</button>
+      </form>
+    </section>
+  )
+}
 
 function ClassCodes({ classes, codes, isAdmin, onChanged }) {
   const [className, setClassName] = useState('')
@@ -347,13 +385,17 @@ export default function AccountVerification() {
 
       {loadError && <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{loadError}</p>}
 
+      {!loadError && !isLoading && user?.role === 'teacher' && (
+        <MyClasses classes={classCodes.classes} onChanged={load} />
+      )}
+
       {!loadError && !isLoading && (
         <ClassCodes classes={classCodes.classes} codes={classCodes.codes} isAdmin={isAdmin} onChanged={load} />
       )}
 
       {isAdmin && (
         <p className="mt-6 rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">
-          Mã mời giáo viên và Gmail của trường nằm ở trang <Link to="/admin?tab=invites" className="font-semibold text-blue-800 underline">Quản trị → Mã mời giáo viên</Link>.
+          Mã trường, mã mời giáo viên và Gmail của trường nằm ở trang <Link to="/admin?tab=schools" className="font-semibold text-blue-800 underline">Quản trị → Trường</Link>.
         </p>
       )}
 

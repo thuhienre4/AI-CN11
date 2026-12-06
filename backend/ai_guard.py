@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from auth import confirmed_class, is_administrator
+from auth import confirmed_class, is_administrator, same_school
 from config import settings
 from models import AIUsage, ClassAIPause, User
 
@@ -93,7 +93,11 @@ def active_pause(db: Session, user: User) -> ClassAIPause | None:
         return None
     return (
         db.query(ClassAIPause)
-        .filter(ClassAIPause.class_name == class_name, ClassAIPause.paused_until > datetime.utcnow())
+        .filter(
+            ClassAIPause.class_name == class_name,
+            same_school(ClassAIPause.school_id, user.school_id),
+            ClassAIPause.paused_until > datetime.utcnow(),
+        )
         .first()
     )
 

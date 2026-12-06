@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ai_guard import local_day_start
-from auth import can_view_student, is_administrator, require_teacher_user, teacher_class_names
+from auth import can_view_student, is_administrator, require_teacher_user, same_school, teacher_class_names
 from database import get_db
 from models import AIUsage, ChatHistory, ClassAIPause, Lesson, User
 from responsible_ai import redact_personal_data
@@ -31,11 +31,18 @@ class ClassPauseState(BaseModel):
     reason: str = ""
 
 
+def school_pauses(user: User):
+    """Exam mode works on the classes of the user's own school, administrators included."""
+    return same_school(ClassAIPause.school_id, user.school_id)
+
+
 def managed_classes(db: Session, user: User) -> list[str]:
     if is_administrator(user):
-        rows = db.query(User.student_class).filter(User.role == "student", User.student_class != "")
+        rows = db.query(User.student_class).filter(
+            User.role == "student", User.student_class != "", same_school(User.school_id, user.school_id)
+        )
         names = {value.strip() for (value,) in rows if value and value.strip()}
-        return sorted(names | {pause.class_name for pause in db.query(ClassAIPause)})
+        return sorted(names | {pause.class_name for pause in db.query(ClassAIPause).filter(school_pauses(user))})
     return sorted(teacher_class_names(user))
 
 
@@ -47,7 +54,7 @@ def ensure_manages(db: Session, user: User, class_name: str) -> None:
 @router.get("/exam-mode", response_model=list[ClassPauseState])
 def list_exam_mode(db: Session = Depends(get_db), user: User = Depends(require_teacher_user)):
     now = datetime.utcnow()
-    pauses = {pause.class_name: pause for pause in db.query(ClassAIPause).filter(ClassAIPause.paused_until > now)}
+    pauses = {pause.class_name: pause for pause in db.query(ClassAIPause).filter(ClassAIPause.paused_until > now, school_pauses(user))}
     return [
         ClassPauseState(
             class_name=name,
@@ -63,9 +70,9 @@ def start_exam_mode(payload: PauseRequest, db: Session = Depends(get_db), user: 
     class_name = payload.class_name.strip()
     ensure_manages(db, user, class_name)
     until = datetime.utcnow() + timedelta(minutes=payload.minutes)
-    pause = db.query(ClassAIPause).filter(ClassAIPause.class_name == class_name).first()
+    pause = db.query(ClassAIPause).filter(ClassAIPause.class_name == class_name, school_pauses(user)).first()
     if pause is None:
-        pause = ClassAIPause(class_name=class_name, paused_until=until, created_by_id=user.id)
+        pause = ClassAIPause(school_id=user.school_id, class_name=class_name, paused_until=until, created_by_id=user.id)
         db.add(pause)
     pause.paused_until = until
     pause.reason = payload.reason.strip() or "Kiểm tra"
@@ -77,7 +84,7 @@ def start_exam_mode(payload: PauseRequest, db: Session = Depends(get_db), user: 
 @router.delete("/exam-mode/{class_name}", status_code=status.HTTP_204_NO_CONTENT)
 def end_exam_mode(class_name: str, db: Session = Depends(get_db), user: User = Depends(require_teacher_user)):
     ensure_manages(db, user, class_name)
-    db.query(ClassAIPause).filter(ClassAIPause.class_name == class_name).delete(synchronize_session=False)
+    db.query(ClassAIPause).filter(ClassAIPause.class_name == class_name, school_pauses(user)).delete(synchronize_session=False)
     db.commit()
 
 

@@ -15,7 +15,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from auth import confirmed_class, get_authenticated_user, is_administrator, require_teacher_user, teacher_class_names
+from auth import (
+    class_key,
+    confirmed_class,
+    get_authenticated_user,
+    is_administrator,
+    require_teacher_user,
+    same_school,
+    teacher_class_names,
+)
 from database import get_db
 from notifications import notify_about_student, student_label
 from gbl_stats import compare_gains, effect_label, normalized_gain, paired_summary
@@ -36,10 +44,11 @@ def _course_or_404(db: Session, course_id: int) -> Course:
     return course
 
 
-def _group_for(db: Session, course_id: int, class_name: str | None) -> str:
+def _group_for(db: Session, course_id: int, class_name: str | None, school_id: int | None) -> str:
     if not class_name:
         return "open"
     row = db.query(GblClassGroup).filter(GblClassGroup.course_id == course_id,
+                                         same_school(GblClassGroup.school_id, school_id),
                                          GblClassGroup.class_name == class_name.strip()).first()
     return row.group if row else "open"
 
@@ -96,7 +105,7 @@ def chapter_status(course_id: int, db: Session = Depends(get_db), user: User = D
     if user.role != "student":
         return {"role": "staff", "group": "open", "can_play": True, "next_test": None, "pre": None, "post": None,
                 "sessions": 0, "best_game_percent": None}
-    group = _group_for(db, course_id, user.student_class)
+    group = _group_for(db, course_id, user.student_class, user.school_id)
     attempts = _attempts(db, user.id, course_id)
     sessions = _sessions(db, user.id, course_id)
     return {
@@ -137,7 +146,7 @@ def submit_chapter_test(course_id: int, data: TestSubmission, db: Session = Depe
     _course_or_404(db, course_id)
     if user.role != "student":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Bài kiểm tra thử nghiệm dành cho học sinh.")
-    group = _group_for(db, course_id, user.student_class)
+    group = _group_for(db, course_id, user.student_class, user.school_id)
     expected = _next_phase(group, _attempts(db, user.id, course_id), len(_sessions(db, user.id, course_id)))
     if data.phase != expected:
         detail = ("Em đã làm bài kiểm tra này." if expected is None or data.phase == "pre"
@@ -187,7 +196,7 @@ def record_game_session(course_id: int, data: GameResult, db: Session = Depends(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Điểm vượt quá điểm tối đa.")
     if user.role != "student":
         return {"recorded": False}
-    group = _group_for(db, course_id, user.student_class)
+    group = _group_for(db, course_id, user.student_class, user.school_id)
     if group == "control":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Lớp em đang ở nhóm đối chứng của chương này.")
     if "pre" not in _attempts(db, user.id, course_id):
@@ -213,6 +222,7 @@ def set_class_group(data: GroupAssignment, db: Session = Depends(get_db), user: 
     if not is_administrator(user) and class_name not in teacher_class_names(user):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Lớp này không thuộc phân công của bạn.")
     row = db.query(GblClassGroup).filter(GblClassGroup.course_id == data.course_id,
+                                         same_school(GblClassGroup.school_id, user.school_id),
                                          GblClassGroup.class_name == class_name).first()
     if data.group == "open":
         if row:
@@ -220,16 +230,20 @@ def set_class_group(data: GroupAssignment, db: Session = Depends(get_db), user: 
     elif row:
         row.group, row.set_by, row.updated_at = data.group, user.id, datetime.utcnow()
     else:
-        db.add(GblClassGroup(course_id=data.course_id, class_name=class_name, group=data.group, set_by=user.id))
+        db.add(GblClassGroup(course_id=data.course_id, school_id=user.school_id, class_name=class_name,
+                             group=data.group, set_by=user.id))
     db.commit()
     return {"course_id": data.course_id, "class_name": class_name, "group": data.group}
 
 
-def build_trial_report(db: Session, course_id: int, scope: Optional[set[str]]) -> dict:
+def build_trial_report(db: Session, course_id: int, scope: Optional[set[str]], viewer: User) -> dict:
     course = _course_or_404(db, course_id)
-    students = _class_students(db, scope)
+    students = _class_students(db, scope, viewer)
     ids = [student.id for student in students]
-    groups = {row.class_name: row.group for row in db.query(GblClassGroup).filter(GblClassGroup.course_id == course_id).all()}
+    groups = {
+        class_key(row.school_id, row.class_name): row.group
+        for row in db.query(GblClassGroup).filter(GblClassGroup.course_id == course_id).all()
+    }
     attempts: dict[int, dict] = {}
     sessions: dict[int, list] = {}
     if ids:
@@ -245,7 +259,7 @@ def build_trial_report(db: Session, course_id: int, scope: Optional[set[str]]) -
         played = sessions.get(student.id, [])
         pre = own["pre"].score if "pre" in own else None
         post = own["post"].score if "post" in own else None
-        group = groups.get(student.student_class or "", "open")
+        group = groups.get(class_key(student.school_id, student.student_class), "open")
         rows.append({
             "student_id": student.id,
             "name": student.full_name or student.username,
@@ -284,7 +298,7 @@ def build_trial_report(db: Session, course_id: int, scope: Optional[set[str]]) -
         "course_id": course_id,
         "course_title": course.title,
         "question_count": len(_test_questions(db, course_id)),
-        "classes": [{"class_name": name, "group": groups.get(name, "open")} for name in classes],
+        "classes": [{"class_name": name, "group": groups.get(class_key(viewer.school_id, name), "open")} for name in classes],
         "groups": {group: summary(group) for group in ("experimental", "control", "open")},
         "comparison": comparison,
         "students": rows,
@@ -294,10 +308,10 @@ def build_trial_report(db: Session, course_id: int, scope: Optional[set[str]]) -
 @router.get("/report")
 def trial_report(course_id: int, class_name: Optional[str] = None, db: Session = Depends(get_db),
                  user: User = Depends(require_teacher_user)):
-    report = build_trial_report(db, course_id, _teacher_scope(user, class_name))
+    report = build_trial_report(db, course_id, _teacher_scope(user, class_name), user)
     if not is_administrator(user):
         known = {item["class_name"] for item in report["classes"]}
-        report["classes"] += [{"class_name": name, "group": _group_for(db, course_id, name)}
+        report["classes"] += [{"class_name": name, "group": _group_for(db, course_id, name, user.school_id)}
                               for name in sorted(teacher_class_names(user) - known)]
     return report
 
@@ -306,7 +320,7 @@ def trial_report(course_id: int, class_name: Optional[str] = None, db: Session =
 def trial_report_csv(course_id: int, class_name: Optional[str] = None, db: Session = Depends(get_db),
                      user: User = Depends(require_teacher_user)):
     """One row per student, ready for SPSS, R or Excel."""
-    report = build_trial_report(db, course_id, _teacher_scope(user, class_name))
+    report = build_trial_report(db, course_id, _teacher_scope(user, class_name), user)
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(["Họ tên", "Lớp", "Nhóm", "Điểm kiểm tra trước", "Điểm kiểm tra sau", "Tiến bộ",

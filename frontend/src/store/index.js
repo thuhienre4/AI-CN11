@@ -227,7 +227,7 @@ export const useAuthStore = create((set, get) => ({
         class_code: class_code || null,
         ...(role === 'teacher'
           ? { invite_code: teacher.invite_code || null, google_credential: teacher.google_credential || null }
-          : {}),
+          : { school_id: teacher.school_id ?? null }),
       })
       saveProfileMeta(username, { role, student_class: response.data?.student_class ?? student_class, full_name })
       set({ isLoading: false })

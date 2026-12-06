@@ -13,7 +13,7 @@ export const QUICK_START = {
     'Học trên mô hình, làm Kiểm tra nhanh, xem Tiến độ để biết việc tiếp theo.',
   ],
   teacher: [
-    'Đăng kí với vai trò Giáo viên bằng Mã mời của trường hoặc bằng Gmail do trường cấp (nút Google).',
+    'Đăng kí với vai trò Giáo viên bằng Mã trường (hoặc mã mời) hoặc bằng Gmail do trường cấp (nút Google), và ghi các lớp mình dạy.',
     'Tạo mã lớp ở trang Xác minh, gửi mã cho học sinh.',
     'Soạn bài, tạo đề trong Không gian AI; dùng Lớp học, Phòng quiz và Tiến độ để dạy và theo dõi.',
   ],
@@ -120,8 +120,8 @@ export const GUIDE_TASKS = {
       to: '/register',
       linkLabel: 'Đăng kí',
       steps: [
-        'Tài khoản giáo viên được xác minh bằng Mã mời của trường hoặc Gmail của trường; không cần khai thêm thông tin cá nhân.',
-        'Cách 1: nhập Mã mời do quản trị viên cấp. Cách 2: chọn “Gmail của trường”, bấm nút Google và chọn tài khoản email trường.',
+        'Tài khoản giáo viên được xác minh bằng Mã trường hoặc Gmail của trường; không cần khai thêm thông tin cá nhân. Lớp được tính trong từng trường, nên 11A1 của hai trường không lẫn nhau.',
+        'Cách 1: nhập Mã trường do quản trị viên cấp (mã mời có hạn cũng dùng được). Cách 2: chọn “Gmail của trường”, bấm nút Google và chọn tài khoản email trường. Ô “Lớp bạn dạy”: ghi các lớp, cách nhau bởi dấu phẩy; sửa lại bất cứ lúc nào ở trang Xác minh tài khoản → Lớp tôi dạy.',
         'Mã đúng: tài khoản được xác minh ngay, nhận các lớp nhà trường đã gán; menu hiện “Giáo viên ✓” và mục “Xác minh”.',
         'Mã sai hoặc hết hạn: liên hệ quản trị viên để được cấp mã mới.',
       ],

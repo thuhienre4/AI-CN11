@@ -25,6 +25,17 @@ class UserRole(str, enum.Enum):
     MODERATOR = "moderator"
 
 
+class School(Base):
+    """A school. Its code lets its teachers sign up and be verified at once; classes are named inside a school,
+    so 11A1 of one school is never mixed with 11A1 of another."""
+    __tablename__ = "schools"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(150), nullable=False)
+    code = Column(String(16), unique=True, index=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class User(Base):
     """User model for authentication."""
     __tablename__ = "users"
@@ -36,6 +47,8 @@ class User(Base):
     full_name = Column(String(100))
     role = Column(String(20), default=UserRole.STUDENT.value)
     student_class = Column(String(255), default="")  # a student's class, or the comma-separated classes a teacher teaches
+    # The school the classes above belong to; empty for independent learners and administrators of the whole system
+    school_id = Column(Integer, ForeignKey("schools.id"), nullable=True, index=True)
     is_active = Column(Boolean, default=True)
     account_status = Column(String(20), default="verified", nullable=False, index=True)  # pending, verified, rejected
     last_login_at = Column(DateTime, nullable=True)
@@ -264,6 +277,7 @@ class ClassJoinCode(Base):
     id = Column(Integer, primary_key=True, index=True)
     code = Column(String(16), unique=True, index=True, nullable=False)
     class_name = Column(String(50), nullable=False, index=True)
+    school_id = Column(Integer, ForeignKey("schools.id"), nullable=True, index=True)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     max_uses = Column(Integer, nullable=False)
     used_count = Column(Integer, default=0, nullable=False)
@@ -279,6 +293,7 @@ class TeacherInviteCode(Base):
     id = Column(Integer, primary_key=True, index=True)
     code = Column(String(16), unique=True, index=True, nullable=False)
     school_name = Column(String(150), nullable=False)
+    school_id = Column(Integer, ForeignKey("schools.id"), nullable=True)
     classes = Column(String(50), nullable=False)  # comma-separated, given to every teacher who uses the code
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     max_uses = Column(Integer, nullable=False)
@@ -328,6 +343,7 @@ class SchoolGoogleAccount(Base):
     id = Column(Integer, primary_key=True, index=True)
     entry = Column(String(150), unique=True, nullable=False, index=True)
     school_name = Column(String(150), nullable=False)
+    school_id = Column(Integer, ForeignKey("schools.id"), nullable=True)
     classes = Column(String(50), nullable=False, default="")
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -377,9 +393,11 @@ class AIUsage(Base):
 class ClassAIPause(Base):
     """A class in a test: its students cannot use the AI until paused_until."""
     __tablename__ = "class_ai_pauses"
+    __table_args__ = (UniqueConstraint("school_id", "class_name", name="uq_class_ai_pause"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    class_name = Column(String(50), unique=True, nullable=False, index=True)
+    school_id = Column(Integer, ForeignKey("schools.id"), nullable=True)
+    class_name = Column(String(50), nullable=False, index=True)
     paused_until = Column(DateTime, nullable=False)
     reason = Column(String(200), nullable=False, default="")
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
@@ -583,10 +601,11 @@ class GameSession(Base):
 class GblClassGroup(Base):
     """Which arm of the trial a class is in for one chapter: experimental (plays the game) or control."""
     __tablename__ = "gbl_class_groups"
-    __table_args__ = (UniqueConstraint("course_id", "class_name", name="uq_gbl_class_group"),)
+    __table_args__ = (UniqueConstraint("course_id", "school_id", "class_name", name="uq_gbl_class_group_school"),)
 
     id = Column(Integer, primary_key=True, index=True)
     course_id = Column(Integer, nullable=False, index=True)
+    school_id = Column(Integer, ForeignKey("schools.id"), nullable=True)
     class_name = Column(String(50), nullable=False)
     group = Column(String(20), nullable=False)  # experimental, control
     set_by = Column(Integer, ForeignKey("users.id"), nullable=True)

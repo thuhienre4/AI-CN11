@@ -15,6 +15,8 @@ from auth import (
     ACCOUNT_VERIFIED,
     is_administrator,
     require_admin_user,
+    same_school,
+    school_scope,
     require_teacher_user,
     teacher_class_names,
 )
@@ -24,6 +26,7 @@ from models import (
     AccountReview,
     ClassJoinCode,
     PasswordResetCode,
+    School,
     SchoolGoogleAccount,
     TeacherInviteCode,
     TeacherProfile,
@@ -40,7 +43,7 @@ MAX_BATCH_SIZE = 100
 MAX_FAILED_CODES = 10
 FAILED_CODE_WINDOW_SECONDS = 600
 INVALID_CODE_MESSAGE = "Mã lớp không đúng hoặc đã hết hạn. Hãy hỏi lại giáo viên."
-INVALID_INVITE_MESSAGE = "Mã mời giáo viên không đúng hoặc đã hết hạn. Hãy hỏi lại nhà trường."
+INVALID_INVITE_MESSAGE = "Mã trường / Mã mời giáo viên không đúng hoặc đã hết hạn. Hãy hỏi lại nhà trường."
 MAX_INVITE_CLASSES = 50  # length of teacher_invite_codes.classes
 RESET_CODE_HOURS = 24
 
@@ -55,6 +58,7 @@ class AccountSummary(BaseModel):
     email: str
     role: str
     student_class: str = ""
+    school_id: int | None = None
     account_status: str
     created_at: datetime
     teacher_profile: TeacherProfileOut | None = None
@@ -101,8 +105,31 @@ class ClassCodeResponse(BaseModel):
         from_attributes = True
 
 
+class SchoolRequest(BaseModel):
+    name: str = Field(min_length=3, max_length=150)
+
+
+class SchoolUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=3, max_length=150)
+    # When the code was shown somewhere it should not be; teachers already signed up are not affected
+    new_code: bool = False
+
+
+class SchoolResponse(BaseModel):
+    id: int
+    name: str
+    code: str
+    teachers: int = 0
+    students: int = 0
+
+
+class MyClasses(BaseModel):
+    classes: str = Field(default="", max_length=255)
+
+
 class TeacherInviteRequest(BaseModel):
-    school_name: str = Field(min_length=3, max_length=150)
+    school_name: str = Field(default="", max_length=150)
+    school_id: int | None = None
     # Optional: a teacher usually teaches several classes and adds them when making class codes
     classes: str = Field(default="", max_length=255)
     valid_days: int = Field(default=7, ge=1, le=30)
@@ -112,6 +139,7 @@ class TeacherInviteRequest(BaseModel):
 class TeacherInviteUpdate(BaseModel):
     """Only the fields sent are changed."""
     school_name: str | None = Field(default=None, min_length=3, max_length=150)
+    school_id: int | None = None
     classes: str | None = Field(default=None, max_length=255)
     max_uses: int | None = Field(default=None, ge=1, le=50)
     # Counted from now: 0 keeps the current end date
@@ -130,6 +158,7 @@ class TeacherInviteResponse(BaseModel):
     id: int
     code: str
     school_name: str
+    school_id: int | None = None
     classes: str
     max_uses: int
     used_count: int
@@ -162,14 +191,49 @@ def clean_class_list(classes: str | None) -> str:
 
 
 def can_review(reviewer: User, account: User) -> bool:
-    """Administrators review everyone; a teacher only reviews students of an assigned class."""
+    """Administrators review everyone; a teacher only reviews students of an assigned class in the same school."""
     if is_administrator(reviewer):
         return True
-    return account.role == "student" and (account.student_class or "").strip() in teacher_class_names(reviewer)
+    return (
+        account.role == "student"
+        and account.school_id == reviewer.school_id
+        and (account.student_class or "").strip() in teacher_class_names(reviewer)
+    )
 
 
-def can_manage_class(user: User, class_name: str) -> bool:
-    return is_administrator(user) or class_name in teacher_class_names(user)
+def can_manage_class(user: User, class_name: str, school_id: int | None = None) -> bool:
+    if is_administrator(user):
+        return True
+    return school_id == user.school_id and class_name in teacher_class_names(user)
+
+
+def unique_code(db: Session, model) -> str:
+    while True:
+        code = new_code()
+        if not db.query(model.id).filter(model.code == code).first():
+            return code
+
+
+def school_by_name(db: Session, name: str) -> School:
+    """The school with this name, made when it does not exist yet (invites and Google entries name a school)."""
+    name = " ".join((name or "").split())
+    if len(name) < 3:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng chọn hoặc nhập tên trường.")
+    school = db.query(School).filter(School.name == name).first()
+    if school is None:
+        school = School(name=name, code=unique_code(db, School))
+        db.add(school)
+        db.flush()
+    return school
+
+
+def chosen_school(db: Session, school_id: int | None, school_name: str) -> School:
+    if school_id is not None:
+        school = db.query(School).filter(School.id == school_id).first()
+        if school is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy trường.")
+        return school
+    return school_by_name(db, school_name)
 
 
 def record_failed_code(client_key: str) -> None:
@@ -193,6 +257,17 @@ def new_code() -> str:
 
 def normalise_code(raw_code: str) -> str:
     return raw_code.strip().upper().replace(" ", "").replace("-", "")
+
+
+def redeem_teacher_code(db: Session, raw_code: str, client_key: str) -> tuple[School, TeacherInviteCode | None]:
+    """A school's own code, or a limited invite for it. Failed guesses count against the class-code limit."""
+    ensure_code_attempts_allowed(client_key)
+    school = db.query(School).filter(School.code == normalise_code(raw_code)).first()
+    if school is not None:
+        return school, None
+    invite = redeem_teacher_invite(db, raw_code, client_key)
+    school = db.query(School).filter(School.id == invite.school_id).first() if invite.school_id else None
+    return school or school_by_name(db, invite.school_name), invite
 
 
 def redeem_teacher_invite(db: Session, raw_code: str, client_key: str) -> TeacherInviteCode:
@@ -400,7 +475,9 @@ def list_class_members(
         User.student_class != "",
     )
     if not is_administrator(reviewer):
-        query = query.filter(User.student_class.in_(teacher_class_names(reviewer)))
+        query = query.filter(
+            User.student_class.in_(teacher_class_names(reviewer)), same_school(User.school_id, reviewer.school_id)
+        )
     return query.order_by(User.student_class, User.full_name, User.username).all()
 
 
@@ -414,6 +491,7 @@ def list_class_codes(
         ClassJoinCode.expires_at > datetime.utcnow(),
     )
     classes = sorted(teacher_class_names(reviewer))
+    query = query.filter(school_scope(ClassJoinCode.school_id, reviewer))
     if not is_administrator(reviewer):
         query = query.filter(ClassJoinCode.class_name.in_(classes))
     return {"classes": classes, "codes": query.order_by(ClassJoinCode.class_name).all()}
@@ -429,7 +507,7 @@ def create_class_code(
     class_name = payload.class_name.strip()
     if not class_name or "," in class_name:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Tên lớp không hợp lệ.")
-    if not can_manage_class(reviewer, class_name):
+    if not can_manage_class(reviewer, class_name, reviewer.school_id):
         # A verified teacher adds a class they teach by making its code; the decision is logged
         current = clean_class_list(reviewer.student_class)
         added = clean_class_list(f"{current},{class_name}")
@@ -440,11 +518,13 @@ def create_class_code(
     now = datetime.utcnow()
     db.query(ClassJoinCode).filter(
         ClassJoinCode.class_name == class_name,
+        same_school(ClassJoinCode.school_id, reviewer.school_id),
         ClassJoinCode.revoked_at.is_(None),
     ).update({"revoked_at": now}, synchronize_session=False)
     code = ClassJoinCode(
         code=new_code(),
         class_name=class_name,
+        school_id=reviewer.school_id,
         created_by_id=reviewer.id,
         max_uses=payload.max_uses,
         expires_at=now + timedelta(days=payload.valid_days),
@@ -462,7 +542,7 @@ def revoke_class_code(
     reviewer: User = Depends(require_teacher_user),
 ):
     code = db.query(ClassJoinCode).filter(ClassJoinCode.id == code_id).first()
-    if not code or not can_manage_class(reviewer, code.class_name):
+    if not code or not can_manage_class(reviewer, code.class_name, code.school_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy mã lớp.")
     code.revoked_at = code.revoked_at or datetime.utcnow()
     db.commit()
@@ -556,12 +636,11 @@ def create_teacher_invite(
 ):
     """A code for teachers of one school; whoever signs up with it is verified and given these classes."""
     classes = invite_classes(payload.classes)
-    school_name = " ".join(payload.school_name.split())
-    if len(school_name) < 3:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập tên trường.")
+    school = chosen_school(db, payload.school_id, payload.school_name)
     invite = TeacherInviteCode(
         code=new_code(),
-        school_name=school_name,
+        school_name=school.name,
+        school_id=school.id,
         classes=classes,
         created_by_id=admin.id,
         max_uses=payload.max_uses,
@@ -584,11 +663,9 @@ def update_teacher_invite(
     invite = db.query(TeacherInviteCode).filter(TeacherInviteCode.id == invite_id).first()
     if not invite or invite.revoked_at is not None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy mã mời.")
-    if payload.school_name is not None:
-        school_name = " ".join(payload.school_name.split())
-        if len(school_name) < 3:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập tên trường.")
-        invite.school_name = school_name
+    if payload.school_id is not None or payload.school_name is not None:
+        school = chosen_school(db, payload.school_id, payload.school_name or "")
+        invite.school_id, invite.school_name = school.id, school.name
     if payload.classes is not None:
         invite.classes = invite_classes(payload.classes)
     if payload.max_uses is not None:
@@ -622,6 +699,72 @@ def revoke_teacher_invite(
     db.commit()
 
 
+# ---------------------------------------------------------------- schools (administrators)
+def school_rows(db: Session) -> list[SchoolResponse]:
+    counts: dict[tuple, int] = {}
+    for school_id, role in db.query(User.school_id, User.role).filter(User.school_id.isnot(None)):
+        counts[(school_id, role)] = counts.get((school_id, role), 0) + 1
+    return [
+        SchoolResponse(id=school.id, name=school.name, code=school.code,
+                       teachers=counts.get((school.id, "teacher"), 0), students=counts.get((school.id, "student"), 0))
+        for school in db.query(School).order_by(School.name)
+    ]
+
+
+@router.get("/schools", response_model=list[SchoolResponse])
+def list_schools(db: Session = Depends(get_db), _admin: User = Depends(require_admin_user)):
+    return school_rows(db)
+
+
+@router.post("/schools", response_model=SchoolResponse, status_code=status.HTTP_201_CREATED)
+def create_school(payload: SchoolRequest, db: Session = Depends(get_db), _admin: User = Depends(require_admin_user)):
+    name = " ".join(payload.name.split())
+    if db.query(School.id).filter(School.name == name).first():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Đã có trường cùng tên.")
+    school = school_by_name(db, name)
+    db.commit()
+    return SchoolResponse(id=school.id, name=school.name, code=school.code)
+
+
+@router.patch("/schools/{school_id}", response_model=SchoolResponse)
+def update_school(school_id: int, payload: SchoolUpdate, db: Session = Depends(get_db), _admin: User = Depends(require_admin_user)):
+    """Rename a school or give it a fresh code; teachers and students already in it stay."""
+    school = db.query(School).filter(School.id == school_id).first()
+    if school is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy trường.")
+    if payload.name is not None:
+        name = " ".join(payload.name.split())
+        if len(name) < 3:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Vui lòng nhập tên trường.")
+        if db.query(School.id).filter(School.name == name, School.id != school.id).first():
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Đã có trường cùng tên.")
+        school.name = name
+        db.query(TeacherInviteCode).filter(TeacherInviteCode.school_id == school.id).update({"school_name": name}, synchronize_session=False)
+        db.query(SchoolGoogleAccount).filter(SchoolGoogleAccount.school_id == school.id).update({"school_name": name}, synchronize_session=False)
+    if payload.new_code:
+        school.code = unique_code(db, School)
+    db.commit()
+    return next(row for row in school_rows(db) if row.id == school.id)
+
+
+# ---------------------------------------------------------------- a teacher's own classes
+@router.put("/my-classes", response_model=AccountSummary)
+def set_my_classes(payload: MyClasses, db: Session = Depends(get_db), teacher: User = Depends(require_teacher_user)):
+    """A verified teacher writes the classes they teach (inside their school); students of those classes become
+    theirs to follow. Every change is logged."""
+    if teacher.role != "teacher":
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Chỉ tài khoản giáo viên tự khai lớp dạy.")
+    classes = clean_class_list(payload.classes)
+    if any(len(name) > 50 for name in classes.split(",")):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Tên một lớp tối đa 50 kí tự.")
+    if classes != (teacher.student_class or ""):
+        teacher.student_class = classes
+        db.add(AccountReview(user_id=teacher.id, reviewer_id=teacher.id, decision="own_classes", note="", classes=classes[:50]))
+        db.commit()
+        db.refresh(teacher)
+    return teacher
+
+
 # ---------------------------------------------------------------- forgotten passwords (administrators)
 @router.post("/{user_id}/password-reset-code", response_model=PasswordResetIssued, status_code=status.HTTP_201_CREATED)
 def issue_password_reset_code(
@@ -652,7 +795,8 @@ def issue_password_reset_code(
 # ---------------------------------------------------------------- school Google accounts (administrators)
 class GoogleEntryRequest(BaseModel):
     entry: str = Field(min_length=4, max_length=150)
-    school_name: str = Field(min_length=3, max_length=150)
+    school_name: str = Field(default="", max_length=150)
+    school_id: int | None = None
     classes: str = Field(default="", max_length=255)
 
 
@@ -677,9 +821,11 @@ def add_google_account(payload: GoogleEntryRequest, db: Session = Depends(get_db
     entry = normalise_entry(payload.entry)
     if db.query(SchoolGoogleAccount).filter(SchoolGoogleAccount.entry == entry).first():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Đã có trong danh sách.")
+    school = chosen_school(db, payload.school_id, payload.school_name)
     row = SchoolGoogleAccount(
         entry=entry,
-        school_name=" ".join(payload.school_name.split()),
+        school_name=school.name,
+        school_id=school.id,
         classes=clean_class_list(payload.classes),
         created_by_id=admin.id,
     )

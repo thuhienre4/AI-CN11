@@ -60,8 +60,14 @@ export default function Register() {
   const [verifyBy, setVerifyBy] = useState('invite')
   const [google, setGoogle] = useState({ enabled: false, client_id: null })
   const [googleAccount, setGoogleAccount] = useState(null)
+  // School names for a student who types a class (class names repeat between schools)
+  const [schools, setSchools] = useState([])
   useEffect(() => {
     authAPI.googleConfig().then(({ data }) => data?.enabled && setGoogle(data)).catch(() => {})
+    authAPI.publicSchools().then(({ data }) => {
+      setSchools(data || [])
+      if (data?.length === 1) setFormData((current) => ({ ...current, school_id: String(data[0].id) }))
+    }).catch(() => {})
   }, [])
   const handleGoogleCredential = useCallback((credential, email) => {
     setGoogleAccount({ credential, email })
@@ -76,6 +82,7 @@ export default function Register() {
     class_code: '',
     role: 'student',
     invite_code: '',
+    school_id: '',
   })
 
   const handleChange = ({ target: { name, value } }) => {
@@ -115,7 +122,7 @@ export default function Register() {
 
     const byGoogle = formData.role === 'teacher' && verifyBy === 'google'
     if (formData.role === 'teacher' && !byGoogle && !formData.invite_code.trim()) {
-      toast.error('Giáo viên cần nhập Mã mời do quản trị viên của trường cấp')
+      toast.error('Giáo viên cần nhập Mã trường do quản trị viên của trường cấp')
       return
     }
     if (byGoogle && !googleAccount) {
@@ -131,6 +138,11 @@ export default function Register() {
       toast.error('Học sinh cần nhập lớp hoặc mã lớp')
       return
     }
+    const typesClass = formData.role === 'student' && !formData.class_code.trim()
+    if (typesClass && schools.length > 0 && !formData.school_id) {
+      toast.error('Hãy chọn trường của em')
+      return
+    }
 
     const result = await register(
       formData.username.trim(),
@@ -142,13 +154,13 @@ export default function Register() {
       formData.role === 'student' ? formData.class_code.trim() : '',
       formData.role === 'teacher'
         ? byGoogle ? { google_credential: googleAccount.credential } : { invite_code: formData.invite_code.trim() }
-        : {}
+        : { school_id: typesClass && formData.school_id ? Number(formData.school_id) : null }
     )
 
     if (result.success) {
       toast.success(
         formData.role === 'teacher'
-          ? 'Tạo tài khoản thành công. Mã mời của nhà trường đã xác minh bạn là giáo viên.'
+          ? 'Tạo tài khoản thành công. Mã trường đã xác minh bạn là giáo viên.'
           : formData.class_code.trim()
             ? 'Tạo tài khoản thành công. Bạn đã vào lớp bằng mã của giáo viên.'
             : 'Tạo tài khoản thành công. Giáo viên sẽ xác nhận bạn vào lớp.'
@@ -263,6 +275,14 @@ export default function Register() {
                       disabled={Boolean(formData.class_code.trim())}
                     />
                   </Field>
+                  {!formData.class_code.trim() && schools.length > 0 && (
+                    <Field icon={School} label="Trường" hint="khi tự nhập lớp">
+                      <select name="school_id" value={formData.school_id} onChange={handleChange}>
+                        <option value="">Chọn trường của em</option>
+                        {schools.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                      </select>
+                    </Field>
+                  )}
                 </>
               ) : (
                 verifyBy === 'google' ? (
@@ -273,7 +293,7 @@ export default function Register() {
                       : <GoogleSchoolButton clientId={google.client_id} onCredential={handleGoogleCredential} />}
                   </div>
                 ) : (
-                <Field icon={ShieldCheck} label="Mã mời giáo viên" hint="bắt buộc">
+                <Field icon={ShieldCheck} label="Mã trường" hint="hoặc mã mời · bắt buộc">
                   <input
                     required
                     type="text"
@@ -291,7 +311,7 @@ export default function Register() {
 
             {formData.role === 'teacher' && google.enabled && (
               <div className="register-verify-choice" role="radiogroup" aria-label="Cách xác minh giáo viên">
-                {[['invite', 'Mã mời của trường'], ['google', 'Gmail của trường']].map(([value, label]) => (
+                {[['invite', 'Mã trường'], ['google', 'Gmail của trường']].map(([value, label]) => (
                   <button key={value} type="button" role="radio" aria-checked={verifyBy === value} onClick={() => { setVerifyBy(value); setGoogleAccount(null) }}>{label}</button>
                 ))}
               </div>
@@ -300,8 +320,21 @@ export default function Register() {
               <p className="register-password-hint">
                 {verifyBy === 'google'
                   ? 'Chọn tài khoản Google do trường cấp (hoặc địa chỉ Gmail nhà trường đã đăng kí). Tài khoản dùng chính email này.'
-                  : 'Chưa có mã? Liên hệ quản trị viên của trường để được cấp Mã mời giáo viên.'}
+                  : 'Chưa có mã? Liên hệ quản trị viên của trường để được cấp Mã trường.'}
               </p>
+            )}
+            {formData.role === 'teacher' && (
+              <Field icon={School} label="Lớp bạn dạy" hint="cách nhau bởi dấu phẩy">
+                <input
+                  type="text"
+                  name="student_class"
+                  value={formData.student_class}
+                  onChange={handleChange}
+                  placeholder="VD: 10A1, 11A2, 12A3"
+                  maxLength={255}
+                  autoComplete="off"
+                />
+              </Field>
             )}
 
             <div className="register-form-row">

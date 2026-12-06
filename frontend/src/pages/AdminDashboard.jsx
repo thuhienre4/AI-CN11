@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { SchoolGoogleAccounts, TeacherInvites } from '../components/admin/TeacherAccess'
+import { SchoolGoogleAccounts, Schools, TeacherInvites } from '../components/admin/TeacherAccess'
 import { accountsAPI, adminDashboardAPI } from '../services/api'
 
 const ROLE_LABELS = { student: 'Học sinh', teacher: 'Giáo viên', admin: 'Quản trị viên', moderator: 'Quản trị viên' }
@@ -218,6 +218,7 @@ function LoginLog() {
 
 const TABS = [
   ['overview', 'Tổng quan'],
+  ['schools', 'Trường'],
   ['invites', 'Mã mời giáo viên'],
   ['google', 'Gmail của trường'],
   ['accounts', 'Tài khoản'],
@@ -227,16 +228,26 @@ const TABS = [
 function InviteTab({ kind }) {
   const [invites, setInvites] = useState([])
   const [google, setGoogle] = useState({ enabled: false, items: [] })
+  const [schools, setSchools] = useState([])
   const [error, setError] = useState('')
   const load = useCallback(() => {
-    const request = kind === 'invites' ? accountsAPI.teacherInvites() : accountsAPI.googleAccounts()
-    request
-      .then(({ data }) => { (kind === 'invites' ? setInvites : setGoogle)(data); setError('') })
+    const request = kind === 'invites' ? accountsAPI.teacherInvites() : kind === 'google' ? accountsAPI.googleAccounts() : Promise.resolve(null)
+    Promise.all([request, accountsAPI.schools()])
+      .then(([response, schoolResponse]) => {
+        if (kind === 'invites') setInvites(response.data)
+        if (kind === 'google') setGoogle(response.data)
+        setSchools(schoolResponse.data)
+        setError('')
+      })
       .catch((failure) => setError(errorMessage(failure, 'Chưa tải được dữ liệu.')))
   }, [kind])
   useEffect(() => { load() }, [load])
   if (error) return <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>
-  return kind === 'invites' ? <TeacherInvites invites={invites} onChanged={load} /> : <SchoolGoogleAccounts state={google} onChanged={load} />
+  if (kind === 'schools') return <Schools schools={schools} onChanged={load} />
+  if (!schools.length) return <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Hãy tạo trường ở thẻ <strong>Trường</strong> trước.</p>
+  return kind === 'invites'
+    ? <TeacherInvites invites={invites} schools={schools} onChanged={load} />
+    : <SchoolGoogleAccounts state={google} schools={schools} onChanged={load} />
 }
 
 export default function AdminDashboard() {
@@ -295,6 +306,7 @@ export default function AdminDashboard() {
           </div>
         </>
       )}
+      {tab === 'schools' && <InviteTab kind="schools" />}
       {tab === 'invites' && <InviteTab kind="invites" />}
       {tab === 'google' && <InviteTab kind="google" />}
       {tab === 'accounts' && <Accounts />}

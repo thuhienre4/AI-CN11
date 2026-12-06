@@ -49,6 +49,7 @@ PUBLIC_ROUTES = {
     ("POST", "/api/auth/register"),
     ("GET", "/api/auth/google-config"),  # the sign-up form needs it before an account exists; the client id is public
     ("POST", "/api/auth/login"),
+    ("GET", "/api/auth/schools"),  # school names for the sign-up form; the codes stay private
     ("POST", "/api/auth/reset-password"),  # forgotten password: the one-time code from an administrator is the proof
     ("POST", "/api/auth/reset-password/google"),  # forgotten password: Google confirms the teacher's address
 }

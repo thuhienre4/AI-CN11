@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from auth import teacher_class_names, user_for_token
+from auth import teacher_class_keys, user_for_token
 from database import get_db
 from realtime import learning_connections
 
@@ -24,7 +24,7 @@ def _identify(db: Session, token: str | None):
             return None
         if user.role in {"admin", "moderator"}:
             return user.id, None
-        return user.id, teacher_class_names(user) if user.role == "teacher" else False
+        return user.id, teacher_class_keys(user) if user.role == "teacher" else False
     finally:
         db.close()
 

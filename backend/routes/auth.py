@@ -28,6 +28,7 @@ from models import (
     LearningEvent,
     LessonProgress,
     PasswordResetCode,
+    School,
     QuizAttempt,
     QuizDesign,
     QuizResult,
@@ -40,8 +41,10 @@ from routes.accounts import (
     ensure_code_attempts_allowed,
     hash_reset_code,
     record_failed_code,
+    clean_class_list,
     redeem_class_code,
-    redeem_teacher_invite,
+    redeem_teacher_code,
+    school_by_name,
 )
 from schemas import (
     AccountDeletion,
@@ -83,6 +86,12 @@ def google_config():
     return {"enabled": google_enabled(), "client_id": settings.google_client_id if google_enabled() else None}
 
 
+@router.get("/schools")
+def public_schools(db: Session = Depends(get_db)):
+    """School names for the sign-up form (a student who types a class picks the school). Never the codes."""
+    return [{"id": school.id, "name": school.name} for school in db.query(School).order_by(School.name)]
+
+
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(user_data: UserCreate, request: Request, db: Session = Depends(get_db)):
     """Register a new user."""
@@ -119,14 +128,34 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
     if is_teacher and not has_invite and google_school is None and not settings.allow_teacher_self_registration:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Giáo viên cần mã mời của nhà trường để đăng kí. Hãy xin mã từ quản trị viên của trường.",
+            detail="Giáo viên cần mã trường để đăng kí. Hãy xin mã từ quản trị viên của trường.",
         )
-    invite = redeem_teacher_invite(db, user_data.invite_code, client_address(request)) if has_invite else None
+    school, invite = redeem_teacher_code(db, user_data.invite_code, client_address(request)) if has_invite else (None, None)
+    if google_school:
+        school = (
+            db.query(School).filter(School.id == google_school.school_id).first() if google_school.school_id else None
+        ) or school_by_name(db, google_school.school_name)
 
     join_code = None
     if user_data.class_code and user_data.class_code.strip() and user_data.role.value == "student":
         client_key = client_address(request)
         join_code = redeem_class_code(db, user_data.class_code, client_key)
+        school_id = join_code.school_id
+    elif user_data.role.value == "student" and user_data.student_class.strip():
+        # Class names repeat between schools: a student who types a class also says which school
+        school_id = user_data.school_id
+        if school_id is not None and not db.query(School.id).filter(School.id == school_id).first():
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Không tìm thấy trường đã chọn.")
+        if school_id is None and db.query(School.id).first():
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Hãy chọn trường của em.")
+    else:
+        school_id = school.id if school else None
+    verified_by = invite or google_school
+    teacher_classes = clean_class_list(
+        f"{verified_by.classes if verified_by else ''},{user_data.student_class if is_teacher else ''}"
+    )
+    if len(teacher_classes) > 255 or any(len(name) > 50 for name in teacher_classes.split(",")):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Danh sách lớp dạy quá dài.")
 
     new_user = User(
         username=user_data.username,
@@ -135,18 +164,18 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
         password_hash=password_hash,
         role=user_data.role.value,
         student_class=(
-            invite.classes if invite
-            else google_school.classes if google_school
+            teacher_classes if is_teacher
             else join_code.class_name if join_code
             else user_data.student_class.strip()
         ),
-        account_status=ACCOUNT_VERIFIED if (join_code or invite or google_school) else initial_account_status(user_data),
+        school_id=school_id,
+        account_status=ACCOUNT_VERIFIED if (join_code or school or google_school) else initial_account_status(user_data),
     )
 
     db.add(new_user)
-    if invite or google_school:
+    if school:
         db.flush()
-        school_name = invite.school_name if invite else google_school.school_name
+        school_name = school.name
         db.add(TeacherProfile(user_id=new_user.id, school_name=school_name, subjects=""))
     if google_school:
         db.add(
@@ -166,6 +195,16 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
                 decision="invite_code",
                 note=invite.school_name,
                 classes=invite.classes,
+            )
+        )
+    if school and not invite and not google_school:
+        db.add(
+            AccountReview(
+                user_id=new_user.id,
+                reviewer_id=new_user.id,
+                decision="school_code",
+                note=school.name,
+                classes=teacher_classes[:50],
             )
         )
     if join_code:

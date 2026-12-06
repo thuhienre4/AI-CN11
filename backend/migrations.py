@@ -1,4 +1,8 @@
+import secrets
+
 from sqlalchemy import inspect, text
+
+SCHOOL_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
 
 def _add_column_if_missing(connection, inspector, table_name, column_name, ddl):
@@ -32,6 +36,60 @@ def _scope_event_ids_to_user(connection, inspector):
                 "ON learning_events (user_id, client_event_id)"
             )
         )
+
+
+def _rebuild_with_school(connection, inspector, table_name):
+    """Tables whose uniqueness now includes the school: SQLite cannot change a constraint, so the table is
+    rebuilt from the current model and its rows copied over."""
+    from models import ClassAIPause, GblClassGroup
+
+    model = {"class_ai_pauses": ClassAIPause, "gbl_class_groups": GblClassGroup}[table_name]
+    columns = [column["name"] for column in inspector.get_columns(table_name)]
+    indexes = [index["name"] for index in inspector.get_indexes(table_name) if (index.get("name") or "sqlite_").split("_")[0] != "sqlite"]
+    old = f"{table_name}_before_schools"
+    connection.execute(text(f"ALTER TABLE {table_name} RENAME TO {old}"))
+    for index in indexes:  # they moved with the table and would clash with the new table's indexes
+        connection.execute(text(f"DROP INDEX IF EXISTS {index}"))
+    model.__table__.create(connection)
+    kept = ", ".join(f'"{name}"' for name in columns if name in model.__table__.columns)
+    connection.execute(text(f"INSERT INTO {table_name} ({kept}) SELECT {kept} FROM {old}"))
+    connection.execute(text(f"DROP TABLE {old}"))
+
+
+def _move_to_schools(connection, inspector):
+    """Classes are named inside a school. Accounts and codes made before schools existed all belong to one
+    first school, named after the school most teachers wrote down; an administrator can rename it."""
+    if not inspector.has_table("users"):
+        return
+    first_time = "school_id" not in {column["name"] for column in inspector.get_columns("users")}
+    for table in ("users", "class_join_codes", "teacher_invite_codes", "school_google_accounts"):
+        _add_column_if_missing(connection, inspector, table, "school_id", "school_id INTEGER REFERENCES schools(id)")
+    for table in ("class_ai_pauses", "gbl_class_groups"):
+        if inspector.has_table(table) and "school_id" not in {c["name"] for c in inspector.get_columns(table)}:
+            _rebuild_with_school(connection, inspector, table)
+    if not first_time:
+        return
+    if not connection.execute(text("SELECT 1 FROM users LIMIT 1")).first():
+        return
+    name = None
+    if inspector.has_table("teacher_profiles"):
+        row = connection.execute(text(
+            "SELECT school_name FROM teacher_profiles WHERE school_name != '' "
+            "GROUP BY school_name ORDER BY COUNT(*) DESC, school_name LIMIT 1"
+        )).first()
+        name = row[0] if row else None
+    school_id = connection.execute(text("SELECT id FROM schools ORDER BY id LIMIT 1")).scalar()
+    if school_id is None:
+        code = "".join(secrets.choice(SCHOOL_CODE_ALPHABET) for _ in range(8))
+        connection.execute(
+            text("INSERT INTO schools (name, code, created_at) VALUES (:name, :code, CURRENT_TIMESTAMP)"),
+            {"name": name or "Trường của tôi", "code": code},
+        )
+        school_id = connection.execute(text("SELECT id FROM schools ORDER BY id LIMIT 1")).scalar()
+    for table in ("users", "class_join_codes", "teacher_invite_codes", "school_google_accounts",
+                  "class_ai_pauses", "gbl_class_groups"):
+        if inspector.has_table(table):
+            connection.execute(text(f"UPDATE {table} SET school_id = :id WHERE school_id IS NULL"), {"id": school_id})
 
 
 def run_startup_migrations(engine):
@@ -189,3 +247,4 @@ def run_startup_migrations(engine):
             "graded_at",
             "graded_at DATETIME",
         )
+        _move_to_schools(connection, inspect(connection))

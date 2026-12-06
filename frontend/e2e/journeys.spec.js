@@ -11,6 +11,9 @@ async function register(page, { role, username, fullName, studentClass = '', inv
   await page.locator('input[name="full_name"]').fill(fullName)
   if (inviteCode) await page.locator('input[name="invite_code"]').fill(inviteCode)
   if (studentClass) await page.locator('input[name="student_class"]').fill(studentClass)
+  // A student who types a class picks the school (class names repeat between schools)
+  const school = page.locator('select[name="school_id"]')
+  if (role !== 'teacher' && await school.count()) await school.selectOption({ index: 1 })
   await page.locator('input[name="username"]').fill(username)
   await page.locator('input[name="email"]').fill(`${username}@example.com`)
   await page.locator('input[name="password"]').fill(PASSWORD)
@@ -103,16 +106,24 @@ test('a school invite code made in the page verifies a teacher at once', async (
   await page.fill('#password', E2E_ADMIN.password)
   await page.click('button[type="submit"]')
   await expect(page).not.toHaveURL(/\/login/)
+  // The administrator makes a school in the page; its code verifies teachers, who write their own classes
+  await page.goto('/admin?tab=schools')
+  const schoolName = `THPT Mã trường ${run}`
+  await page.getByPlaceholder('VD: THPT Nguyễn Huệ').fill(schoolName)
+  await page.getByRole('button', { name: 'Tạo trường' }).click()
+  await expect(page.getByText(new RegExp(`Đã tạo trường ${schoolName}`))).toBeVisible()
+  const schools = await (await request.get(`${API}/api/accounts/schools`, { headers: adminHeaders })).json()
+  const school = schools.find((item) => item.name === schoolName)
   await page.goto('/admin?tab=invites')
 
-  // The administrator makes a code in the page; a teacher who enters it is verified with its classes
+  // An invite made for the school in the page verifies a teacher with its classes
   const invitePanel = page.locator('section', { has: page.getByRole('heading', { name: 'Mã mời giáo viên' }) })
-  await invitePanel.getByPlaceholder('VD: THPT Nguyễn Huệ').fill('THPT Mã mời')
+  await invitePanel.locator('select').first().selectOption(String(school.id))
   await invitePanel.getByPlaceholder('VD: 11A1,11A2').fill('10A3')
   await invitePanel.getByRole('button', { name: 'Tạo mã mời' }).click()
   await expect(page.getByText(/Đã tạo mã mời/)).toBeVisible()
   const invites = await (await request.get(`${API}/api/accounts/teacher-invites`, { headers: adminHeaders })).json()
-  const invite = invites.find((item) => item.school_name === 'THPT Mã mời')
+  const invite = invites.find((item) => item.school_id === school.id)
   expect(invite).toBeTruthy()
 
   await page.evaluate(() => localStorage.clear())
@@ -123,6 +134,14 @@ test('a school invite code made in the page verifies a teacher at once', async (
   const me = await (await request.get(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).json()
   expect(me.account_status).toBe('verified')
   expect(me.student_class).toBe('10A3')
+
+  // The school code itself also verifies a teacher, who writes the classes they teach
+  await page.evaluate(() => localStorage.clear())
+  const bySchool = `gvt${run}`
+  await register(page, { role: 'teacher', username: bySchool, fullName: 'Cô Mã trường', inviteCode: school.code, studentClass: '11A4, 12A2' })
+  const schoolToken = await login(page, bySchool, 'teacher')
+  const teacher = await (await request.get(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${schoolToken}` } })).json()
+  expect([teacher.account_status, teacher.school_id, teacher.student_class]).toEqual(['verified', school.id, '11A4,12A2'])
 })
 
 test('the chapter test follows its blueprint and scores the objective part', async ({ page }) => {
