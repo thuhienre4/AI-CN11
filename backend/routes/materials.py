@@ -11,6 +11,7 @@ from config import settings
 from database import get_db
 from models import ReferenceMaterial, User
 from schemas import ReferenceMaterialResponse
+from demo_accounts import is_demo
 
 router = APIRouter(prefix="/api/materials", tags=["Reference Materials"])
 
@@ -78,6 +79,11 @@ def upload_material(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_teacher_user),
 ):
+    if is_demo(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Tài khoản dùng thử không tải tệp lên được. Hãy đăng kí tài khoản để dùng tính năng này.",
+        )
     extension = _validate_file(file)
     db.rollback()  # an upload can take minutes: do not hold the database during it
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

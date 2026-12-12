@@ -14,6 +14,7 @@ from config import settings
 from database import get_db
 from notifications import notify_about_student, student_label
 from models import Assignment, AssignmentSubmission, ClassroomPost, User
+from demo_accounts import is_demo
 from schemas import (
     AssignmentCreate,
     AssignmentGradeUpdate,
@@ -171,6 +172,11 @@ def submit_assignment(
     except ValueError:
         own_levels = []  # rejected below with a clear message
     own_levels = check_levels(own_levels, assignment.rubric, field="tự đánh giá")
+    if file is not None and file.filename and is_demo(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Tài khoản dùng thử không tải tệp lên được. Hãy đăng kí tài khoản để dùng tính năng này.",
+        )
 
     file_name = None
     stored_file_name = None

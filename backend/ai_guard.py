@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from auth import confirmed_class, is_administrator, same_school
 from config import settings
 from models import AIUsage, ClassAIPause, User
+from demo_accounts import DEMO_AI_DAILY_LIMIT, is_demo
 
 # Days are counted on the Vietnamese calendar (UTC+7), so the allowance renews at local midnight
 LOCAL_OFFSET = timedelta(hours=7)
@@ -127,7 +128,7 @@ def allowance(db: Session, user: User, feature: str) -> Allowance:
     pause = active_pause(db, user)
     return Allowance(
         feature=feature,
-        limit=daily_limit(feature),
+        limit=min(daily_limit(feature), DEMO_AI_DAILY_LIMIT) if is_demo(user) else daily_limit(feature),
         used=used_today(db, user.id, feature),
         exam_until=pause.paused_until if pause else None,
     )

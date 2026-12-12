@@ -68,9 +68,14 @@ const DailyChallenge = lazyPage(() => import('./pages/DailyChallenge'))
 const CareerExperience = lazyPage(() => import('./pages/CareerExperience'))
 const CareerSimulation = lazyPage(() => import('./pages/CareerSimulation'))
 const NotFound = lazyPage(() => import('./pages/NotFound'))
+const Landing = lazyPage(() => import('./pages/Landing'))
+const Privacy = lazyPage(() => import('./pages/Privacy'))
+const Terms = lazyPage(() => import('./pages/Terms'))
 
 // Components
 import AccountStatusNotice from './components/AccountStatusNotice'
+import DemoNotice from './components/DemoNotice'
+import SiteFooter from './components/SiteFooter'
 import { JourneyRewards } from './components/JourneyPanel'
 import Navigation from './components/Navigation'
 import SEO from './components/SEO'
@@ -87,6 +92,9 @@ const ProtectedRoute = ({ children }) => {
   const from = `${location.pathname}${location.search}${location.hash}`
   return isAuthenticated ? children : <Navigate to="/login" replace state={{ from }} />
 }
+
+// Visitors see what EngineLab is and can try it; signed-in people get their dashboard
+const HomeRoute = () => (useAuthStore((state) => state.isAuthenticated) ? <Dashboard /> : <Landing />)
 
 const LessonRedirect = () => <Navigate to={`/lessons/${useParams().lessonId}`} replace />
 
@@ -238,6 +246,7 @@ function App() {
       <div className="min-h-screen bg-transparent">
         <Navigation />
         {userId && isStudent && <JourneyRewards userId={userId} />}
+        <DemoNotice />
         <AccountStatusNotice />
         <AppErrorBoundary>
           <Suspense fallback={<PageFallback />}>
@@ -252,20 +261,15 @@ function App() {
             <Route path="/register" element={<PublicOnlyRoute><Register /></PublicOnlyRoute>} />
             <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute>} />
             <Route path="/guide" element={<UserGuide />} />
+            <Route path="/chinh-sach-bao-mat" element={<Privacy />} />
+            <Route path="/dieu-khoan" element={<Terms />} />
             <Route path="/challenge" element={<ProtectedRoute><DailyChallenge /></ProtectedRoute>} />
             <Route path="/career" element={<ProtectedRoute><CareerExperience /></ProtectedRoute>} />
             <Route path="/career/:jobId/3d" element={<ProtectedRoute><CareerSimulation /></ProtectedRoute>} />
             <Route path="/lessons/:lessonId/career" element={<ProtectedRoute><CareerExperience /></ProtectedRoute>} />
 
           {/* Protected Routes */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/" element={<HomeRoute />} />
           <Route
             path="/courses/:courseId"
             element={
@@ -463,6 +467,7 @@ function App() {
           </Routes>
           </Suspense>
         </AppErrorBoundary>
+        <SiteFooter />
       </div>
     </BrowserRouter>
   )

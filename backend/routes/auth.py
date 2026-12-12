@@ -46,8 +46,16 @@ from routes.accounts import (
     redeem_teacher_code,
     school_by_name,
 )
+from demo_accounts import (
+    DEMO_SESSION,
+    create_demo_account,
+    expired_demo_accounts,
+    is_demo_email,
+    start_allowed,
+)
 from schemas import (
     AccountDeletion,
+    DemoStart,
     GooglePasswordReset,
     PasswordChange,
     PasswordReset,
@@ -114,6 +122,11 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Username or email already registered",
+        )
+    if is_demo_email(user_data.email) or user_data.username.lower().startswith("dungthu-"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Tên đăng nhập và email bắt đầu bằng \"dungthu-\" dành cho tài khoản dùng thử. Hãy chọn tên khác.",
         )
 
     if user_data.role.value in {"admin", "moderator"}:
@@ -294,7 +307,7 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
         record_login(db, request, username_or_email, user, False, "wrong_password" if user else "unknown_account")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Sai tài khoản/email hoặc mật khẩu. Nếu chưa có tài khoản, hãy đăng ký trước.",
+            detail="Sai tài khoản/email hoặc mật khẩu. Nếu chưa có tài khoản, hãy đăng kí trước.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -317,6 +330,37 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
 
     return {
         "access_token": access_token,
+        "token_type": "bearer",
+        "user": user,
+    }
+
+
+def remove_expired_demo_accounts(db: Session) -> None:
+    """Students go with all their data; a try-it teacher is only switched off, because a teacher's class
+    records are tied to other rows. Its sample students are students and are removed."""
+    for user in expired_demo_accounts(db):
+        if user.role == "student":
+            erase_student_account(db, user)
+        else:
+            user.is_active = False
+            db.commit()
+
+
+@router.post("/demo", response_model=Token)
+def start_demo(payload: DemoStart, request: Request, db: Session = Depends(get_db)):
+    """A try-it account of the visitor's own, signed in at once, for a few hours."""
+    if not start_allowed(client_address(request)):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Bạn đã tạo nhiều tài khoản dùng thử trong một giờ qua. Hãy thử lại sau, hoặc đăng kí tài khoản.",
+        )
+    remove_expired_demo_accounts(db)
+    user = create_demo_account(db, payload.role)
+    db.commit()
+    db.refresh(user)
+    record_login(db, request, user.username, user, True, "demo")
+    return {
+        "access_token": token_for(user, expires_delta=DEMO_SESSION),
         "token_type": "bearer",
         "user": user,
     }
@@ -448,18 +492,8 @@ def export_my_data(response: Response, db: Session = Depends(get_db), user: User
     }
 
 
-@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
-    """A student deletes the account and all learning data. Staff accounts are closed by an administrator,
-    because their decisions and materials are part of other people's records."""
-    if user.role != "student":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Tài khoản giáo viên và quản trị viên cần quản trị viên đóng, vì gắn với dữ liệu của lớp.",
-        )
-    if not await run_in_threadpool(verify_password, payload.password, user.password_hash):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Mật khẩu hiện tại không đúng.")
-
+def erase_student_account(db: Session, user: User) -> None:
+    """Remove a student account with all its learning data and uploaded files."""
     from routes.classroom import SUBMISSION_DIR
 
     user_id = user.id
@@ -480,5 +514,21 @@ async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_
             (SUBMISSION_DIR / name).unlink(missing_ok=True)
         except OSError:
             logger.warning("Could not remove submission file %s of a deleted account", name)
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
+    """A student deletes the account and all learning data. Staff accounts are closed by an administrator,
+    because their decisions and materials are part of other people's records."""
+    if user.role != "student":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Tài khoản giáo viên và quản trị viên cần quản trị viên đóng, vì gắn với dữ liệu của lớp.",
+        )
+    if not await run_in_threadpool(verify_password, payload.password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Mật khẩu hiện tại không đúng.")
+
+    user_id = user.id
+    erase_student_account(db, user)
     logger.warning("Account %s deleted by its owner", user_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

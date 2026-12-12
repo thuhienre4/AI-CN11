@@ -50,6 +50,10 @@ class UserCreate(UserBase):
         return password
 
 
+class DemoStart(BaseModel):
+    role: Literal["student", "teacher"] = "student"
+
+
 class UserLogin(BaseModel):
     username: str = Field(..., max_length=100)
     password: str = Field(..., max_length=128)

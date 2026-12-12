@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Cog, Eye, EyeOff } from 'lucide-react'
 import { useAuthStore } from '../store'
 import { HAS_SERVER } from '../services/api'
+import DemoButtons from '../components/DemoButtons'
 
 function Brand() { return <Link to="/" className="app-brand"><span className="app-brand-mark"><Cog size={21} strokeWidth={1.8} /></span><strong>EngineLab<span> AI</span></strong></Link> }
 
@@ -93,7 +94,11 @@ export default function Login() {
             <button type="submit" className="studio-button" disabled={isLoading}>{isLoading ? 'Đang đăng nhập…' : 'Đăng nhập'}<ArrowRight size={17} /></button>
           </form>
           <p className="studio-auth-signup">{HAS_SERVER ? <Link to="/forgot-password" state={{ username: username.trim() }}>Quên mật khẩu?</Link> : 'Quên mật khẩu? Nhờ giáo viên chủ nhiệm hoặc quản trị viên của trường hỗ trợ.'}</p>
-          <p className="studio-auth-signup">Chưa có tài khoản? <Link to="/register">Đăng ký</Link> · <Link to="/guide">Hướng dẫn sử dụng</Link></p>
+          <p className="studio-auth-signup">Chưa có tài khoản? <Link to="/register">Đăng kí</Link> · <Link to="/guide">Hướng dẫn sử dụng</Link></p>
+          <div className="mt-5 border-t border-slate-200 pt-4">
+            <p className="mb-2 text-sm font-semibold text-slate-700">Hoặc dùng thử, không cần đăng kí</p>
+            <DemoButtons compact />
+          </div>
         </div>
       </section>
     </main>

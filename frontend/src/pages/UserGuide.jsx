@@ -3,15 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { COMMON_TOPICS, FAQ, GUIDE_ROLES, GUIDE_TASKS, QUICK_START } from '../data/userGuide'
 import { useAuthStore } from '../store'
+import DemoButtons from '../components/DemoButtons'
 import { isStaffRole } from '../utils/roles'
 
 const normalise = (text = '') => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
 const matches = (topic, query) => !query || normalise([topic.title, ...topic.steps].join(' ')).includes(query)
 
 function TopicCard({ topic, number, signedIn }) {
-  // Pages behind sign-in are still worth naming to a visitor, who is sent to sign in first
-  // and someone already signed in has no use for the sign-up page
-  const target = !topic.to || (signedIn && topic.to === '/register') ? null : !signedIn && topic.to !== '/register' ? '/login' : topic.to
+  // Pages behind sign-in are still worth naming to a visitor: the link says it needs an account,
+  // and the sign-in page returns to that page afterwards. Someone signed in has no use for the sign-up page.
+  const target = !topic.to || (signedIn && topic.to === '/register') ? null : topic.to
+  const guestNeedsAccount = !signedIn && target && target !== '/register'
   return (
     <article id={topic.id} className="flex scroll-mt-24 flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <h3 className="flex items-start gap-2.5 text-base font-bold text-slate-950">
@@ -22,8 +24,12 @@ function TopicCard({ topic, number, signedIn }) {
         {topic.steps.map((step) => <li key={step}>{step}</li>)}
       </ol>
       {target && (
-        <Link to={target} className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-md border border-blue-700 px-3 py-1.5 text-sm font-semibold text-blue-800 hover:bg-blue-50">
-          {topic.linkLabel} <span aria-hidden="true">→</span>
+        <Link
+          to={guestNeedsAccount ? '/login' : target}
+          state={guestNeedsAccount ? { from: target } : undefined}
+          className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-md border border-blue-700 px-3 py-1.5 text-sm font-semibold text-blue-800 hover:bg-blue-50"
+        >
+          {topic.linkLabel}{guestNeedsAccount && <span className="font-normal text-slate-500">(cần đăng nhập)</span>} <span aria-hidden="true">→</span>
         </Link>
       )}
     </article>
@@ -79,6 +85,15 @@ export default function UserGuide() {
           />
         </label>
       </div>
+
+      {!isAuthenticated && (
+        <aside className="mt-5 flex flex-col gap-3 rounded-lg border border-orange-200 bg-orange-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-6 text-slate-800">
+            Hướng dẫn này đọc được mà không cần tài khoản. Muốn bấm thử từng bước? Mở tài khoản dùng thử, không cần đăng kí.
+          </p>
+          <DemoButtons compact className="shrink-0" />
+        </aside>
+      )}
 
       {!search && (
         <section aria-labelledby="quick-start" className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4">

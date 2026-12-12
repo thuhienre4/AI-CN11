@@ -27,7 +27,7 @@ export const GUIDE_TASKS = {
       to: '/register',
       linkLabel: 'Đăng kí',
       steps: [
-        'Bấm “Đăng kí”, chọn vai trò Học sinh, nhập họ tên và lớp (ví dụ 11A1) hoặc Mã lớp do giáo viên cung cấp.',
+        'Bấm “Đăng kí”, chọn vai trò Học sinh, nhập họ tên và Mã lớp do giáo viên cung cấp. Chưa có mã thì bấm “Tự nhập lớp và trường”.',
         'Mật khẩu cần ít nhất 8 kí tự, có cả chữ và số, không chứa tên đăng nhập.',
         'Nếu thấy dòng “Giáo viên chưa xác nhận bạn thuộc lớp này”, em vẫn học bình thường; kết quả hiện với giáo viên sau khi được xác nhận.',
       ],

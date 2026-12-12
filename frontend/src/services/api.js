@@ -68,6 +68,8 @@ export const authAPI = {
   googleConfig: () => api.get('/api/auth/google-config'),
   publicSchools: () => api.get('/api/auth/schools'),
   login: (data) => api.post('/api/auth/login', data),
+  // A try-it account of the visitor's own, signed in at once
+  startDemo: (role) => api.post('/api/auth/demo', { role }),
   getMe: () => api.get('/api/auth/me'),
   changePassword: (data) => api.post('/api/auth/change-password', data),
   logoutEverywhere: () => api.post('/api/auth/logout-all'),

@@ -137,6 +137,30 @@ export const useAuthStore = create((set, get) => ({
   isLoading: false,
   error: null,
 
+  // "Dùng thử không cần đăng kí": a fresh account of the visitor's own, removed after a few hours
+  startDemo: async (role = 'student') => {
+    set({ isLoading: true, error: null })
+    try {
+      if (!HAS_SERVER) {
+        const result = await loginOfflineDemoUser(`dungthu-${Date.now().toString(36)}`, crypto.randomUUID(), role)
+        if (!result.success) throw new Error(result.error)
+        set({ user: { ...result.user, full_name: role === 'teacher' ? 'Giáo viên dùng thử' : 'Học sinh dùng thử', demo: true }, token: result.access_token, isAuthenticated: true, isLoading: false })
+        return { success: true, role: result.user.role }
+      }
+      const { data } = await authAPI.startDemo(role)
+      const safeUser = { ...data.user, role: normalizeRole(data.user.role), demo: true }
+      localStorage.setItem('token', data.access_token)
+      localStorage.setItem(LOCAL_CURRENT_USER_KEY, JSON.stringify(safeUser))
+      set({ user: safeUser, token: data.access_token, isAuthenticated: true, isLoading: false })
+      return { success: true, role: safeUser.role }
+    } catch (error) {
+      const detail = error.response?.data?.detail
+      const message = typeof detail === 'string' ? detail : error.message || 'Chưa mở được tài khoản dùng thử. Thử lại sau ít phút.'
+      set({ error: message, isLoading: false })
+      return { success: false, error: message }
+    }
+  },
+
   login: async (username, password, role = 'student') => {
     set({ isLoading: true, error: null })
     try {

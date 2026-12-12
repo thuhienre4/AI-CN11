@@ -32,7 +32,7 @@ const roles = [
 const highlights = [
   { icon: BookOpenCheck, title: 'Học liệu tích hợp', text: 'Bài học, quiz và mô phỏng trực quan.' },
   { icon: Sparkles, title: 'Trợ giảng AI', text: 'Hỗ trợ giải đáp trong suốt hành trình học.' },
-  { icon: ShieldCheck, title: 'Tiến độ bảo mật', text: 'Dữ liệu học tập được lưu riêng cho bạn.' },
+  { icon: ShieldCheck, title: 'Tiến độ được lưu riêng', text: 'Chỉ bạn và giáo viên lớp mình xem được kết quả học tập.' },
 ]
 
 const Brand = () => (
@@ -56,6 +56,9 @@ export default function Register() {
   const navigate = useNavigate()
   const { register, isLoading, error } = useAuthStore()
   const [showPassword, setShowPassword] = useState(false)
+  // A student joins with the teacher's class code, or types the class and school when there is no code yet
+  const [noClassCode, setNoClassCode] = useState(false)
+  const [agreed, setAgreed] = useState(false)
   // A teacher is verified by the school's invite code, or by signing in with a Google account the school listed
   const [verifyBy, setVerifyBy] = useState('invite')
   const [google, setGoogle] = useState({ enabled: false, client_id: null })
@@ -134,6 +137,11 @@ export default function Register() {
       return
     }
 
+    if (!agreed) {
+      toast.error('Hãy đọc và đồng ý với Điều khoản sử dụng và Chính sách bảo mật')
+      return
+    }
+
     if (formData.role === 'student' && !formData.student_class.trim() && !formData.class_code.trim()) {
       toast.error('Học sinh cần nhập lớp hoặc mã lớp')
       return
@@ -207,7 +215,7 @@ export default function Register() {
           <Link to="/login" className="register-back"><ArrowLeft aria-hidden="true" /> Quay lại đăng nhập</Link>
 
           <div className="register-heading">
-            <span>BƯỚC 1/1 · THIẾT LẬP TÀI KHOẢN</span>
+            <span>THIẾT LẬP TÀI KHOẢN</span>
             <h2>Tạo tài khoản của bạn</h2>
             <p>Chỉ mất khoảng một phút để bắt đầu trải nghiệm.</p>
           </div>
@@ -224,6 +232,7 @@ export default function Register() {
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    aria-label={`Vai trò ${role.title}: ${role.subtitle}`}
                     className={active ? 'active' : ''}
                     onClick={() => chooseRole(role.value)}
                   >
@@ -253,29 +262,46 @@ export default function Register() {
 
               {formData.role === 'student' ? (
                 <>
-                  <Field icon={School} label="Mã lớp" hint="giáo viên cung cấp">
-                    <input
-                      type="text"
-                      name="class_code"
-                      value={formData.class_code}
-                      onChange={handleChange}
-                      placeholder="VD: K7M2QX9T"
-                      autoComplete="off"
-                      maxLength={16}
-                    />
-                  </Field>
-                  <Field icon={School} label="Lớp" hint="nếu chưa có mã">
-                    <input
-                      type="text"
-                      name="student_class"
-                      value={formData.student_class}
-                      onChange={handleChange}
-                      placeholder="VD: 11A1"
-                      autoComplete="organization"
-                      disabled={Boolean(formData.class_code.trim())}
-                    />
-                  </Field>
-                  {!formData.class_code.trim() && schools.length > 0 && (
+                  {noClassCode ? (
+                    <Field icon={School} label="Lớp" hint="giáo viên sẽ xác nhận">
+                      <input
+                        type="text"
+                        name="student_class"
+                        value={formData.student_class}
+                        onChange={handleChange}
+                        placeholder="VD: 11A1"
+                        autoComplete="organization"
+                        required
+                      />
+                    </Field>
+                  ) : (
+                    <Field icon={School} label="Mã lớp" hint="giáo viên cung cấp">
+                      <input
+                        type="text"
+                        name="class_code"
+                        value={formData.class_code}
+                        onChange={handleChange}
+                        placeholder="VD: K7M2QX9T"
+                        autoComplete="off"
+                        maxLength={16}
+                        required
+                      />
+                    </Field>
+                  )}
+                  <p className="register-password-hint" style={{ gridColumn: '1 / -1' }}>
+                    {noClassCode ? 'Đã có mã lớp? ' : 'Chưa có mã lớp? '}
+                    <button
+                      type="button"
+                      className="font-semibold underline"
+                      onClick={() => {
+                        setNoClassCode((current) => !current)
+                        setFormData((current) => ({ ...current, class_code: '', student_class: '' }))
+                      }}
+                    >
+                      {noClassCode ? 'Nhập mã lớp' : 'Tự nhập lớp và trường'}
+                    </button>
+                  </p>
+                  {noClassCode && schools.length > 0 && (
                     <Field icon={School} label="Trường" hint="khi tự nhập lớp">
                       <select name="school_id" value={formData.school_id} onChange={handleChange}>
                         <option value="">Chọn trường của em</option>
@@ -338,7 +364,7 @@ export default function Register() {
             )}
 
             <div className="register-form-row">
-              <Field icon={AtSign} label="Tên đăng nhập" hint="tối thiểu 3 ký tự">
+              <Field icon={AtSign} label="Tên đăng nhập" hint="tối thiểu 3 kí tự">
                 <input
                   type="text"
                   name="username"
@@ -364,7 +390,7 @@ export default function Register() {
               </Field>
             </div>
 
-            <Field icon={LockKeyhole} label="Mật khẩu" hint="tối thiểu 8 ký tự">
+            <Field icon={LockKeyhole} label="Mật khẩu" hint="tối thiểu 8 kí tự">
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="password"
@@ -390,7 +416,20 @@ export default function Register() {
             </div>
             <p className="register-password-hint">{PASSWORD_HINT}</p>
 
-            <button type="submit" disabled={isLoading} className="register-submit">
+            <label className="register-password-hint" style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
+              <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required style={{ marginTop: '0.3rem' }} />
+              <span>
+                Tôi đồng ý với <Link to="/dieu-khoan" target="_blank" className="underline">Điều khoản sử dụng</Link> và <Link to="/chinh-sach-bao-mat" target="_blank" className="underline">Chính sách bảo mật</Link>.
+                {formData.role === 'student' && ' Nếu em dưới 16 tuổi, cha mẹ hoặc người giám hộ đã đồng ý cho em đăng kí.'}
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="register-submit"
+              aria-label={`Tạo tài khoản ${selectedRole.title}`}
+            >
               <span>{isLoading ? 'Đang tạo tài khoản...' : `Tạo tài khoản ${selectedRole.shortTitle.toLowerCase()}`}</span>
               {!isLoading && <ArrowRight aria-hidden="true" />}
             </button>
