@@ -57,6 +57,7 @@ const AccountSettings = lazyPage(() => import('./pages/AccountSettings'))
 const GameRoomJoin = lazyPage(() => import('./pages/GameRoomJoin'))
 const PracticeBank = lazyPage(() => import('./pages/PracticeBank'))
 const ProjectionPractice = lazyPage(() => import('./pages/ProjectionPractice'))
+const DrawingPractice = lazyPage(() => import('./pages/DrawingPractice'))
 const AvatarStudio = lazyPage(() => import('./pages/AvatarStudio'))
 const MechanicalWorkshop = lazyPage(() => import('./pages/MechanicalWorkshop'))
 const GameDemo = lazyPage(() => import('./pages/GameDemo'))
@@ -360,6 +361,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/drawing-practice" element={<ProtectedRoute><DrawingPractice /></ProtectedRoute>} />
           <Route
             path="/projection-practice"
             element={

@@ -31,6 +31,10 @@ const privatePageSeo = {
     title: 'Lớp học Công nghệ THPT - EngineLab',
     description: 'Quản lý thông báo, nhiệm vụ, bài nộp và phản hồi trong lớp học Công nghệ THPT.',
   },
+  '/drawing-practice': {
+    title: 'Xưởng thực hành bản vẽ kĩ thuật - EngineLab',
+    description: 'Vẽ hình chiếu, hình cắt, đọc và sửa bản vẽ, bài vẽ trên giấy theo Công nghệ 10.',
+  },
   '/projection-practice': {
     title: 'Luyện tập hình chiếu - EngineLab Công nghệ',
     description: 'Công cụ luyện tập hình chiếu và đọc bản vẽ kĩ thuật trong môn Công nghệ.',

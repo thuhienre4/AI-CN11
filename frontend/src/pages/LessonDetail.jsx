@@ -11,6 +11,7 @@ import { useLearningSession } from '../hooks/useLearningSession'
 import { canActAsTeacher } from '../utils/roles'
 import { lessonReading } from '../utils/lessonReading'
 import LessonSelfAssessment from '../components/assessment/LessonSelfAssessment'
+import DeepLesson from '../components/DeepLesson'
 
 function InteractiveLearning({ activity }) {
   const [openCard, setOpenCard] = useState(null)
@@ -394,6 +395,8 @@ export default function LessonDetail() {
               </div>
             )}
           </section>
+
+          <DeepLesson lesson={lesson} />
 
           <LessonSelfAssessment lessonId={Number(lessonId)} objectives={reading.points} />
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BOOKS, CHAPTER_EXAM, bankExam, blueprintSummary, sampleExam, scoreChapterExam } from '../data/chapterExams'
+import { GRADE10_SCOPES, TESTS_PER_SCOPE, buildGrade10Test } from '../data/grade10ExamSets'
 import { LEVELS, allThptQuestions } from '../data/thptQuestionBank'
 import { useAuthStore } from '../store'
 import { canActAsTeacher } from '../utils/roles'
@@ -65,8 +66,13 @@ function Tag({ children, show }) {
 export default function ChapterExam() {
   const user = useAuthStore((state) => state.user)
   const teacher = canActAsTeacher(user)
-  const [grade, setGrade] = useState(11)
-  const [source, setSource] = useState('sample')
+  const [params] = useSearchParams()
+  const linkedGrade = GRADES.find((value) => value === Number(params.get('grade'))) || 11
+  const linkedScope = linkedGrade === 10 ? GRADE10_SCOPES.find((item) => item.id === params.get('scope'))?.id : null
+  const [grade, setGrade] = useState(linkedGrade)
+  const [source, setSource] = useState(linkedScope ? 'set' : 'sample')
+  const [scope, setScope] = useState(linkedScope || 'I')
+  const [testNumber, setTestNumber] = useState(1)
   const [seed, setSeed] = useState(() => Date.now())
   const [answers, setAnswers] = useState({ choice: {}, truth: {}, essay: {} })
   const [submitted, setSubmitted] = useState(false)
@@ -74,13 +80,24 @@ export default function ChapterExam() {
   const [showKey, setShowKey] = useState(false)
 
   const exam = useMemo(
-    () => (source === 'bank' ? bankExam(grade, allThptQuestions(), seed) : sampleExam(grade)),
-    [grade, source, seed],
+    () => {
+      if (source === 'set') return buildGrade10Test(scope, testNumber)
+      return source === 'bank' ? bankExam(grade, allThptQuestions(), seed) : sampleExam(grade)
+    },
+    [grade, source, seed, scope, testNumber],
   )
+  const scopeInfo = GRADE10_SCOPES.find((item) => item.id === scope)
+  const chapterTest = source === 'set' && scope !== 'year'
 
   const reset = (next = {}) => {
-    if (next.grade) setGrade(next.grade)
+    if (next.grade) {
+      setGrade(next.grade)
+      // The numbered tests exist for grade 10 only
+      if (next.grade !== 10 && source === 'set') setSource('sample')
+    }
     if (next.source) setSource(next.source)
+    if (next.scope) setScope(next.scope)
+    if (next.testNumber) setTestNumber(next.testNumber)
     setSeed(Date.now())
     setAnswers({ choice: {}, truth: {}, essay: {} })
     setSubmitted(false)
@@ -92,7 +109,7 @@ export default function ChapterExam() {
     if (submitted) return undefined
     const timer = setInterval(() => setSecondsLeft((left) => Math.max(left - 1, 0)), 1000)
     return () => clearInterval(timer)
-  }, [submitted, seed, grade, source])
+  }, [submitted, seed, grade, source, scope, testNumber])
 
   useEffect(() => {
     if (secondsLeft === 0) setSubmitted(true)
@@ -105,7 +122,7 @@ export default function ChapterExam() {
     <div className="page-container">
       <header className="mb-4 print:mb-2">
         <p className="muted-label">Kiểm tra theo ma trận đề</p>
-        <h1 className="mt-1 text-2xl font-black text-slate-950">Đề kiểm tra cuối năm theo chương – lớp {grade}</h1>
+        <h1 className="mt-1 text-2xl font-black text-slate-950">{chapterTest ? `Đề kiểm tra ${scopeInfo.label}. ${scopeInfo.title} – lớp 10` : `Đề kiểm tra cuối năm theo chương – lớp ${grade}`}{source === 'set' && ` – Đề số ${testNumber}`}</h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-600 print:hidden">
           Cấu trúc theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm 7 điểm, tự luận 3 điểm; tỉ lệ Biết 40% – Hiểu 30% – Vận dụng 30%.
           Đề mẫu do EngineLab soạn với hỗ trợ của AI, chưa được tổ chuyên môn duyệt; dùng để luyện tập, không dùng để lấy điểm chính thức.
@@ -120,6 +137,9 @@ export default function ChapterExam() {
         </div>
         <button type="button" className={source === 'sample' ? 'primary-button' : 'secondary-button'} onClick={() => reset({ source: 'sample' })}>Đề mẫu</button>
         <button type="button" className={source === 'bank' ? 'primary-button' : 'secondary-button'} onClick={() => reset({ source: 'bank' })}>Đề mới (Phần I từ ngân hàng)</button>
+        {grade === 10 && (
+          <button type="button" className={source === 'set' ? 'primary-button' : 'secondary-button'} onClick={() => reset({ source: 'set' })}>Bộ đề theo chương</button>
+        )}
         {teacher && (
           <>
             <button type="button" className="secondary-button" onClick={() => setShowKey((value) => !value)}>{showKey ? 'Ẩn đáp án' : 'Xem đáp án'}</button>
@@ -128,11 +148,32 @@ export default function ChapterExam() {
         )}
       </div>
 
-      <section className="mb-6 print:hidden"><Blueprint grade={grade} /></section>
+      {source === 'set' && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 print:hidden">
+          <div className="studio-tabs" role="group" aria-label="Chọn phạm vi đề">
+            {GRADE10_SCOPES.map((item) => (
+              <button key={item.id} type="button" aria-pressed={scope === item.id} title={`${item.title} (${item.lessons})`} onClick={() => reset({ scope: item.id, testNumber: 1 })}>{item.label}</button>
+            ))}
+          </div>
+          <div className="studio-tabs" role="group" aria-label="Chọn đề số">
+            {Array.from({ length: TESTS_PER_SCOPE }, (_, index) => index + 1).map((value) => (
+              <button key={value} type="button" aria-pressed={testNumber === value} onClick={() => reset({ testNumber: value })}>Đề {value}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {chapterTest ? (
+        <p className="mb-6 rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 print:hidden">
+          Phạm vi: {scopeInfo.lessons}. Cấu trúc: 12 câu nhiều lựa chọn (10 Biết, 2 Hiểu), 4 câu đúng – sai (6 ý Biết, 10 ý Hiểu), 2 câu tự luận (Vận dụng); 45 phút.
+        </p>
+      ) : (
+        <section className="mb-6 print:hidden"><Blueprint grade={grade} /></section>
+      )}
 
       <div className="sticky top-20 z-20 mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-sm print:hidden">
         <p className="min-w-0 flex-1 text-sm text-slate-600">
-          {source === 'bank' ? 'Phần I lấy ngẫu nhiên từ ngân hàng theo đúng số câu và mức độ của từng chương; Phần II, III giữ như đề mẫu.' : 'Đề mẫu theo ma trận.'}
+          {source === 'set' ? 'Đề cố định: cả lớp chọn cùng số đề sẽ có cùng câu hỏi.' : source === 'bank' ? 'Phần I lấy ngẫu nhiên từ ngân hàng theo đúng số câu và mức độ của từng chương; Phần II, III giữ như đề mẫu.' : 'Đề mẫu theo ma trận.'}
         </p>
         {result ? (
           <p className="text-lg font-black text-slate-950">Trắc nghiệm: {points(result.objective)} / 7 điểm</p>

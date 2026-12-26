@@ -487,3 +487,82 @@ test('the VR electrical lab: a safe procedure lights the stair lamp from both sw
   await expect(page.getByText('✓ Đạt · 90/100 điểm')).toBeVisible()
   await expect(page.getByText(/Còn thiếu/).last()).toBeVisible()
 })
+
+test('a grade 10 student reads an in-depth lesson, practises and takes a numbered chapter test', async ({ page, request }) => {
+  const username = `k10${run}`
+  const created = await request.post(`${API}/api/auth/register`, {
+    data: { username, email: `${username}@example.com`, full_name: 'Học sinh khối 10', password: PASSWORD, role: 'student' },
+  })
+  expect(created.ok()).toBe(true)
+  await login(page, username)
+
+  await page.goto('/lessons/100202')
+  await expect(page.getByRole('heading', { name: 'Bài giảng chuyên sâu' })).toBeVisible()
+  await page.getByText('Xem lời giải').click()
+  await expect(page.getByText('Hình chiếu cạnh thể hiện rõ hình dạng rãnh nhất.')).toBeVisible()
+  const practice = page.locator('section', { has: page.getByRole('heading', { name: /Luyện tập theo bài \(8 câu\)/ }) }).last()
+  await practice.getByRole('radio').first().check()
+  await expect(practice.getByRole('status')).toContainText('Đã làm 1/8')
+
+  await practice.getByRole('link', { name: 'Làm đề Chương II' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chương II. Vẽ kĩ thuật – lớp 10 – Đề số 1')
+  await page.getByRole('button', { name: 'Đề 3' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Đề số 3')
+  await page.getByRole('button', { name: 'Nộp bài' }).click()
+  await expect(page.getByText(/Trắc nghiệm: 0 \/ 7 điểm/)).toBeVisible()
+  await page.getByRole('button', { name: 'Lớp 11', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Bộ đề theo chương' })).toHaveCount(0)
+})
+
+test('a student draws, reads and measures in the drawing workshop', async ({ page, request }) => {
+  const username = `ve${run}`
+  const created = await request.post(`${API}/api/auth/register`, {
+    data: { username, email: `${username}@example.com`, full_name: 'Học sinh vẽ', password: PASSWORD, role: 'student' },
+  })
+  expect(created.ok()).toBe(true)
+  await login(page, username)
+
+  await page.goto('/lessons/100202')
+  await page.getByRole('link', { name: 'Luyện trên máy' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Xưởng thực hành bản vẽ kĩ thuật')
+
+  // The L block: base 50 × 10, upright 20 × 40, width 30.
+  const stroke = async (view, ...points) => {
+    for (const [from, to] of points) {
+      await page.getByRole('button', { name: `${view}: điểm ${from}`, exact: true }).click()
+      await page.getByRole('button', { name: `${view}: điểm ${to}`, exact: true }).click()
+    }
+  }
+  await stroke('Hình chiếu đứng', ['0, 0', '5, 0'], ['5, 0', '5, 1'], ['5, 1', '2, 1'], ['2, 1', '2, 4'], ['2, 4', '0, 4'], ['0, 4', '0, 0'])
+  await stroke('Hình chiếu bằng', ['0, 0', '5, 0'], ['5, 0', '5, 3'], ['5, 3', '0, 3'], ['0, 3', '0, 0'], ['2, 0', '2, 3'])
+  await stroke('Hình chiếu cạnh', ['0, 0', '3, 0'], ['3, 0', '3, 4'], ['3, 4', '0, 4'], ['0, 4', '0, 0'], ['0, 1', '3, 1'])
+  const status = page.getByRole('status').filter({ hasText: /đúng|chính xác/i })
+  await page.getByRole('button', { name: 'Kiểm tra' }).click()
+  await expect(status).toContainText('Hình chiếu cạnh: sai loại nét 3 đoạn')
+  await page.getByRole('button', { name: 'Nét đứt' }).click()
+  await stroke('Hình chiếu cạnh', ['0, 1', '3, 1'])
+  await page.getByRole('button', { name: 'Kiểm tra' }).click()
+  await expect(status).toContainText('Chính xác!')
+  await expect(page.getByRole('button', { name: /Khối chữ L/ })).toContainText('✓')
+
+  await page.getByRole('button', { name: 'Vẽ hình cắt' }).click()
+  await page.getByRole('button', { name: 'Gạch vật liệu' }).click()
+  await page.getByRole('button', { name: 'Ô cột 1, hàng 1 từ dưới lên' }).click()
+  await page.getByRole('button', { name: 'Kiểm tra' }).click()
+  await expect(status).toContainText('Gạch vật liệu: thiếu 7 ô')
+
+  await page.getByRole('button', { name: 'Đọc bản vẽ' }).click()
+  await page.getByRole('button', { name: 'Vật thể B' }).click()
+  await expect(status).toContainText('Đúng. Khối chữ L')
+
+  await page.getByRole('button', { name: 'Tính toán bản vẽ' }).click()
+  await page.getByLabel(/\?$/).fill('0,1')
+  await page.getByRole('button', { name: 'Kiểm tra' }).click()
+  await expect(status).toContainText('Chưa đúng.')
+
+  await page.goto('/drawing-practice?tab=paper&lesson=13')
+  await expect(page.getByRole('heading', { name: 'Vẽ trục có ren ngoài' })).toBeVisible()
+  await page.getByRole('button', { name: 'Đánh dấu đã làm' }).first().click()
+  await page.reload()
+  await expect(page.getByText('đã làm ✓')).toHaveCount(1)
+})

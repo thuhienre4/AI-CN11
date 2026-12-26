@@ -1,3 +1,4 @@
+import { grade10ExtraQuestions } from './grade10ExtraQuestions'
 import { grade10Questions, grade10TrueFalse } from './thptBank10'
 import { grade11Questions, grade11TrueFalse } from './thptBank11'
 import { grade12Questions, grade12TrueFalse } from './thptBank12'
@@ -14,7 +15,11 @@ export const COMPETENCIES = {
 const DIFFICULTY = { B: 'easy', H: 'medium', V: 'hard' }
 const OPTION_ID_BASE = 30000000
 
-const banks = { 10: grade10Questions, 11: grade11Questions, 12: grade12Questions }
+// Extra questions go after the first two of a lesson: those two keep their place in saved quiz results
+const fullGrade10 = Object.fromEntries(Object.entries(grade10Questions).map(([lesson, questions]) =>
+  [lesson, [...questions, ...(grade10ExtraQuestions[lesson] || [])]]))
+
+const banks = { 10: fullGrade10, 11: grade11Questions, 12: grade12Questions }
 const clusters = { 10: grade10TrueFalse, 11: grade11TrueFalse, 12: grade12TrueFalse }
 
 // The format of the graduation exam from 2025 (Quyết định 764/QĐ-BGDĐT): 50 minutes, 24 single-choice
