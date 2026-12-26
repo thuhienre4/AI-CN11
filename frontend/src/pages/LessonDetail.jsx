@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CAREER_LESSONS } from '../data/careerGames'
 import { Link, useParams } from 'react-router-dom'
+import { SHOW_MATERIALS } from '../data/features'
 import { materialsForLesson } from '../data/lessonMaterials'
 import toast from 'react-hot-toast'
 import { lessonsAPI } from '../services/api'
@@ -319,7 +320,7 @@ export default function LessonDetail() {
     ? `/game-rooms?grade=${lesson?.grade_level || ''}&lesson=${lessonNumber}`
     : '/game-rooms/join'
   const usesEngineLabels = lesson?.flow === 'engine'
-  const lessonFiles = materialsForLesson(lesson)
+  const lessonFiles = SHOW_MATERIALS ? materialsForLesson(lesson) : []
   const reading = lessonReading(lesson)
 
   return (
@@ -469,6 +470,7 @@ export default function LessonDetail() {
             </div>
           </section>
 
+          {SHOW_MATERIALS && (
           <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-5">
             <h3 className="font-bold text-emerald-950">Tài liệu của bài</h3>
             {lessonFiles.length ? (
@@ -491,6 +493,7 @@ export default function LessonDetail() {
             )}
             <Link to={`/materials?grade=${lesson?.grade_level || 11}`} className="mt-3 inline-block text-sm font-semibold text-emerald-800 hover:underline">Mở thư viện tài liệu →</Link>
           </section>
+          )}
 
           <section className="rounded-lg border border-blue-200 bg-blue-50 p-5">
             <h3 className="font-bold text-blue-950">Cách học gợi ý</h3>

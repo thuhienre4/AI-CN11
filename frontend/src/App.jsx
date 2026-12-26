@@ -1,6 +1,7 @@
 import { Component, Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
+import { SHOW_MATERIALS } from './data/features'
 import { useAuthStore } from './store'
 
 // Pages
@@ -52,7 +53,7 @@ const ChapterTests = lazyPage(() => import('./pages/ChapterTests'))
 const ChapterGame = lazyPage(() => import('./pages/ChapterGame'))
 const Classroom = lazyPage(() => import('./pages/Classroom'))
 const GameRoomStudio = lazyPage(() => import('./pages/GameRoomStudio'))
-const MaterialsLibrary = lazyPage(() => import('./pages/MaterialsLibrary'))
+const MaterialsLibrary = SHOW_MATERIALS ? lazyPage(() => import('./pages/MaterialsLibrary')) : null
 const AccountSettings = lazyPage(() => import('./pages/AccountSettings'))
 const GameRoomJoin = lazyPage(() => import('./pages/GameRoomJoin'))
 const PracticeBank = lazyPage(() => import('./pages/PracticeBank'))
@@ -293,7 +294,7 @@ function App() {
             path="/materials"
             element={
               <ProtectedRoute>
-                <MaterialsLibrary />
+                {SHOW_MATERIALS ? <MaterialsLibrary /> : <Navigate to="/" replace />}
               </ProtectedRoute>
             }
           />

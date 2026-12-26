@@ -35,7 +35,8 @@ const GRADE_11_BY_LESSON = {
   25: ['1TcZisPWiOggPWYEo1-TkwpvHUkpdMVRo'],
 }
 
-const grade11ById = new Map(grade11SlideMaterials.map((material) => [material.external_url.match(/\/d\/([^/]+)/)[1], material]))
+// Marked pure so that the Drive links leave the build when nothing uses them (see SHOW_MATERIALS).
+const grade11ById = /* @__PURE__ */ (() => new Map(grade11SlideMaterials.map((material) => [material.external_url.match(/\/d\/([^/]+)/)[1], material])))()
 const grade11Title = (material) => `${material.title}${material.lesson_title.includes('·') ? ` (${material.lesson_title.split('·')[1].trim()})` : ''}`
 
 const kind = (material) => (material.file_type === 'application/pdf' ? 'PDF' : 'Slide')

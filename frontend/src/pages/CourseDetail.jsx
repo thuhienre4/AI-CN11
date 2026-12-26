@@ -29,6 +29,7 @@ import {
   readReferenceMaterials,
 } from '../utils/referenceMaterials'
 import { getChapterGame } from '../data/chapterGames'
+import { SHOW_MATERIALS } from '../data/features'
 
 const toArray = (value, keys = []) => {
   if (Array.isArray(value)) return value
@@ -163,7 +164,7 @@ export default function CourseDetail() {
   const [selectedMaterialFile, setSelectedMaterialFile] = useState(null)
   const [isUploadingMaterial, setIsUploadingMaterial] = useState(false)
   const chapterAssessments = getChapterAssessmentsByCourse(courseId)
-  const driveFolderUrl = Number(course?.grade_level) === 10
+  const driveFolderUrl = !SHOW_MATERIALS ? null : Number(course?.grade_level) === 10
     ? GRADE_10_DRIVE_FOLDER_URL
     : Number(course?.grade_level) === 11
       ? GRADE_11_DRIVE_FOLDER_URL
@@ -201,6 +202,7 @@ export default function CourseDetail() {
   }
 
   const loadMaterials = async () => {
+    if (!SHOW_MATERIALS) return
     try {
       setMaterials(await readReferenceMaterials())
     } catch (error) {
@@ -210,7 +212,7 @@ export default function CourseDetail() {
   }
 
   const chapterMaterials = useMemo(
-    () => [
+    () => !SHOW_MATERIALS ? [] : [
       ...getGrade10SlideMaterialsByCourse(courseId),
       ...getGrade11SlideMaterialsByCourse(courseId),
       ...getGrade12DriveMaterialsByCourse(courseId),
@@ -392,6 +394,7 @@ export default function CourseDetail() {
             </div>
           </div>
 
+          {SHOW_MATERIALS && (
           <div className="motion-card rounded-lg border border-emerald-200 bg-emerald-50 p-5">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-bold text-emerald-950">Tài liệu theo chương</h3>
@@ -512,6 +515,7 @@ export default function CourseDetail() {
               )}
             </div>
           </div>
+          )}
 
           {getChapterGame(courseId)?.rounds.length > 0 && (
             <div className="rounded-lg border border-violet-200 bg-violet-50 p-5">

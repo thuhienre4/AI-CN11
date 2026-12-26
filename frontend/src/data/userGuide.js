@@ -1,5 +1,6 @@
 // The user guide: one list of tasks per role, written with the labels the app really shows,
 // plus the topics that concern everyone. Each task links to the page where it is done.
+import { SHOW_MATERIALS } from './features'
 
 export const GUIDE_ROLES = [
   { id: 'student', label: 'Học sinh' },
@@ -39,7 +40,7 @@ export const GUIDE_TASKS = {
       linkLabel: 'Mở Tổng quan',
       steps: [
         'Ở Tổng quan, chọn khối 10, 11 hoặc 12, chọn chương rồi chọn bài.',
-        'Đọc các ý chính và mục tiêu; bài giảng, tài liệu PDF nằm ở ô “Tài liệu của bài”.',
+        SHOW_MATERIALS ? 'Đọc các ý chính và mục tiêu; bài giảng, tài liệu PDF nằm ở ô “Tài liệu của bài”.' : 'Đọc các ý chính và mục tiêu của bài.',
         'Mở các công cụ bên phải: mô phỏng 3D, trợ lí học tập, phòng quiz, kiểm tra nhanh.',
         'Học xong, bấm “Đánh dấu hoàn thành” để giáo viên và trang Tiến độ ghi nhận.',
       ],
@@ -139,12 +140,12 @@ export const GUIDE_TASKS = {
     },
     {
       id: 'classroom',
-      title: 'Thông báo, học liệu và nhiệm vụ',
+      title: SHOW_MATERIALS ? 'Thông báo, học liệu và nhiệm vụ' : 'Thông báo và nhiệm vụ',
       to: '/classroom',
       linkLabel: 'Mở Lớp học',
       steps: [
         'Bảng tin lớp: chọn lớp, viết rồi bấm “Đăng thông báo”.',
-        'Học liệu: chia sẻ tài liệu cho lớp, có thể gắn với một bài.',
+        ...(SHOW_MATERIALS ? ['Học liệu: chia sẻ tài liệu cho lớp, có thể gắn với một bài.'] : []),
         'Nhiệm vụ: bấm “Tạo nhiệm vụ nộp bài”, chọn lớp và hạn nộp; theo dõi ở “Bài đã nộp”.',
       ],
     },
@@ -180,7 +181,7 @@ export const GUIDE_TASKS = {
         'Mỗi câu ghi mức độ (Biết, Hiểu, Vận dụng) và thành phần năng lực; hãy rà soát trước khi dùng để kiểm tra lấy điểm.',
       ],
     },
-    {
+    ...(SHOW_MATERIALS ? [{
       id: 'materials',
       title: 'Thư viện tài liệu',
       to: '/materials',
@@ -189,7 +190,7 @@ export const GUIDE_TASKS = {
         'Bài giảng và tài liệu PDF của ba khối được xếp theo chương, bài; tìm theo tên bài.',
         'Mở xem trực tiếp hoặc bấm “Tải” để dùng khi không có mạng.',
       ],
-    },
+    }] : []),
     {
       id: 'ai-drafts',
       title: 'Soạn kế hoạch bài dạy và đề kiểm tra bằng AI',

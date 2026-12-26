@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { sampleCourses, sampleLessons } from '../data/courseCatalog'
+import { SHOW_MATERIALS } from '../data/features'
 import ClassReportPanel from '../components/ClassReportPanel'
 import GblExperimentPanel from '../components/GblExperimentPanel'
 import RubricEditor from '../components/assessment/RubricEditor'
@@ -338,6 +339,7 @@ export default function Classroom() {
   }
 
   const loadMaterials = async () => {
+    if (!SHOW_MATERIALS) return
     try {
       const serverMaterials = await readReferenceMaterials()
       setMaterials([...readLocalMaterials(), ...asList(serverMaterials)])
@@ -606,20 +608,22 @@ export default function Classroom() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <p className="mb-2 text-xs font-black uppercase tracking-[0.24em] text-cyan-100">Không gian lớp học</p>
-            <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-5xl">Lớp học, học liệu và bài nộp</h1>
+            <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-5xl">{SHOW_MATERIALS ? 'Lớp học, học liệu và bài nộp' : 'Lớp học, nhiệm vụ và bài nộp'}</h1>
             <p className="mt-3 max-w-3xl text-base leading-7 text-indigo-50">
               Giáo viên đăng thông báo, giao nhiệm vụ và theo dõi học sinh đã nộp hoặc chưa nộp theo từng lớp.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 text-center">
+          <div className={`grid gap-3 text-center ${SHOW_MATERIALS ? 'grid-cols-3' : 'grid-cols-2'}`}>
             <div className="motion-pop rounded-lg bg-white/15 px-4 py-3 backdrop-blur">
               <p className="text-3xl font-black">{assignments.length}</p>
               <p className="text-xs font-bold uppercase text-indigo-100">Nhiệm vụ</p>
             </div>
+            {SHOW_MATERIALS && (
             <div className="motion-pop rounded-lg bg-white/15 px-4 py-3 backdrop-blur">
               <p className="text-3xl font-black">{materials.length}</p>
               <p className="text-xs font-bold uppercase text-indigo-100">Học liệu</p>
             </div>
+            )}
             <div className="motion-pop rounded-lg bg-white/15 px-4 py-3 backdrop-blur">
               <p className="text-3xl font-black">{posts.length}</p>
               <p className="text-xs font-bold uppercase text-indigo-100">Thông báo</p>
@@ -631,7 +635,7 @@ export default function Classroom() {
       <section className="mb-6 grid gap-4 md:grid-cols-3">
         <div className="motion-card rounded-lg border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-100 p-4 text-amber-950 shadow-sm">
           <p className="text-sm font-black uppercase">Bước 1</p>
-          <p className="mt-1 text-base font-bold">Đọc thông báo và tài liệu mới của giáo viên.</p>
+          <p className="mt-1 text-base font-bold">{SHOW_MATERIALS ? 'Đọc thông báo và tài liệu mới của giáo viên.' : 'Đọc thông báo mới của giáo viên.'}</p>
         </div>
         <div className="motion-card rounded-lg border border-sky-200 bg-gradient-to-br from-sky-50 to-cyan-100 p-4 text-sky-950 shadow-sm">
           <p className="text-sm font-black uppercase">Bước 2</p>
@@ -763,7 +767,7 @@ export default function Classroom() {
               </form>
             </section>
           )}
-          {isTeacher && (
+          {SHOW_MATERIALS && isTeacher && (
             <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-6 shadow-sm">
               <h2 className="text-xl font-bold text-slate-950">Tải tài liệu tham khảo</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -853,6 +857,7 @@ export default function Classroom() {
             )}
           </section>
 
+          {SHOW_MATERIALS && (
           <section className="rounded-lg border border-emerald-200 bg-white p-6 shadow-sm">
             <div className="mb-4 flex flex-col justify-between gap-3 xl:flex-row xl:items-end">
               <div className="shrink-0">
@@ -928,6 +933,7 @@ export default function Classroom() {
               </div>
             )}
           </section>
+          )}
 
           <section className="rounded-lg border border-sky-200 bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-bold text-sky-950">Nhiệm vụ nộp bài</h2>
