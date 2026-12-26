@@ -1,9 +1,20 @@
 // The VR labs: hands-on topics built on the lessons. Only labs with a `to` can be opened today; the others are
-// shown as coming so teachers can plan, never as if they existed.
+// shown as coming so teachers can plan, never as if they existed. `headset`: also works inside a VR headset.
 export const VR_LABS = [
+  {
+    id: 'hop-chieu',
+    to: '/vr-lab/hop-chieu',
+    grade: 10,
+    lessons: 'Bài 9',
+    title: 'Hộp chiếu 3D',
+    summary: 'Chiếu vật thể lên ba mặt của hộp, mở phẳng hộp thành bản vẽ, rồi tự xếp ba hình chiếu và chọn nét khuất. Có 14 vật thể từ dễ đến khó.',
+    skills: ['Phương pháp chiếu góc thứ nhất', 'Vị trí hình chiếu', 'Nét thấy, nét khuất'],
+    minutes: 10,
+  },
   {
     id: 'den-cau-thang',
     to: '/vr-lab/den-cau-thang',
+    headset: true,
     grade: 12,
     lessons: 'Bài 10, Bài 11',
     title: 'Lắp mạch đèn cầu thang an toàn',

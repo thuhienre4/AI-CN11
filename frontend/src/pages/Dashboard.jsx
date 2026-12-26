@@ -49,7 +49,7 @@ export default function Dashboard() {
       ['/drawing-practice', DraftingCompass, 'Thực hành bản vẽ', 'Vẽ hình chiếu, hình cắt, đọc và sửa bản vẽ lớp 10.'],
       ['/projection-practice', Cuboid, 'Hình chiếu kĩ thuật', 'Rèn tư duy không gian và đọc bản vẽ.'],
       ['/game-demo', BookOpen, 'Ôn tập nhanh', 'Củng cố kiến thức qua câu hỏi tương tác.'],
-      ['/vr-lab', Glasses, 'Phòng lab VR', 'Thực hành lắp điện an toàn trong phòng ảo, dùng được với kính VR.'],
+      ['/vr-lab', Glasses, 'Phòng lab VR', 'Hộp chiếu 3D lớp 10 và lắp mạch đèn cầu thang lớp 12.'],
       ['/career', BriefcaseBusiness, 'Một ngày làm nghề', 'Nhập vai 15 nghề kĩ thuật, xử lí tình huống thật.'],
     ].map(([to, Icon, title, description]) => <Link to={to} className="studio-lab" key={to}><Icon size={23} /><h3>{title}</h3><p>{description}</p><ArrowRight size={16} /></Link>)}</div></section>
     <footer className="studio-footer"><span>EngineLab AI</span><span>Công nghệ THPT · Học tập và giảng dạy</span></footer>

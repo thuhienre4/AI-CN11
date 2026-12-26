@@ -443,6 +443,12 @@ export default function LessonDetail() {
                 <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">3D</span>
                 Mô phỏng nguyên lí
               </Link>
+              {String(lessonId) === '100202' && (
+                <Link to="/vr-lab/hop-chieu" className="primary-button w-full">
+                  <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">3D</span>
+                  Phòng lab: hộp chiếu 3D
+                </Link>
+              )}
               {['120303', '120401'].includes(String(lessonId)) && (
                 <Link to="/vr-lab/den-cau-thang" className="primary-button w-full">
                   <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">VR</span>

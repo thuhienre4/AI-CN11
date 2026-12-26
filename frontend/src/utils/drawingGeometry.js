@@ -170,7 +170,7 @@ const FACES = [
   { name: 'top', normal: [0, 0, 1], corners: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]] },
 ]
 
-function realEdge(has, from, to) {
+export function realEdge(has, from, to) {
   const axis = [0, 1, 2].find((index) => from[index] !== to[index])
   const base = from.map((value, index) => Math.min(value, to[index]))
   const [p, q] = [0, 1, 2].filter((index) => index !== axis)

@@ -35,6 +35,10 @@ const privatePageSeo = {
     title: 'Xưởng thực hành bản vẽ kĩ thuật - EngineLab',
     description: 'Vẽ hình chiếu, hình cắt, đọc và sửa bản vẽ, bài vẽ trên giấy theo Công nghệ 10.',
   },
+  '/vr-lab/hop-chieu': {
+    title: 'Phòng lab Hộp chiếu 3D - EngineLab',
+    description: 'Chiếu vật thể lên ba mặt phẳng, mở hộp thành bản vẽ và xếp ba hình chiếu theo Công nghệ 10, Bài 9.',
+  },
   '/projection-practice': {
     title: 'Luyện tập hình chiếu - EngineLab Công nghệ',
     description: 'Công cụ luyện tập hình chiếu và đọc bản vẽ kĩ thuật trong môn Công nghệ.',

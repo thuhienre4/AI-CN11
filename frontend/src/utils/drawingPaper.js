@@ -26,14 +26,31 @@ ${label(62, 260.2, 'Người vẽ')}${label(62, 268.2, 'Kiểm tra')}${label(127
 </svg>`
 }
 
-/** Prints one sheet from a hidden frame, so the page around it stays out of the print. */
-export function printPaper(style) {
+/** Prints a document from a hidden frame, so the page around it stays out of the print. */
+function printFrame(title, style, body) {
   document.getElementById('drawing-paper')?.remove()
   const frame = document.createElement('iframe')
   frame.id = 'drawing-paper'
-  frame.title = 'Giấy vẽ A4'
+  frame.title = title
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0'
   frame.onload = () => { frame.contentWindow.focus(); frame.contentWindow.print() }
-  frame.srcdoc = `<!doctype html><title>Giấy vẽ A4</title><style>@page{size:A4 portrait;margin:0}body{margin:0}svg{display:block}</style>${paperSvg(style)}`
+  frame.srcdoc = `<!doctype html><meta charset="utf-8"><title>${title}</title><style>${style}</style>${body}`
   document.body.append(frame)
 }
+
+export const printPaper = (style) => printFrame('Giấy vẽ A4', '@page{size:A4 portrait;margin:0}body{margin:0}svg{display:block}', paperSvg(style))
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`)
+
+/** The result slip a student hands in: `facts` are [label, value] pairs, `rows` follow `head`. */
+export function labSlipHtml({ title, subtitle, facts, head, rows }) {
+  const cells = (tag, list) => list.map((item) => `<${tag}>${escapeHtml(item)}</${tag}>`).join('')
+  return `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p>
+<dl>${facts.map(([name, value]) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value) || '........................'}</dd></div>`).join('')}</dl>
+<table><thead><tr>${cells('th', head)}</tr></thead><tbody>${rows.map((row) => `<tr>${cells('td', row)}</tr>`).join('')}</tbody></table>
+<p>Nhận xét của giáo viên:</p><div class="note"></div>`
+}
+
+export const printLabSlip = (slip) => printFrame(escapeHtml(slip.title),
+  '@page{size:A4 portrait;margin:20mm}body{font:12pt Arial,sans-serif;margin:0}h1{font-size:18pt;margin:0}dl{margin:8mm 0}dl div{display:flex;padding:1.5mm 0}dt{width:35mm}dd{margin:0;font-weight:bold}table{width:100%;border-collapse:collapse;margin-bottom:8mm}th,td{border:.3mm solid #000;padding:2mm 3mm;text-align:left}.note{height:35mm;border:.3mm solid #000}',
+  labSlipHtml(slip))
