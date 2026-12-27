@@ -21,35 +21,37 @@ test.beforeEach(async ({ page, request }) => {
 const recorded = (page, lab) => expect.poll(() => page.evaluate((name) => JSON.parse(localStorage.getItem('engine_lab_learning_events') || '[]')
   .some((event) => event.payload?.lab === name && event.synced_at), lab)).toBe(true)
 
-test('smart house: five systems, a mistake is explained', async ({ page }) => {
+test('technical systems: six from the textbook, a mistake is explained', async ({ page }) => {
   await page.goto('/vr-lab')
-  await page.getByRole('link', { name: /Nhà thông minh/ }).click()
-  const answers = [['Cảm biến khói', 'Chuông'], ['Cảm biến nhiệt độ', 'Điều hòa', 'Mạch hở'], ['Cảm biến mức nước', 'Máy bơm', 'Mạch kín'], ['Cảm biến chuyển động', 'Đèn', 'Mạch hở'], ['Nút hẹn giờ', 'Quạt', 'Mạch hở']]
+  await shot(page, 'labs')
+  await page.getByRole('link', { name: /Ghép hệ thống kĩ thuật/ }).click()
+  const answers = [['Đầu báo khói, báo nhiệt', 'Chuông, còi'], ['Nguồn điện, ánh sáng', 'Đèn bật'], ['Âm thanh nhỏ', 'Âm thanh to', 'Mạch hở'], ['Điện năng', 'Nhiệt năng', 'Mạch hở'], ['Trái cây', 'Sinh tố', 'Mạch hở'], ['Không khí phòng', 'Không khí mát', 'Mạch kín']]
   for (const [index, names] of answers.entries()) {
     await expect(page.getByRole('button', { name: 'Chạy thử' })).toBeDisabled()
     for (const name of names) await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
     await page.getByRole('button', { name: 'Chạy thử' }).click()
-    if (index === 1) { await expect(page.getByRole('status').filter({ hasText: 'mạch kín' })).toBeVisible(); await shot(page, 'lab-home') }
+    if (index === 3) { await expect(page.getByRole('status').filter({ hasText: 'mạch kín' })).toBeVisible(); await shot(page, 'lab-home') }
     await page.getByRole('button', { name: /Hệ thống tiếp theo|Xem kết quả/ }).click()
   }
-  await expect(page.getByRole('heading', { name: '93/100 điểm · Đạt' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '94/100 điểm · Đạt' })).toBeVisible()
   await recorded(page, 'smart-home')
 })
 
 test('cutting workshop: cut, hatch, choose the section', async ({ page }) => {
   await page.goto('/lessons/100203')
   await page.getByRole('link', { name: 'Phòng lab: Xưởng cắt vật thể' }).click()
+  const asked = ['Nét gạch dài chấm đậm', 'Hình cắt toàn bộ', 'Hình cắt một nửa']
   for (let index = 0; index < 3; index += 1) {
     const cut = page.getByRole('button', { name: 'Cắt tại đây' })
     await expect(cut).toBeDisabled()
-    await page.getByLabel('Kéo dao cắt tới giữa vật').fill('2')
+    await page.getByLabel('Kéo dao cắt tới giữa vật').fill('3')
     await page.waitForTimeout(200)
-    if (index === 0) await shot(page, 'lab-cut-1')
+    await shot(page, `lab-cut-1-${index}`)
     await cut.click()
     const cells = page.getByRole('button', { name: /^Ô cột/ })
     await cells.first().click()
     await page.getByRole('button', { name: 'Kiểm tra' }).click()
-    await expect(page.getByText(/Thiếu \d+ ô, thừa 0 ô/)).toBeVisible()
+    await expect(page.getByText(/Thiếu \d+ ô, thừa \d+ ô/)).toBeVisible()
     // Find the material by trying: every wrong cell is reported
     for (let cell = 1; cell < await cells.count(); cell += 1) await cells.nth(cell).click()
     await page.getByRole('button', { name: 'Kiểm tra' }).click()
@@ -64,29 +66,41 @@ test('cutting workshop: cut, hatch, choose the section', async ({ page }) => {
     if (index === 0) await shot(page, 'lab-cut-2')
     await page.getByRole('button', { name: 'Tiếp tục' }).click()
     await page.getByRole('button', { name: 'Hình A' }).click()
-    if (index === 0) await shot(page, 'lab-cut-3')
+    await page.getByRole('button', { name: asked[index], exact: true }).click()
+    await shot(page, `lab-cut-3-${index}`)
     await page.getByRole('button', { name: /Vật tiếp theo|Xem kết quả/ }).click()
   }
   await expect(page.getByRole('heading', { name: /\/100 điểm/ })).toBeVisible()
   await recorded(page, 'cut-workshop')
 })
 
-test('bookshelf test: a weak shelf fails, a better one passes', async ({ page }) => {
+test('water filter: fine layers on top clog, coarse on top passes', async ({ page }) => {
   await page.goto('/vr-lab/gia-sach')
-  await page.getByRole('button', { name: /^Thử tải/ }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Kệ' })).toBeVisible()
-  await shot(page, 'lab-shelf-1')
-  for (const [wood, thickness, supports] of [['Gỗ dán', '9', '3'], ['Gỗ MDF', '12', '4'], ['Gỗ dán', '9', '4']]) {
-    await page.getByRole('button', { name: wood }).click()
-    await page.getByRole('group', { name: 'Độ dày (mm)' }).getByRole('button', { name: thickness, exact: true }).click()
-    await page.getByRole('group', { name: 'Thanh đỡ' }).getByRole('button', { name: supports, exact: true }).click()
-    await page.getByRole('button', { name: /^Thử tải/ }).click()
-    await expect(page.getByText('Đạt cả ba tiêu chí.')).toBeVisible()
-    await shot(page, 'lab-shelf-2')
-    await page.getByRole('button', { name: /Kệ tiếp theo|Xem kết quả/ }).click()
+  await expect(page).toHaveURL(/\/vr-lab\/loc-nuoc$/)
+  const add = async (names) => { for (const name of names) await page.getByRole('group', { name: 'Thêm lớp lọc' }).getByRole('button', { name: new RegExp(`^${name}`) }).click() }
+  const test = page.getByRole('button', { name: /^Thử nghiệm/ })
+  await add(['Than hoạt tính', 'Cát vàng'])
+  await test.click()
+  await expect(page.getByRole('status').filter({ hasText: /tắc|đục/ })).toBeVisible()
+  await shot(page, 'lab-filter-1')
+  await page.getByRole('button', { name: 'Bỏ lớp 1: Than hoạt tính' }).click()
+  for (const [names, answer] of [[['Cát thạch anh'], 'Điều chỉnh thiết kế'], [['Sỏi', 'Cát vàng', 'Cát thạch anh', 'Than hoạt tính'], 'Bình có chi phí thấp hơn'], [['Cát vàng', 'Cát mangan', 'Cát thạch anh', 'Than hoạt tính'], 'Lập hồ sơ kĩ thuật']]) {
+    await add(names)
+    await test.click()
+    await expect(page.getByText('Đạt mọi yêu cầu.')).toBeVisible()
+    await page.getByRole('button', { name: new RegExp(`^${answer}`) }).click()
+    await shot(page, 'lab-filter-2')
+    await page.getByRole('button', { name: /Nguồn nước tiếp theo|Xem kết quả/ }).click()
   }
-  await expect(page.getByRole('heading', { name: '93/100 điểm · Đạt' })).toBeVisible()
-  await recorded(page, 'shelf-test')
+  await expect(page.getByRole('heading', { name: '95/100 điểm · Đạt' })).toBeVisible()
+  await recorded(page, 'water-filter')
+  await page.setViewportSize({ width: 390, height: 800 })
+  for (const lab of ['loc-nuoc', 'nha-thong-minh', 'cat-vat-the']) {
+    await page.goto(`/vr-lab/${lab}`)
+    await page.waitForTimeout(800)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    await shot(page, `lp-${lab}`)
+  }
 })
 
 test('a lesson without a device model has no 3D page', async ({ page }) => {

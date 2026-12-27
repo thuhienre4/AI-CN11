@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { LabDots, LabHeader, LabNotice, LabQuestion, LabResult } from '../components/lab/LabParts'
-import { LINES, NUT_ROUNDS, PART_COUNT, THREAD_MISSIONS, checkLines, threadPoints } from '../simulations/threadLab'
+import { JOINT, LINES, NUT_ROUNDS, PART_COUNT, THREAD_MISSIONS, checkLines, threadPoints } from '../simulations/threadLab'
 
 const LESSON = 'Bài 13. Biểu diễn quy ước ren'
 const LESSON_ID = 100206
-const STAGES = THREAD_MISSIONS.length + NUT_ROUNDS.length
+const STAGES = THREAD_MISSIONS.length + NUT_ROUNDS.length + 1
 const STYLE = {
   thick: { stroke: '#0f172a', strokeWidth: 0.9 }, thin: { stroke: '#0f172a', strokeWidth: 0.35 }, open: { stroke: '#0f172a', strokeWidth: 0.35 },
   dash: { stroke: '#0f172a', strokeWidth: 0.4, strokeDasharray: '2.4 1.4' },
@@ -56,7 +56,7 @@ export default function ThreadLab() {
   const [times, setTimes] = useState({ start: Date.now(), end: null })
   const done = times.end !== null
   const mission = THREAD_MISSIONS[stage]
-  const round = NUT_ROUNDS[stage - THREAD_MISSIONS.length]
+  const round = mission ? null : NUT_ROUNDS[stage - THREAD_MISSIONS.length] || JOINT
   const lines = mission ? LINES.filter((line) => line.id !== 'open' || active === 'crestRing' || active === 'rootRing') : []
 
   const choose = (line) => {
@@ -65,7 +65,7 @@ export default function ThreadLab() {
     setActive(mission.parts.find((part) => !updated[part.id])?.id || active)
   }
   const next = () => {
-    const row = mission ? [mission.name, `${right.length}/${mission.parts.length} nét đúng`] : [`Đai ốc cho ${round.bolt}`, picked === round.answer ? 'Đúng' : 'Sai']
+    const row = mission ? [mission.name, `${right.length}/${mission.parts.length} nét đúng`] : [round.bolt ? `Đai ốc cho ${round.bolt}` : 'Ren ăn khớp', picked === round.answer ? 'Đúng' : 'Sai']
     setScore({ lines: score.lines + (mission ? right.length : 0), nuts: score.nuts + (round && picked === round.answer ? 1 : 0), rows: [...score.rows, row] })
     if (stage + 1 === STAGES) { setTimes({ ...times, end: Date.now() }); return }
     setStage(stage + 1); setChosen({}); setActive('crest'); setRight(null); setPicked(null)
@@ -75,7 +75,7 @@ export default function ThreadLab() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
-      <LabHeader title="Vẽ ren, chọn đai ốc" lesson={LESSON} lessonId={LESSON_ID} task={done ? '' : mission?.name || 'Chọn đai ốc'}>{!done && <LabDots count={STAGES} at={stage} />}</LabHeader>
+      <LabHeader title="Vẽ ren, chọn đai ốc" lesson={LESSON} lessonId={LESSON_ID} task={done ? '' : mission?.name || (round?.bolt ? 'Chọn đai ốc' : 'Ren ăn khớp')}>{!done && <LabDots count={STAGES} at={stage} />}</LabHeader>
       {done && <LabResult lab="thread-drawing" title="Vẽ ren, chọn đai ốc" lesson={LESSON} lessonId={LESSON_ID} points={threadPoints(score.lines, score.nuts)} seconds={Math.round((times.end - times.start) / 1000)} head={['Phần', `Kết quả (${score.lines}/${PART_COUNT} nét)`]} rows={score.rows} onRestart={restart} />}
       {!done && mission && (
         <section className="panel mt-4 space-y-4 p-4 sm:p-5">
@@ -103,12 +103,16 @@ export default function ThreadLab() {
       )}
       {!done && round && (
         <section className="panel mx-auto mt-4 max-w-xl space-y-4 p-5">
-          <svg role="img" aria-label={`Bu lông ghi kí hiệu ${round.bolt}`} viewBox="0 0 200 70" className="w-full">
+          {round.bolt ? <svg role="img" aria-label={`Bu lông ghi kí hiệu ${round.bolt}`} viewBox="0 0 200 70" className="w-full">
             <path d="M12 12H46V58H12ZM12 26H46M12 44H46" fill="#cbd5e1" stroke="#0f172a" strokeWidth="1.8" />
             <rect x="46" y="22" width="140" height="26" fill="#e2e8f0" stroke="#0f172a" strokeWidth="1.8" /><path d="M96 25.5H186M96 44.5H186" stroke="#0f172a" strokeWidth="0.7" /><path d="M96 22V48" stroke="#0f172a" strokeWidth="1.8" />
             <text x="141" y="39" textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">{round.bolt}</text>
-          </svg>
-          <LabQuestion text={`Đai ốc nào lắp được với bu lông ${round.bolt}?`} options={round.nuts} answer={round.answer} why={round.why} picked={picked} onPick={setPicked} />
+          </svg> : <svg role="img" aria-label="Ren trục và ren lỗ, chưa ăn khớp" viewBox="0 0 200 80" className="w-full">
+            <path d="M10 28H78V52H10Z" fill="#d6c4a8" stroke="#0f172a" strokeWidth="1.8" /><path d="M34 31H78M34 49H78" stroke="#0f172a" strokeWidth="0.7" /><path d="M34 28V52" stroke="#0f172a" strokeWidth="1.8" />
+            <path d="M104 8H190V31H104ZM104 49H190V72H104Z" fill="#dbe8b8" /><path d="M104 8H190V72H104ZM104 31H190M104 49H190M160 28V52" fill="none" stroke="#0f172a" strokeWidth="1.8" /><path d="M104 28H160M104 52H160" stroke="#0f172a" strokeWidth="0.7" />
+            <path d="M4 40H196" stroke="#1f4e79" strokeWidth="0.7" strokeDasharray="10 3 2 3" />
+          </svg>}
+          <LabQuestion text={round.text || `Đai ốc nào lắp được với bu lông ${round.bolt}?`} options={round.options} answer={round.answer} why={round.why} picked={picked} onPick={setPicked} />
           {picked !== null && nextButton}
         </section>
       )}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProjectionBoxScene from '../components/drawing/ProjectionBoxScene'
+import { LabQuestion } from '../components/lab/LabParts'
 import { DRAWING_OBJECTS, findDrawingObject } from '../data/drawingPractice'
 import {
   BOX_VIEWS, LINE_POINTS, PLACE_POINTS, SLOTS, VIEW_IDS, boxScore, finishObject, placeCard, sheetLines, startBox, submitLines, submitPlacement, toLines, toggleLine,
@@ -61,12 +62,13 @@ const Notice = ({ good, children }) => <div role="status" className={`rounded-xl
 
 export default function ProjectionBoxLab() {
   const user = useAuthStore((state) => state.user)
-  const [lab, setLab] = useState(() => startBox('guided'))
+  const [lab, setLab] = useState(() => startBox('guided', 'gia-do'))
   const [projected, setProjected] = useState([])
   const [active, setActive] = useState(null)
   const [fold, setFold] = useState(0)
   const [look, setLook] = useState({ from: 'free' })
   const [peek, setPeek] = useState(false)
+  const [third, setThird] = useState(null)
   const object = findDrawingObject(lab.objectId)
   const lines = useMemo(() => sheetLines(lab.objectId), [lab.objectId])
   const exam = lab.mode === 'exam'
@@ -80,6 +82,7 @@ export default function ProjectionBoxLab() {
     setLab(startBox(mode, objectId))
     setProjected([])
     setPeek(false)
+    setThird(null)
     closeBox()
   }
   const project = (view) => {
@@ -212,6 +215,10 @@ export default function ProjectionBoxLab() {
                   <Notice good={lab.placeCheck.correct}>
                     {lab.placeCheck.correct ? 'Đúng cả ba vị trí. Đây là cách sắp xếp của phương pháp chiếu góc thứ nhất.' : <><p className="font-semibold">Chưa đúng:</p><ul className="list-disc pl-5">{lab.placeCheck.errors.map((error) => <li key={error}>{error}</li>)}</ul></>}
                   </Notice>
+                )}
+                {!exam && lab.placeCheck?.correct && (
+                  <LabQuestion text="Theo phương pháp chiếu góc thứ ba, hình chiếu bằng đặt ở đâu?" options={['Phía dưới hình chiếu đứng', 'Phía trên hình chiếu đứng', 'Bên phải hình chiếu đứng']} answer={1} picked={third} onPick={setThird}
+                    why="Ở góc thứ ba, mặt phẳng hình chiếu nằm giữa người quan sát và vật thể: hình chiếu bằng ở trên, hình chiếu cạnh ở bên trái. Nước ta thường dùng góc thứ nhất." />
                 )}
                 <div className="flex flex-wrap gap-2">
                   {lab.placeCheck && (exam || lab.placeCheck.correct)

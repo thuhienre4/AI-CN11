@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CutScene from '../components/drawing/CutScene'
-import { LabDots, LabHeader, LabNotice, LabResult } from '../components/lab/LabParts'
-import { HATCH_POINTS, PICK_POINTS, SECTION_TASKS, checkHatch, pictures } from '../simulations/cutLab'
+import { LabDots, LabHeader, LabNotice, LabQuestion, LabResult } from '../components/lab/LabParts'
+import { ASK_POINTS, CUT_TASKS as tasks, HATCH_POINTS, PICK_POINTS, checkHatch, pictures } from '../simulations/cutLab'
 import { joinLines } from '../utils/drawingGeometry'
 
 const LESSON = 'Bài 10. Hình cắt và mặt cắt'
 const LESSON_ID = 100203
-const RUN = 3
 const CELL = 34
 
 /** Front-size grid: lines, hatching and, with `onCell`, cells to tap. */
@@ -34,11 +33,9 @@ function SectionPicture({ size: [cols, , rows], lines = {}, hatch = {}, wrong = 
   )
 }
 
-const pickTasks = () => [...SECTION_TASKS].sort(() => Math.random() - 0.5).slice(0, RUN)
-const freshTask = { at: 0, step: 'cut', cells: {}, hatchCheck: null, hatchPoints: null, picked: null }
+const freshTask = { at: 0, step: 'cut', cells: {}, hatchCheck: null, hatchPoints: null, picked: null, answered: null }
 
 export default function CutLab() {
-  const [tasks, setTasks] = useState(pickTasks)
   const [index, setIndex] = useState(0)
   const [work, setWork] = useState(freshTask)
   const [results, setResults] = useState([])
@@ -59,19 +56,20 @@ export default function CutLab() {
   }
   const next = () => {
     const pick = work.picked === 'section' ? PICK_POINTS : 0
-    setResults([...results, [task.name, `${work.hatchPoints}/${HATCH_POINTS}`, `${pick}/${PICK_POINTS}`, work.hatchPoints + pick]])
+    const ask = work.answered === task.ask.answer ? ASK_POINTS : 0
+    setResults([...results, [task.name, `${work.hatchPoints}/${HATCH_POINTS}`, `${pick}/${PICK_POINTS}`, `${ask}/${ASK_POINTS}`, work.hatchPoints + pick + ask]])
     if (index + 1 === tasks.length) { setTimes({ ...times, end: Date.now() }); return }
     setIndex(index + 1)
     setWork(freshTask)
   }
-  const restart = () => { setTasks(pickTasks()); setIndex(0); setWork(freshTask); setResults([]); setTimes({ start: Date.now(), end: null }) }
+  const restart = () => { setIndex(0); setWork(freshTask); setResults([]); setTimes({ start: Date.now(), end: null }) }
   const wrong = Object.fromEntries((work.hatchCheck?.extra || []).map((key) => [key, true]))
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
       <LabHeader title="Xưởng cắt vật thể" lesson={LESSON} lessonId={LESSON_ID} task={done ? '' : task.name}>{!done && <LabDots count={tasks.length} at={index} />}</LabHeader>
       {done ? (
-        <LabResult lab="cut-workshop" title="Xưởng cắt vật thể" lesson={LESSON} lessonId={LESSON_ID} points={Math.round(results.reduce((sum, row) => sum + row[3], 0) / results.length)} seconds={Math.round((times.end - times.start) / 1000)} head={['Vật thể', 'Tô mặt cắt', 'Chọn hình cắt', 'Tổng']} rows={results} onRestart={restart}>
+        <LabResult lab="cut-workshop" title="Xưởng cắt vật thể" lesson={LESSON} lessonId={LESSON_ID} points={Math.round(results.reduce((sum, row) => sum + row[4], 0) / results.length)} seconds={Math.round((times.end - times.start) / 1000)} head={['Vật thể', 'Tô mặt cắt', 'Chọn hình cắt', 'Câu hỏi', 'Tổng']} rows={results} onRestart={restart}>
           <Link to="/drawing-practice?tab=section&lesson=10" className="secondary-button">Tự vẽ hình cắt</Link>
         </LabResult>
       ) : (
@@ -101,7 +99,7 @@ export default function CutLab() {
             {work.step === 'pick' && (
               <>
                 <h2 className="text-lg font-bold text-slate-950">Đâu là hình cắt?</h2>
-                <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-3">
                   {choices.map((choice, position) => {
                     const state = work.picked && (choice.id === 'section' ? 'border-emerald-600 bg-emerald-50' : choice.id === work.picked ? 'border-red-500 bg-red-50' : 'border-slate-200')
                     return <button key={choice.id} type="button" aria-label={`Hình ${'ABC'[position]}`} disabled={Boolean(work.picked)} onClick={() => setWork({ ...work, picked: choice.id })} className={`rounded-lg border-2 bg-white p-3 ${state || 'border-slate-300 hover:border-blue-600'}`}><SectionPicture size={task.size} lines={choice.lines} hatch={choice.hatch} /><span className="mt-1 block text-sm font-bold">{'ABC'[position]}</span></button>
@@ -110,7 +108,8 @@ export default function CutLab() {
                 {work.picked && (
                   <>
                     <LabNotice good={work.picked === 'section'}>{work.picked !== 'section' && <>{choices.find((choice) => choice.id === work.picked).note}<br /></>}{choices.find((choice) => choice.id === 'section').note}</LabNotice>
-                    <button type="button" className="primary-button" onClick={next}>{index + 1 < tasks.length ? 'Vật tiếp theo' : 'Xem kết quả'}</button>
+                    <LabQuestion {...task.ask} picked={work.answered} onPick={(answered) => setWork({ ...work, answered })} />
+                    {work.answered !== null && <button type="button" className="primary-button" onClick={next}>{index + 1 < tasks.length ? 'Vật tiếp theo' : 'Xem kết quả'}</button>}
                   </>
                 )}
               </>

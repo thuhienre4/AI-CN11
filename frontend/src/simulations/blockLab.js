@@ -5,14 +5,16 @@ export const SIDE = 3
 export const emptyBoard = () => Array.from({ length: SIDE }, () => Array(SIDE).fill(0))
 
 // `board[y][x]` = height of the stack; y = 0 is the row nearest the viewer. `kind`: axonometric picture shown.
-// The question is about an edge as long as the whole board: 3 cubes of 10 mm.
+// Parts follow the textbook figures, with slopes made into steps so that they can be built from cubes of 10 mm.
 export const BLOCK_MISSIONS = [
-  { id: 'bac', name: 'Bậc thềm', kind: 'iso', board: [[1, 1, 1], [2, 2, 2], [3, 3, 3]], ask: { edge: 'chiều rộng', axis: 'y', options: [15, 30, 45] } },
-  { id: 'goc', name: 'Góc khán đài', kind: 'oblique', board: [[1, 1, 1], [1, 1, 2], [1, 2, 3]], ask: { edge: 'chiều rộng', axis: 'y', options: [30, 60, 15] } },
-  { id: 'cong', name: 'Khối có rãnh', kind: 'oblique', board: [[1, 0, 1], [1, 1, 2], [2, 2, 3]], ask: { edge: 'chiều dài', axis: 'x', options: [15, 30, 60] } },
+  { id: 'hop', name: 'Khối hộp trên đế (Hình 11.12)', kind: 'iso', board: [[1, 1, 1], [1, 3, 1], [1, 1, 1]],
+    ask: { text: 'Ba góc trục đo của hình chiếu trục đo vuông góc đều bằng bao nhiêu?', options: ['90°', '120°', '135°'], answer: 1, why: 'Cả ba góc bằng 120°. Hệ số biến dạng quy ước p = q = r = 1.' } },
+  { id: 'u', name: 'Khối chữ U (theo Hình 11.1)', kind: 'oblique', board: [[3, 0, 2], [3, 0, 2], [3, 3, 2]],
+    ask: { text: 'Chiều rộng 30 mm của khối vẽ dài bao nhiêu trên hình chiếu trục đo xiên góc cân?', options: ['15 mm', '30 mm', '45 mm'], answer: 0, why: 'Xiên góc cân: p = r = 1, q = 0,5. Chỉ chiều rộng (trục O′y′) giảm một nửa.' } },
+  { id: 'de', name: 'Đế có lỗ (theo Hình 11.19)', kind: 'iso', board: [[1, 2, 3], [1, 0, 3], [1, 2, 3]],
+    ask: { text: 'Gắn hệ trục Oxyz vào vật thể xong, bước vẽ tiếp theo là gì?', options: ['Tô đậm các cạnh thấy', 'Vẽ lỗ và rãnh', 'Vẽ hình hộp chữ nhật bao ngoài'], answer: 2, why: 'Bốn bước: gắn hệ trục, vẽ hình hộp bao ngoài, vẽ các thành phần, tẩy nét phụ và tô đậm.' } },
 ]
 export const KIND_NAMES = { iso: 'vuông góc đều', oblique: 'xiên góc cân' }
-export const EDGE_MM = SIDE * 10
 
 export const boardShape = (board) => ({
   size: [SIDE, SIDE, SIDE],
@@ -24,8 +26,5 @@ export function wrongViews(board, target) {
   const [mine, wanted] = [threeViews(boardShape(board)), threeViews(boardShape(target))]
   return VIEWS.filter(({ id }) => !compareDrawing(wanted[id], mine[id]).correct).map(({ label }) => label)
 }
-
-/** p = q = r = 1 in isometric; p = r = 1, q = 0.5 in cabinet projection. */
-export const drawnLength = (kind, axis) => (kind === 'oblique' && axis === 'y' ? EDGE_MM / 2 : EDGE_MM)
 
 export const blockPoints = (failedChecks, answered) => Math.max(30, 70 - 15 * failedChecks) + (answered ? 30 : 0)

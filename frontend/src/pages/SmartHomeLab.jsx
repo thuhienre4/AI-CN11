@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { AirVent, ArrowRight, BellRing, Cpu, Droplets, Fan, Flame, Footprints, Lightbulb, Thermometer, Timer, Undo2, Waves } from 'lucide-react'
+import { AirVent, Apple, ArrowRight, BellRing, Cpu, CupSoda, Flame, Lightbulb, Plug, Snowflake, Sun, Thermometer, Undo2, Volume1, Volume2 } from 'lucide-react'
 import { LabDots, LabHeader, LabNotice, LabResult } from '../components/lab/LabParts'
 import { HOME_MISSIONS, INPUTS, OUTPUTS, checkHome, homePoints } from '../simulations/smartHome'
 
 const LESSON = 'Bài 2. Hệ thống kĩ thuật'
 const LESSON_ID = 100102
-const ICONS = { smoke: Flame, heat: Thermometer, level: Waves, motion: Footprints, timer: Timer, bell: BellRing, aircon: AirVent, pump: Droplets, lamp: Lightbulb, fan: Fan }
+const ICONS = { power: Plug, sound: Volume1, detect: Flame, sun: Sun, air: AirVent, fruit: Apple, loud: Volume2, heat: Thermometer, lamp: Lightbulb, smoothie: CupSoda, alarm: BellRing, cool: Snowflake }
 const EMPTY = { input: null, output: null, loop: null }
 
 function Slot({ name, item, right }) {
@@ -22,7 +22,7 @@ function Parts({ name, items, value, onPick, locked }) {
   return (
     <div role="group" aria-label={name}>
       <p className="mb-2 text-sm font-semibold text-slate-700">{name}</p>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((item) => {
           const Icon = ICONS[item.id]
           return <button key={item.id} type="button" disabled={locked} aria-pressed={value === item.id} onClick={() => onPick(item.id)} className={`grid min-h-20 place-items-center rounded-lg border-2 p-2 text-xs font-semibold ${value === item.id ? 'border-blue-700 bg-blue-50 text-blue-950' : 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'}`}><Icon size={26} className="mb-1" />{item.name}</button>
@@ -56,16 +56,16 @@ export default function SmartHomeLab() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-6">
-      <LabHeader title="Nhà thông minh" lesson={LESSON} lessonId={LESSON_ID} task={done ? '' : mission.name}>{!done && <LabDots count={HOME_MISSIONS.length} at={index} />}</LabHeader>
+      <LabHeader title="Ghép hệ thống kĩ thuật" lesson={LESSON} lessonId={LESSON_ID} task={done ? '' : mission.name}>{!done && <LabDots count={HOME_MISSIONS.length} at={index} />}</LabHeader>
       {done ? (
-        <LabResult lab="smart-home" title="Nhà thông minh" lesson={LESSON} lessonId={LESSON_ID} points={homePoints(results)} seconds={Math.round((times.end - times.start) / 1000)} head={['Hệ thống', 'Phần đúng']} rows={results.map((item, at) => [HOME_MISSIONS[at].name, `${item.right}/${item.total}`])} onRestart={restart} />
+        <LabResult lab="smart-home" title="Ghép hệ thống kĩ thuật" lesson={LESSON} lessonId={LESSON_ID} points={homePoints(results)} seconds={Math.round((times.end - times.start) / 1000)} head={['Hệ thống', 'Phần đúng']} rows={results.map((item, at) => [HOME_MISSIONS[at].name, `${item.right}/${item.total}`])} onRestart={restart} />
       ) : (
         <section className="panel mt-4 space-y-5 p-5">
           <h2 className="text-center text-xl font-bold text-slate-950">{mission.goal}</h2>
           <div className="flex items-center gap-1 sm:gap-3">
             <Slot name="Đầu vào" item={INPUTS.find((item) => item.id === choice.input)} right={check?.parts.input} />
             <ArrowRight aria-hidden="true" className="shrink-0 text-slate-500" />
-            <div className="grid min-h-28 min-w-0 flex-1 place-items-center rounded-xl border-2 border-slate-900 bg-slate-900 p-2 text-center text-white"><div><span className="text-xs font-semibold text-slate-300">Xử lí</span><Cpu size={34} className="mx-auto my-1" /><p className="text-xs font-semibold sm:text-sm">Bộ điều khiển</p></div></div>
+            <div className="grid min-h-28 min-w-0 flex-1 place-items-center rounded-xl border-2 border-slate-900 bg-slate-900 p-2 text-center text-white"><div><span className="text-xs font-semibold text-slate-300">Bộ phận xử lí</span><Cpu size={34} className="mx-auto my-1" /><p className="text-xs font-semibold sm:text-sm">{mission.processor}</p></div></div>
             <ArrowRight aria-hidden="true" className="shrink-0 text-slate-500" />
             <Slot name="Đầu ra" item={OUTPUTS.find((item) => item.id === choice.output)} right={check?.parts.output} />
           </div>

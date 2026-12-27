@@ -49,7 +49,7 @@ const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'))
 const ElectricLab = lazyPage(() => import('./pages/ElectricLab'))
 const ProjectionBoxLab = lazyPage(() => import('./pages/ProjectionBoxLab'))
 const CutLab = lazyPage(() => import('./pages/CutLab'))
-const ShelfLab = lazyPage(() => import('./pages/ShelfLab'))
+const FilterLab = lazyPage(() => import('./pages/FilterLab'))
 const SmartHomeLab = lazyPage(() => import('./pages/SmartHomeLab'))
 const LessonObservation = lazyPage(() => import('./pages/LessonObservation'))
 const BlockLab = lazyPage(() => import('./pages/BlockLab'))
@@ -280,7 +280,8 @@ function App() {
             <Route path="/vr-lab/phoi-canh" element={<ProtectedRoute><PerspectiveLab /></ProtectedRoute>} />
             <Route path="/vr-lab/ve-ren" element={<ProtectedRoute><ThreadLab /></ProtectedRoute>} />
             <Route path="/vr-lab/mat-bang" element={<ProtectedRoute><PlanLab /></ProtectedRoute>} />
-            <Route path="/vr-lab/gia-sach" element={<ProtectedRoute><ShelfLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/loc-nuoc" element={<ProtectedRoute><FilterLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/gia-sach" element={<Navigate to="/vr-lab/loc-nuoc" replace />} />
             <Route path="/vr-lab/nha-thong-minh" element={<ProtectedRoute><SmartHomeLab /></ProtectedRoute>} />
             <Route path="/vr-lab/hop-chieu" element={<ProtectedRoute><ProjectionBoxLab /></ProtectedRoute>} />
             <Route path="/vr-lab/den-cau-thang" element={<ProtectedRoute><ElectricLab /></ProtectedRoute>} />

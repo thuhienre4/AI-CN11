@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { LabDots, LabHeader, LabNotice, LabQuestion, LabResult } from '../components/lab/LabParts'
 import { DrawingSheet, IsometricPicture, ObliquePicture } from '../components/drawing/DrawingFigures'
-import { BLOCK_MISSIONS, EDGE_MM, KIND_NAMES, SIDE, blockPoints, boardShape, drawnLength, emptyBoard, wrongViews } from '../simulations/blockLab'
+import { BLOCK_MISSIONS, KIND_NAMES, SIDE, blockPoints, boardShape, emptyBoard, wrongViews } from '../simulations/blockLab'
 import { threeViews } from '../utils/drawingGeometry'
 
 const LESSON = 'Bài 11. Hình chiếu trục đo'
@@ -22,8 +22,6 @@ export default function BlockLab() {
   const shape = useMemo(() => boardShape(board), [board])
   const target = useMemo(() => boardShape(mission.board), [mission])
   const views = useMemo(() => threeViews(target), [target])
-  const drawn = drawnLength(kind, ask.axis)
-  const answer = ask.options.indexOf(drawn)
 
   const stack = (x, y) => {
     if (built) return
@@ -36,7 +34,7 @@ export default function BlockLab() {
     if (result.length) setFailed(failed + 1)
   }
   const next = () => {
-    setRows([...rows, [mission.name, failed + 1, picked === answer ? 'Đúng' : 'Sai', blockPoints(failed, picked === answer)]])
+    setRows([...rows, [mission.name, failed + 1, picked === ask.answer ? 'Đúng' : 'Sai', blockPoints(failed, picked === ask.answer)]])
     if (index + 1 === BLOCK_MISSIONS.length) { setTimes({ ...times, end: Date.now() }); return }
     setIndex(index + 1); setBoard(emptyBoard()); setWrong(null); setFailed(0); setPicked(null)
   }
@@ -64,8 +62,7 @@ export default function BlockLab() {
             {built ? (
               <>
                 <LabNotice good>Khớp cả ba hình chiếu.</LabNotice>
-                <LabQuestion text={`Mỗi ô 10 mm. ${ask.edge[0].toUpperCase()}${ask.edge.slice(1)} ${EDGE_MM} mm của khối vẽ dài bao nhiêu trên hình trục đo ${KIND_NAMES[kind]}?`} options={ask.options.map((value) => `${value} mm`)} answer={answer} picked={picked} onPick={setPicked}
-                  why={kind === 'iso' ? 'Vuông góc đều: p = q = r = 1.' : `Xiên góc cân: p = r = 1, q = 0,5; chỉ chiều rộng (trục O′y′) giảm một nửa.`} />
+                <LabQuestion {...ask} picked={picked} onPick={setPicked} />
                 {picked !== null && <button type="button" className="primary-button w-full" onClick={next}>{index + 1 < BLOCK_MISSIONS.length ? 'Vật tiếp theo' : 'Xem kết quả'}</button>}
               </>
             ) : (

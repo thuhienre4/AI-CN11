@@ -1,29 +1,35 @@
-// Floor plan (Công nghệ 10, Bài 15): put doors and windows into the walls of a small house, then read a room's area.
+// Floor plan (Công nghệ 10 KNTT, Bài 15): put the door and window symbols of Bảng 15.1 into a plan, then read it.
 // Rooms are rectangles [x, y, width, depth] in mm between wall axes; y grows downward and the street is at the bottom.
 const OUT = 'out'
-export const OPENINGS = [{ id: 'door', name: 'Cửa đi' }, { id: 'window', name: 'Cửa sổ' }]
+export const OPENINGS = [{ id: 'door', name: 'Cửa đi một cánh' }, { id: 'double', name: 'Cửa đi hai cánh' }, { id: 'window', name: 'Cửa sổ' }]
 
-const LIVING = { id: 'khach', name: 'Phòng khách', rect: [0, 3000, 4800, 4200] }
-const KITCHEN = { id: 'bep', name: 'Bếp', rect: [0, 0, 4800, 3000] }
+// `entry`: room of the main door; `lit`: rooms with a window; `open`: rooms with no wall between them
 export const PLAN_MISSIONS = [
-  { id: 'nho', name: 'Nhà hai phòng', rules: ['reach', 'main', 'light', 'outer'],
-    rooms: [{ id: 'khach', name: 'Phòng khách', rect: [0, 0, 4200, 4200] }, { id: 'ngu', name: 'Phòng ngủ', rect: [4200, 0, 3000, 4200] }],
-    ask: { room: 'ngu', options: ['7,2 m²', '12,6 m²', '126 m²'], answer: 1 } },
-  { id: 'vua', name: 'Nhà có bếp và vệ sinh', rules: ['reach', 'main', 'light', 'outer', 'clean'],
-    rooms: [LIVING, KITCHEN, { id: 'ngu', name: 'Phòng ngủ', rect: [4800, 2400, 3600, 4800] }, { id: 'vs', name: 'Vệ sinh', rect: [4800, 0, 3600, 2400] }],
-    ask: { room: 'bep', options: ['14,4 m²', '15,6 m²', '7,8 m²'], answer: 0 } },
-  { id: 'lon', name: 'Nhà có phòng làm việc', rules: ['reach', 'main', 'light', 'outer', 'quiet'],
-    rooms: [LIVING, KITCHEN, { id: 'ngu', name: 'Phòng ngủ', rect: [4800, 3000, 4200, 4200] }, { id: 'viec', name: 'Làm việc', rect: [4800, 0, 2700, 3000] }, { id: 'vs', name: 'Vệ sinh', rect: [7500, 0, 1500, 3000] }],
-    ask: { room: 'viec', options: ['5,7 m²', '81 m²', '8,1 m²'], answer: 2 } },
+  { id: 'hai-tang', name: 'Tầng 1 nhà hai tầng (Hình 15.3)', entry: 'hanh', lit: ['khach', 'bep', 'vs'], open: [['hanh', 'thang']],
+    rooms: [
+      { id: 'vs', name: 'Vệ sinh', rect: [0, 0, 2200, 3000] }, { id: 'bep', name: 'Bếp ăn', rect: [2200, 0, 4800, 3000] },
+      { id: 'hanh', name: 'Hành lang', rect: [0, 3000, 2200, 4400] }, { id: 'thang', name: 'Cầu thang', rect: [2200, 3000, 4800, 2200] },
+      { id: 'khach', name: 'Phòng khách', rect: [2200, 5200, 4800, 4200] },
+    ],
+    area: { room: 'bep', options: ['7,8 m²', '14,4 m²', '144 m²'], answer: 1 },
+    ask: { text: 'Mặt bằng là hình cắt bằng. Mặt phẳng cắt nằm ngang đi qua đâu?', options: ['Cửa sổ, cách sàn khoảng 1,5 m', 'Mái nhà', 'Nền nhà'], answer: 0, why: 'Cắt qua cửa sổ nên thấy được tường, vách, cửa đi, cửa sổ, cầu thang và đồ đạc.' } },
+  { id: 'mot-tang', name: 'Nhà một tầng 90 m² (Vận dụng)', entry: 'chung', lit: ['ngu1', 'vs1', 'ngu2', 'chung', 'bep', 'vs2'], open: [],
+    rooms: [
+      { id: 'ngu1', name: 'Phòng ngủ 1', rect: [0, 0, 4000, 3600] }, { id: 'vs1', name: 'Vệ sinh 1', rect: [4000, 0, 2000, 3600] },
+      { id: 'ngu2', name: 'Phòng ngủ 2', rect: [6000, 0, 4000, 3600] }, { id: 'chung', name: 'Sinh hoạt chung', rect: [0, 3600, 7400, 5400] },
+      { id: 'bep', name: 'Bếp ăn', rect: [7400, 3600, 2600, 3000] }, { id: 'vs2', name: 'Vệ sinh 2', rect: [7400, 6600, 2600, 2400] },
+    ],
+    area: { room: 'bep', options: ['5,6 m²', '78 m²', '7,8 m²'], answer: 2 },
+    ask: { text: 'Lập bản vẽ mặt bằng thì vẽ gì trước tiên?', options: ['Kích thước', 'Hệ thống trục của tường, cột', 'Cửa sổ và đồ đạc'], answer: 1, why: 'Hình 15.5: trục, rồi đường bao tường và vách, rồi cầu thang, cửa sổ, thiết bị, cuối cùng ghi kích thước.' } },
 ]
 
 export const areaOf = ({ rect: [, , width, depth] }) => (width * depth) / 1e6
 
 /** Every stretch of wall that can take one door or window: { id, rooms: [a, b], x, y, vertical }, x/y at its middle. */
-export function wallSlots(rooms) {
+export function wallSlots(rooms, open = []) {
   const slots = []
   const add = (a, b, from, to, at, vertical) => {
-    if (to - from < 1200) return
+    if (to - from < 1200 || open.some((pair) => pair.includes(a) && pair.includes(b))) return
     const middle = (from + to) / 2
     slots.push({ id: `${a}-${b}-${vertical ? 'v' : 'h'}${at}-${middle}`, rooms: [a, b], x: vertical ? at : middle, y: vertical ? middle : at, vertical, length: to - from })
   }
@@ -48,16 +54,18 @@ export function wallSlots(rooms) {
   return slots
 }
 
-/** Rooms a person can walk to from the street, without entering the rooms in `closed`. */
-export function reachable(slots, placed, closed = []) {
+const isDoor = (kind) => kind === 'door' || kind === 'double'
+/** Rooms a person can walk to from the street. */
+export function reachable(slots, placed, open = []) {
   const seen = new Set([OUT])
   const queue = [OUT]
+  const ways = [...slots.filter(({ id }) => isDoor(placed[id])).map(({ rooms }) => rooms), ...open]
   while (queue.length) {
     const here = queue.shift()
-    slots.forEach(({ id, rooms: [a, b] }) => {
-      if (placed[id] !== 'door' || (a !== here && b !== here)) return
+    ways.forEach(([a, b]) => {
+      if (a !== here && b !== here) return
       const next = a === here ? b : a
-      if (seen.has(next) || closed.includes(next)) return
+      if (seen.has(next)) return
       seen.add(next)
       queue.push(next)
     })
@@ -67,19 +75,18 @@ export function reachable(slots, placed, closed = []) {
 
 const isOuter = (slot) => slot.rooms.includes(OUT)
 const RULES = {
-  reach: { text: 'Vào được mọi phòng', test: ({ rooms, slots, placed }) => { const seen = reachable(slots, placed); return rooms.every(({ id }) => seen.has(id)) } },
-  main: { text: 'Một cửa chính, mở vào phòng khách', test: ({ slots, placed }) => { const doors = slots.filter((slot) => isOuter(slot) && placed[slot.id] === 'door'); return doors.length === 1 && doors[0].rooms.includes('khach') } },
-  light: { text: 'Phòng nào cũng có cửa sổ', test: ({ rooms, slots, placed }) => rooms.every(({ id }) => slots.some((slot) => isOuter(slot) && slot.rooms.includes(id) && placed[slot.id] === 'window')) },
-  outer: { text: 'Cửa sổ chỉ ở tường ngoài', test: ({ slots, placed }) => slots.every((slot) => placed[slot.id] !== 'window' || isOuter(slot)) },
-  clean: { text: 'Vệ sinh không mở thẳng ra bếp', test: ({ slots, placed }) => !slots.some((slot) => placed[slot.id] === 'door' && slot.rooms.includes('vs') && slot.rooms.includes('bep')) },
-  quiet: { text: 'Tới phòng làm việc không qua phòng ngủ, vệ sinh', test: ({ slots, placed }) => reachable(slots, placed, ['ngu', 'vs']).has('viec') },
+  main: { text: ({ rooms, entry }) => `Một cửa chính hai cánh, mở vào ${rooms.find(({ id }) => id === entry).name.toLowerCase()}`, test: ({ entry, slots, placed }) => { const doors = slots.filter((slot) => isOuter(slot) && isDoor(placed[slot.id])); return doors.length === 1 && placed[doors[0].id] === 'double' && doors[0].rooms.includes(entry) } },
+  reach: { text: () => 'Vào được mọi phòng', test: ({ rooms, slots, placed, open }) => { const seen = reachable(slots, placed, open); return rooms.every(({ id }) => seen.has(id)) } },
+  single: { text: () => 'Cửa giữa các phòng là loại một cánh', test: ({ slots, placed }) => slots.every((slot) => isOuter(slot) || !placed[slot.id] || placed[slot.id] === 'door') },
+  light: { text: ({ rooms, lit }) => (lit.length === rooms.length ? 'Phòng nào cũng có cửa sổ ra ngoài' : `Có cửa sổ ra ngoài: ${lit.map((id) => rooms.find((room) => room.id === id).name.toLowerCase()).join(', ')}`), test: ({ lit, slots, placed }) => lit.every((id) => slots.some((slot) => isOuter(slot) && slot.rooms.includes(id) && placed[slot.id] === 'window')) },
 }
-export const ruleTexts = (mission) => mission.rules.map((id) => ({ id, text: RULES[id].text }))
+export const ruleTexts = (mission) => Object.entries(RULES).map(([id, { text }]) => ({ id, text: text(mission) }))
 
-/** { reach: true, light: false, … } for the rules of this house. */
+/** { main: true, reach: false, … } for this house. */
 export function checkPlan(mission, placed) {
-  const slots = wallSlots(mission.rooms)
-  return Object.fromEntries(mission.rules.map((id) => [id, RULES[id].test({ rooms: mission.rooms, slots, placed })]))
+  const slots = wallSlots(mission.rooms, mission.open)
+  return Object.fromEntries(Object.entries(RULES).map(([id, { test }]) => [id, test({ ...mission, slots, placed })]))
 }
 
-export const planPoints = (failedChecks, answered) => Math.max(30, 70 - 10 * failedChecks) + (answered ? 30 : 0)
+/** 60 for the plan, 10 less for each failed check down to 20; 20 for each of the two questions. */
+export const planPoints = (failedChecks, rightAnswers) => Math.max(20, 60 - 10 * failedChecks) + 20 * rightAnswers

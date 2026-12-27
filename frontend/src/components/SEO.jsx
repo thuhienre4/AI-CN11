@@ -59,13 +59,13 @@ const privatePageSeo = {
     title: 'Phòng lab Mặt bằng ngôi nhà - EngineLab',
     description: 'Phòng lab Mặt bằng ngôi nhà, thực hành môn Công nghệ 10.',
   },
-  '/vr-lab/gia-sach': {
-    title: 'Phòng lab Thử tải giá sách - EngineLab',
-    description: 'Phòng lab Thử tải giá sách, thực hành môn Công nghệ 10.',
+  '/vr-lab/loc-nuoc': {
+    title: 'Phòng lab Bình lọc nước - EngineLab',
+    description: 'Phòng lab Bình lọc nước, thực hành môn Công nghệ 10.',
   },
   '/vr-lab/nha-thong-minh': {
-    title: 'Phòng lab Nhà thông minh - EngineLab',
-    description: 'Phòng lab Nhà thông minh, thực hành môn Công nghệ 10.',
+    title: 'Phòng lab Ghép hệ thống kĩ thuật - EngineLab',
+    description: 'Phòng lab Ghép hệ thống kĩ thuật, thực hành môn Công nghệ 10.',
   },
   '/vr-lab/hop-chieu': {
     title: 'Phòng lab Hộp chiếu 3D - EngineLab',

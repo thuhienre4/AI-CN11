@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SECTION_TASKS, checkHatch, cutFaceLines, pictures, splitSolid } from './cutLab'
-import { MATERIALS, SHELF_MISSIONS, SUPPORTS, THICKNESSES, missionPoints, shelfAdvice, testShelf } from './shelfLab'
+import { CUT_TASKS, checkHatch, cutFaceLines, pictures, splitSolid } from './cutLab'
+import { FILTER_MISSIONS, MATERIALS, filterAdvice, filterPoints, testFilter } from './filterLab'
 import { HOME_MISSIONS, INPUTS, OUTPUTS, checkHome, homePoints } from './smartHome'
 import { fullSection, makeSolid } from '../utils/drawingGeometry'
 
@@ -12,12 +12,12 @@ const cubes = ({ size, ...shape }) => {
 }
 
 describe('cutting workshop', () => {
-  it.each(SECTION_TASKS.map((task) => [task.id, task]))('%s: three different pictures, exact hatching, halves add up', (id, task) => {
+  it.each(CUT_TASKS.map((task) => [task.id, task]))('%s: three different pictures, exact hatching, halves add up', (id, task) => {
     const list = pictures(task)
     expect(new Set(list.map((item) => JSON.stringify([Object.keys(item.lines).sort(), Object.keys(item.hatch)]))).size).toBe(3)
     const { lines, hatch } = fullSection(task, task.cut)
     Object.keys(cutFaceLines(hatch)).forEach((key) => expect(lines[key]).toBe('visible'))
-    expect(checkHatch(task, hatch)).toMatchObject({ correct: true, points: 60 })
+    expect(checkHatch(task, hatch)).toMatchObject({ correct: true, points: 50 })
     expect(checkHatch(task, {}).points).toBe(0)
     const { kept, removed } = splitSolid(task, task.cut)
     expect(cubes(kept) + cubes(removed)).toBe(cubes(task))
@@ -25,23 +25,26 @@ describe('cutting workshop', () => {
   })
 })
 
-describe('bookshelf test', () => {
-  const designs = MATERIALS.flatMap(({ id }) => THICKNESSES.flatMap((thickness) => SUPPORTS.map((supports) => ({ material: id, thickness, supports }))))
-  it.each(SHELF_MISSIONS.map((mission) => [mission.id, mission]))('%s can be solved, but not by any design', (id, mission) => {
-    const solved = designs.filter((design) => testShelf(design, mission).passed).length
-    expect(solved).toBeGreaterThanOrEqual(2)
-    expect(solved).toBeLessThanOrEqual(designs.length / 3)
+describe('water filter', () => {
+  // Every stack of one to four different layers
+  const grow = (stack) => [stack, ...(stack.length < 4 ? MATERIALS.filter(({ id }) => !stack.includes(id)).flatMap(({ id }) => grow([...stack, id])) : [])]
+  const stacks = grow([]).slice(1)
+  it.each(FILTER_MISSIONS.map((mission) => [mission.id, mission]))('%s can be solved, but only by few stacks', (id, mission) => {
+    const solved = stacks.filter((stack) => testFilter(stack, mission).passed).length
+    expect(solved).toBeGreaterThanOrEqual(1)
+    expect(solved).toBeLessThanOrEqual(stacks.length / 10)
   })
-  it('matches a hand calculation: pine 18 mm on two supports under 40 kg sags about 8 mm', () => {
-    const result = testShelf({ material: 'pine', thickness: 18, supports: 2 }, { load: 40, budget: 1e6 })
-    expect(result.sag).toBeCloseTo(8.07, 1)
-    expect(result.checks).toEqual({ strong: true, stiff: false, cheap: true })
-    expect(shelfAdvice(result)).toMatch(/võng/)
+  it('needs coarse layers above fine ones', () => {
+    const [, pond] = FILTER_MISSIONS
+    expect(testFilter(['gravel', 'sand', 'quartz', 'carbon'], pond).passed).toBe(true)
+    const upsideDown = testFilter(['carbon', 'quartz', 'sand', 'gravel'], pond)
+    expect(upsideDown.checks.flow).toBe(false)
+    expect(filterAdvice(upsideDown)).toMatch(/Than hoạt tính bị tắc/)
+    expect([filterPoints(1, true), filterPoints(2, false), filterPoints(9, true)]).toEqual([100, 65, 55])
   })
-  it('takes 20 points per failed test, down to 40', () => expect([1, 2, 3, 4, 9].map(missionPoints)).toEqual([100, 80, 60, 40, 40]))
 })
 
-describe('smart house', () => {
+describe('technical systems', () => {
   it('uses only parts that exist and scores each part', () => {
     HOME_MISSIONS.forEach((mission) => {
       expect(INPUTS.some((item) => item.id === mission.input)).toBe(true)
@@ -49,7 +52,7 @@ describe('smart house', () => {
       expect(checkHome(mission, mission).correct).toBe(true)
     })
     expect(homePoints(HOME_MISSIONS.map((mission) => checkHome(mission, mission)))).toBe(100)
-    const wrongLoop = checkHome(HOME_MISSIONS[1], { ...HOME_MISSIONS[1], loop: false })
+    const wrongLoop = checkHome(HOME_MISSIONS[3], { ...HOME_MISSIONS[3], loop: false })
     expect(wrongLoop).toMatchObject({ right: 2, total: 3, correct: false })
   })
 })

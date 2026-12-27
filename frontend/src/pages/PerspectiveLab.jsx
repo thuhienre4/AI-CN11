@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LabDots, LabHeader, LabNotice, LabQuestion, LabResult } from '../components/lab/LabParts'
-import { EYE, HOUSE, TURN, VIEW_MISSIONS, project, vanishingPoints, viewPoints, viewReached } from '../simulations/perspectiveLab'
+import { EYE, HOUSE, SKETCH_STEPS, TURN, VIEW_MISSIONS, project, sketchPoints, vanishingPoints, viewPoints, viewReached } from '../simulations/perspectiveLab'
 
 const LESSON = 'Bài 12. Hình chiếu phối cảnh'
 const LESSON_ID = 100205
@@ -47,10 +47,60 @@ function Scene({ view }) {
       {vps.map((x) => {
         const inside = x * UNIT > -395 && x * UNIT < 275
         return inside
-          ? <g key={x}><circle cx={x * UNIT} cy={horizon} r="6" fill="#c2410c" /><text x={x * UNIT} y={horizon + 24} textAnchor="middle" fontSize="19" fontWeight="700" fill="#9a3412">F′</text></g>
-          : <text key={x} x={x < 0 ? -390 : 270} y={horizon + 24} textAnchor={x < 0 ? 'start' : 'end'} fontSize="19" fontWeight="700" fill="#9a3412">{x < 0 ? '← F′ ngoài khung' : 'F′ ngoài khung →'}</text>
+          ? <g key={x}><circle cx={x * UNIT} cy={horizon} r="6" fill="#c2410c" /><text x={x * UNIT} y={horizon + 24} textAnchor="middle" fontSize="19" fontWeight="700" fill="#9a3412">{x < 0 ? 'G′' : 'F′'}</text></g>
+          : <text key={x} x={x < 0 ? -390 : 270} y={horizon + 24} textAnchor={x < 0 ? 'start' : 'end'} fontSize="19" fontWeight="700" fill="#9a3412">{x < 0 ? '← G′ ngoài khung' : 'F′ ngoài khung →'}</text>
       })}
     </svg>
+  )
+}
+
+// Hình 12.6: the front view H′A′B′C′D′E′ stands on the picture, everything behind it runs to F′
+const FRONT = { h: [60, 175], a: [165, 175], b: [165, 135], c: [105, 135], d: [105, 25], e: [60, 25] }
+const VANISH = [360, 70]
+const BACK = Object.fromEntries(Object.entries(FRONT).map(([key, [x, y]]) => [key, [x + (VANISH[0] - x) * 0.35, y + (VANISH[1] - y) * 0.35]]))
+const poly = (points) => points.map((point) => point.join(',')).join(' ')
+
+/** The L-shaped bracket after `done` of the six steps. */
+function Sketch({ done }) {
+  const line = (from, to, key, style) => <line key={key} x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} {...style} />
+  const helper = { stroke: '#94a3b8', strokeWidth: 1 }
+  const finished = done === 6
+  const edge = { fill: finished ? '#e2e8f0' : 'none', stroke: '#0f172a', strokeWidth: finished ? 2.6 : 1.2, strokeLinejoin: 'round' }
+  return (
+    <svg role="img" aria-label={`Giá chữ L, đã vẽ ${done} trên 6 bước`} viewBox="0 0 400 200" className="w-full bg-white">
+      {done >= 1 && !finished && <><line x1="10" x2="390" y1={VANISH[1]} y2={VANISH[1]} stroke="#1d4ed8" strokeWidth="1.5" /><text x="12" y="64" fontSize="13" fill="#1d4ed8">t</text><text x="384" y="64" fontSize="13" fill="#1d4ed8">t</text></>}
+      {done >= 4 && !finished && ['a', 'b', 'c', 'd'].map((key) => line(FRONT[key], VANISH, key, helper))}
+      {done >= 5 && <g {...edge}><polygon points={poly([FRONT.a, FRONT.b, BACK.b, BACK.a])} /><polygon points={poly([FRONT.b, FRONT.c, BACK.c, BACK.b])} /><polygon points={poly([FRONT.c, FRONT.d, BACK.d, BACK.c])} /></g>}
+      {done >= 3 && <polygon points={poly(Object.values(FRONT))} {...edge} fill={finished ? '#f8fafc' : 'none'} />}
+      {done >= 3 && !finished && <text x={FRONT.a[0] - 2} y="191" fontSize="13" fill="#0f172a">A′</text>}
+      {done >= 5 && !finished && <text x={BACK.a[0] + 4} y={BACK.a[1] + 14} fontSize="13" fill="#0f172a">I′</text>}
+      {done >= 2 && !finished && <><circle cx={VANISH[0]} cy={VANISH[1]} r="4" fill="#c2410c" /><text x={VANISH[0] - 4} y="92" fontSize="14" fontWeight="700" fill="#9a3412">F′</text></>}
+    </svg>
+  )
+}
+
+/** The six steps in the textbook's order; `buttons` keeps the mixed order they are offered in. */
+const buttons = [3, 0, 5, 2, 4, 1]
+function SketchTask({ onDone }) {
+  const [done, setDone] = useState(0)
+  const [misses, setMisses] = useState(0)
+  const [wrong, setWrong] = useState(false)
+  const pick = (step) => {
+    setWrong(step !== done)
+    if (step === done) setDone(done + 1); else setMisses(misses + 1)
+  }
+  return (
+    <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <section className="min-w-0 self-start overflow-hidden rounded-xl border border-slate-200"><Sketch done={done} /></section>
+      <section className="panel min-w-0 space-y-3 self-start p-5">
+        <h2 className="text-lg font-bold text-slate-950">Vẽ giá chữ L một điểm tụ: bấm các bước theo đúng thứ tự</h2>
+        <div className="grid gap-2">
+          {buttons.map((step) => <button key={step} type="button" disabled={step < done} onClick={() => pick(step)} className={`min-h-11 rounded-lg border-2 px-3 text-left text-sm font-semibold ${step < done ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white hover:border-slate-400'}`}>{step < done && `${step + 1}. `}{SKETCH_STEPS[step]}</button>)}
+        </div>
+        {wrong && <LabNotice>Chưa tới bước này. Nhìn hình xem còn thiếu gì.</LabNotice>}
+        {done === 6 && <><LabNotice good>Đủ 6 bước như Hình 12.6.</LabNotice><button type="button" className="primary-button w-full" onClick={() => onDone(misses)}>Xem kết quả</button></>}
+      </section>
+    </div>
   )
 }
 
@@ -79,20 +129,24 @@ export default function PerspectiveLab() {
     if (viewReached(mission, view)) { setState('taken'); return }
     setState('missed'); setHinted(true)
   }
+  const sketching = !done && !mission
+  const finish = (misses) => {
+    setRows([...rows, ['Vẽ giá chữ L', misses ? `${misses} lần nhầm` : 'Tự làm', '–', sketchPoints(misses)]])
+    setTimes({ ...times, end: Date.now() })
+  }
   const next = () => {
     const right = picked === mission.answer
-    setRows([...rows, [mission.goal, hinted ? 'Có gợi ý' : 'Tự làm', right ? 'Đúng' : 'Sai', viewPoints(hinted, right)]])
-    if (index + 1 === VIEW_MISSIONS.length) { setTimes({ ...times, end: Date.now() }); return }
+    setRows([...rows, [mission.name, hinted ? 'Có gợi ý' : 'Tự làm', right ? 'Đúng' : 'Sai', viewPoints(hinted, right)]])
     setIndex(index + 1); setView(START); setState('aim'); setHinted(false); setPicked(null)
   }
   const restart = () => { setIndex(0); setView(START); setState('aim'); setHinted(false); setPicked(null); setRows([]); setTimes({ start: Date.now(), end: null }) }
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
-      <LabHeader title="Máy ảnh phối cảnh" lesson={LESSON} lessonId={LESSON_ID}>{!done && <LabDots count={VIEW_MISSIONS.length} at={index} />}</LabHeader>
+      <LabHeader title="Máy ảnh phối cảnh" lesson={LESSON} lessonId={LESSON_ID}>{!done && <LabDots count={VIEW_MISSIONS.length + 1} at={index} />}</LabHeader>
       {done ? (
-        <LabResult lab="perspective-camera" title="Máy ảnh phối cảnh" lesson={LESSON} lessonId={LESSON_ID} points={rows.reduce((sum, row) => sum + row[3], 0)} seconds={Math.round((times.end - times.start) / 1000)} head={['Góc nhìn', 'Cách làm', 'Câu hỏi', 'Điểm']} rows={rows} onRestart={restart} />
-      ) : (
+        <LabResult lab="perspective-camera" title="Máy ảnh phối cảnh" lesson={LESSON} lessonId={LESSON_ID} points={rows.reduce((sum, row) => sum + row[3], 0)} seconds={Math.round((times.end - times.start) / 1000)} head={['Nhiệm vụ', 'Cách làm', 'Câu hỏi', 'Điểm']} rows={rows} onRestart={restart} />
+      ) : sketching ? <SketchTask onDone={finish} /> : (
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
           <section className="min-w-0 self-start overflow-hidden rounded-xl border border-slate-200"><Scene view={view} /></section>
           <section className="panel min-w-0 space-y-4 self-start p-5">
@@ -103,7 +157,7 @@ export default function PerspectiveLab() {
             {taken
               ? <LabQuestion text={mission.question} options={mission.options} answer={mission.answer} why={mission.why} picked={picked} onPick={setPicked} />
               : <button type="button" className="primary-button w-full" disabled={state === 'missed'} onClick={take}>Chụp</button>}
-            {picked !== null && <button type="button" className="primary-button w-full" onClick={next}>{index + 1 < VIEW_MISSIONS.length ? 'Góc nhìn tiếp theo' : 'Xem kết quả'}</button>}
+            {picked !== null && <button type="button" className="primary-button w-full" onClick={next}>Tiếp theo</button>}
             <p className="text-xs text-slate-500">Người trong tranh cao 1,6 m.</p>
           </section>
         </div>
