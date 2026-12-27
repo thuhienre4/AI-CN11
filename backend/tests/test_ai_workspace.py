@@ -162,7 +162,7 @@ def test_a_whole_grade_task_gets_the_lessons_of_that_grade_only(api, monkeypatch
     assert captured['lesson'] is None
 
 
-def test_a_test_can_cover_several_lessons(api, monkeypatch):
+def test_every_task_can_cover_several_lessons(api, monkeypatch):
     from models import Course, Lesson
 
     client, Session, _, headers = api
@@ -188,10 +188,21 @@ def test_a_test_can_cover_several_lessons(api, monkeypatch):
     assert 'Nội dung riêng 8.' in captured['instruction'] and 'Nội dung riêng 10.' in captured['instruction']
     assert 'Nội dung riêng 9.' not in captured['instruction']
 
-    # One lesson works as before, other tasks ignore the list, and unknown or too many lessons are refused
+    # One lesson works as before; unknown or too many lessons are refused
     one = client.post('/api/ai-workspace/generate', json={**body, 'lesson_ids': [100203]}, headers=headers['teacher'])
     assert one.json()['context']['lesson_id'] == 100203
-    plan = client.post('/api/ai-workspace/generate', json={**body, 'task': 'lesson_plan'}, headers=headers['teacher'])
-    assert plan.json()['context']['lesson_id'] == 100203
+    for task in ('lesson_plan', 'worksheet', 'stem', 'rubric', 'meeting', 'comments', 'support', 'explain', 'review', 'practice'):
+        who = headers['student' if task in ('explain', 'review', 'practice') else 'teacher']
+        response = client.post('/api/ai-workspace/generate', json={**body, 'task': task}, headers=who)
+        assert response.json()['context']['lesson_count'] == 2, task
+        assert captured['lesson'] is None and captured['progress'] is None
+        assert 'Nội dung riêng 8.' in captured['instruction'] and 'Nội dung riêng 10.' in captured['instruction']
+        assert 'ma trận và bản đặc tả có dòng riêng' not in captured['instruction']
+    # A task for a whole grade narrows to even one ticked lesson; a year plan never does
+    narrowed = client.post('/api/ai-workspace/generate', json={**body, 'task': 'support', 'lesson_ids': [100201]}, headers=headers['teacher'])
+    assert narrowed.json()['context']['title'] == 'Bài 8'
+    year = client.post('/api/ai-workspace/generate', json={**body, 'task': 'year_plan'}, headers=headers['teacher'])
+    assert year.json()['context']['title'] == 'Công nghệ 10'
+    assert 'Nội dung riêng 8.' not in captured['instruction']
     assert client.post('/api/ai-workspace/generate', json={**body, 'lesson_ids': [100203, 999999]}, headers=headers['teacher']).status_code == 404
     assert client.post('/api/ai-workspace/generate', json={**body, 'lesson_ids': list(range(41))}, headers=headers['teacher']).status_code == 422

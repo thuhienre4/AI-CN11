@@ -156,7 +156,7 @@ export const GUIDE_TASKS = {
       to: '/game-rooms',
       linkLabel: 'Mở Phòng quiz',
       steps: [
-        'Bấm “+ Trò chơi mới”, đặt tên, chọn “Lấy câu từ ngân hàng bài học” hoặc tự soạn câu hỏi.',
+        'Bấm “+ Trò chơi mới”, đặt tên, tích một hoặc nhiều bài để lấy câu từ ngân hàng, hoặc tự soạn câu hỏi.',
         'Bấm “Lưu thiết kế” để giữ trò chơi với tài khoản, mở lại được ở máy khác.',
         '“Mở phòng trực tuyến” tạo mã 6 số cho học sinh vào từ máy của mình; bấm “Bắt đầu”, “Công bố đáp án” rồi chuyển câu.',
         'Không có mạng hoặc máy chủ: chọn “Trình chiếu trên lớp (chia đội)” để cả lớp chơi trên màn chiếu với 2–4 đội.',
@@ -178,6 +178,7 @@ export const GUIDE_TASKS = {
       to: '/practice-bank',
       linkLabel: 'Mở Kho đề',
       steps: [
+        '“Tự chọn bài”: tích một hoặc nhiều bài, chọn số câu rồi làm ngay hoặc in đề kèm đáp án.',
         'Kho đề có ngân hàng câu hỏi theo bài, đề theo chương và đề kiểm tra cuối năm theo ma trận Công văn 7991.',
         'Mỗi câu ghi mức độ (Biết, Hiểu, Vận dụng) và thành phần năng lực; hãy rà soát trước khi dùng để kiểm tra lấy điểm.',
       ],
@@ -199,7 +200,7 @@ export const GUIDE_TASKS = {
       linkLabel: 'Mở Không gian AI',
       steps: [
         'Chọn việc: soạn bài, phiếu học tập, bài học STEM, tạo đề, tiêu chí chấm, kế hoạch năm, họp tổ, nhận xét, phụ đạo.',
-        'Chọn khối và bài học, bấm một mẫu yêu cầu rồi sửa cho phù hợp. Khi tạo đề, tích được nhiều bài hoặc cả chương.',
+        'Chọn khối, tích một hoặc nhiều bài (hay cả chương), bấm một mẫu yêu cầu rồi sửa cho phù hợp.',
         'Kế hoạch bài dạy theo Phụ lục IV – CV 5512; đề theo CV 7991 gồm ma trận, bản đặc tả, đề, đáp án và hướng dẫn chấm.',
         'Thông số khác mặc định (số câu, thời gian, tỉ lệ mức độ, có trả lời ngắn) thì ghi luôn vào yêu cầu.',
         'Xem ở “Xem trước”, sửa ở “Chỉnh sửa”, đọc mục “GV cần kiểm tra”, tick xác nhận đã rà soát rồi bấm “Tải Word (.doc)”.',

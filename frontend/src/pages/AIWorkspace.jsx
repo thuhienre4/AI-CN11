@@ -24,7 +24,6 @@ export default function AIWorkspace() {
   const [task, setTask] = useState(tasks[0].id)
   const [grade, setGrade] = useState(() => startingGrade(user))
   const [lessons, setLessons] = useState([])
-  const [lessonId, setLessonId] = useState('')
   const [ticked, setTicked] = useState([])
   const [request, setRequest] = useState('')
   const [result, setResult] = useState(null)
@@ -37,13 +36,13 @@ export default function AIWorkspace() {
   const [view, setView] = useState('preview')
   const current = tasks.find((item) => item.id === task) || tasks[0]
   const wholeGrade = current.scope === 'grade'
-  const manyLessons = current.scope === 'lessons'
+  const optional = current.scope === 'optional'
   const shownLessons = lessons.filter((lesson) => [grade, null].includes(gradeOf(lesson)))
-  // A lesson of another grade is never sent by accident: outside the shown list the first one counts
-  const chosenId = shownLessons.some((lesson) => String(lesson.id) === lessonId) ? lessonId : String(shownLessons[0]?.id || '')
+  // Ticks of another grade stay but are never sent by accident
   const tickedHere = shownLessons.filter((lesson) => ticked.includes(lesson.id)).map((lesson) => lesson.id)
   // For a whole grade any lesson that carries the grade tells the server which one
-  const sentId = wholeGrade ? String(lessons.find((lesson) => gradeOf(lesson) === grade)?.id || '') : manyLessons ? String(tickedHere[0] || '') : chosenId
+  const anyOfGrade = lessons.find((lesson) => gradeOf(lesson) === grade)?.id
+  const sentId = wholeGrade ? anyOfGrade : tickedHere[0] || (optional ? anyOfGrade : undefined)
 
   const chooseTask = (id) => {
     if (id === task) return
@@ -73,7 +72,7 @@ export default function AIWorkspace() {
     setLoading(true)
     setError('')
     try {
-      const { data } = await chatAPI.generate({ lesson_id: Number(sentId), task, request: request.trim(), ...(manyLessons && { lesson_ids: tickedHere }) })
+      const { data } = await chatAPI.generate({ lesson_id: sentId, task, request: request.trim(), ...(!wholeGrade && { lesson_ids: tickedHere }) })
       setResult(data)
       setDraft(data.answer)
       setReviewed(false)
@@ -135,14 +134,7 @@ export default function AIWorkspace() {
             <Icon size={24} strokeWidth={1.8} aria-hidden="true" />{label}
           </button>)}</div>
           <div className="mt-5"><GradeTabs value={grade} onChange={(value) => { setGrade(value); rememberGrade(user, value) }} /></div>
-          {manyLessons && <LessonPicker lessons={shownLessons} loading={loadingLessons} value={tickedHere} onChange={setTicked} />}
-          {!wholeGrade && !manyLessons && <>
-            <label htmlFor="ai-lesson" className="mt-4 block font-semibold">Bài học</label>
-            <select id="ai-lesson" required value={chosenId} onChange={(event) => setLessonId(event.target.value)} className="mt-2 w-full rounded-lg border-slate-300" disabled={loadingLessons || !shownLessons.length}>
-              {!shownLessons.length && <option value="">{loadingLessons ? 'Đang tải bài học…' : 'Chưa có bài học'}</option>}
-              {shownLessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}
-            </select>
-          </>}
+          {!wholeGrade && <LessonPicker lessons={shownLessons} loading={loadingLessons} value={tickedHere} onChange={setTicked} hint={optional ? 'Cả khối, hoặc tích bài' : undefined} />}
           <label htmlFor="ai-request" className="mt-5 block font-semibold">{teacher ? 'Yêu cầu' : 'Câu hỏi hoặc bài làm của em'}</label>
           {current.templates && (
             <div className="mt-2 flex flex-wrap gap-2" aria-label="Mẫu yêu cầu">

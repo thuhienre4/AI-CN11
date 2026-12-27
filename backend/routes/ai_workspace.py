@@ -43,6 +43,8 @@ TASKS = {
 TEACHER_TASKS = {"lesson_plan", "assessment", "rubric", "worksheet", "stem", "meeting", "year_plan", "comments", "support"}
 # These cover a whole grade: the AI gets the list of its lessons instead of the content of one
 GRADE_TASKS = {"year_plan", "comments", "support"}
+# Of those, these can be narrowed to the lessons the teacher ticks; a year plan always covers the whole year
+NARROWED_TASKS = {"comments", "support"}
 
 
 def lessons_of_grade(db: Session, lesson: Lesson) -> tuple[str, list[str]]:
@@ -59,19 +61,25 @@ def lessons_of_grade(db: Session, lesson: Lesson) -> tuple[str, list[str]]:
     return name, [title for (title,) in query.order_by(Lesson.course_id, Lesson.order, Lesson.id)]
 
 
-MAX_TEST_LESSONS = 40
+MAX_LESSONS = 40
+SCOPE_RULES = {
+    "assessment": "Chia câu hỏi cho tất cả các bài, bài nào cũng có câu hỏi nếu đủ số câu; ma trận và bản đặc tả có dòng riêng cho từng bài. Không hỏi ngoài các bài này.",
+    "lesson_plan": "Soạn một kế hoạch chung cho cả nhóm bài: yêu cầu cần đạt và hoạt động phải có đủ các bài, ghi rõ hoạt động nào thuộc bài nào và chia thời gian cho từng bài. Nếu chưa nêu số tiết, tính 1 tiết cho mỗi bài và ghi rõ giả định.",
+    "practice": "Chia câu luyện tập cho các bài và ghi rõ câu nào thuộc bài nào; được tăng số câu để bài nào cũng có ít nhất một câu, tối đa 10 câu.",
+}
+SCOPE_RULE = "Nội dung phải có đủ các bài này và ghi rõ phần nào thuộc bài nào."
 
 
-def scope_of_test(lessons: list[Lesson]) -> str:
-    """What a test over several lessons may ask about: each lesson with its content, shortened to fit the request."""
+def scope_of_lessons(task: str, lessons: list[Lesson]) -> str:
+    """The lessons a request covers: each with its content, shortened to fit the request."""
     room = min(3000, 45000 // len(lessons))
     parts = []
     for lesson in lessons:
         text = "\n".join(part for part in (lesson.description, lesson.content) if part)
         parts.append(f"### {lesson.title}\n{text[:room] or '(chưa có nội dung chi tiết)'}")
     return (
-        f"PHẠM VI ĐỀ: {len(lessons)} bài dưới đây, thay cho một bài học đang chọn. Chia câu hỏi cho tất cả các bài, bài nào cũng có câu hỏi "
-        "nếu đủ số câu; ma trận và bản đặc tả có dòng riêng cho từng bài. Không hỏi ngoài các bài này.\n\n" + "\n\n".join(parts)
+        f"PHẠM VI: {len(lessons)} bài dưới đây, thay cho một bài học đang chọn hoặc cả khối. {SCOPE_RULES.get(task, SCOPE_RULE)}\n\n"
+        + "\n\n".join(parts)
     )
 
 
@@ -90,8 +98,8 @@ class WorkspaceRequest(BaseModel):
     lesson_id: int
     task: Literal["explain", "review", "practice", "lesson_plan", "assessment", "rubric", "worksheet", "stem", "meeting", "year_plan", "comments", "support"]
     request: str = Field(min_length=1, max_length=6000)
-    # A test may cover several lessons; the other tasks use lesson_id alone
-    lesson_ids: list[int] = Field(default_factory=list, max_length=MAX_TEST_LESSONS)
+    # Every task but the year plan may cover several lessons; lesson_id alone means one lesson
+    lesson_ids: list[int] = Field(default_factory=list, max_length=MAX_LESSONS)
 
 
 @router.get("/lessons")
@@ -135,12 +143,13 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
         listed = "\n".join(f"{number}. {title}" for number, title in enumerate(titles, start=1))
         instruction = f"{instruction}\n\nDANH SÁCH BÀI HỌC – {grade_name} ({len(titles)} bài):\n{listed}"
     several = []
-    wanted = set(data.lesson_ids) if data.task == "assessment" else set()
-    if len(wanted) > 1:
+    narrowed = data.task in NARROWED_TASKS
+    wanted = set(data.lesson_ids) if narrowed or not whole_grade else set()
+    if len(wanted) > 1 or (narrowed and wanted):
         several = db.query(Lesson).filter(Lesson.id.in_(wanted)).order_by(Lesson.course_id, Lesson.order, Lesson.id).all()
         if len(several) != len(wanted):
             raise HTTPException(404, "Có bài học không còn trên máy chủ. Tải lại trang rồi chọn lại.")
-        instruction = f"{instruction}\n\n{scope_of_test(several)}"
+        instruction = f"{instruction}\n\n{scope_of_lessons(data.task, several)}"
     several_titles = ", ".join(item.title.split(".")[0] for item in several)
     several_have_content = any(item.content or item.description for item in several)
     lesson_context = detached_copy(lesson, *LESSON_CONTEXT_FIELDS)
@@ -176,7 +185,8 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
             redaction.text,
             lesson=None if whole_grade or several else lesson_context,
             user=user_context,
-            progress=progress_context,
+            # Progress belongs to one lesson, so it says nothing about several
+            progress=None if several else progress_context,
             instruction=instruction,
             # A lesson plan or a test with its matrix is long, and the model also spends tokens thinking
             max_output_tokens=16384 if is_draft else 4096,

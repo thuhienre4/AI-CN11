@@ -35,6 +35,10 @@ const privatePageSeo = {
     title: 'Phiếu dự giờ - EngineLab',
     description: 'Phiếu đánh giá bài dạy theo Phụ lục V, Công văn 5512: chấm 12 tiêu chí, tự cộng điểm và xếp loại.',
   },
+  '/lesson-test': {
+    title: 'Tạo đề theo bài tự chọn - EngineLab',
+    description: 'Tích một hoặc nhiều bài Công nghệ 10, 11, 12, chọn số câu rồi làm trực tuyến hoặc in đề.',
+  },
   '/drawing-practice': {
     title: 'Xưởng thực hành bản vẽ kĩ thuật - EngineLab',
     description: 'Vẽ hình chiếu, hình cắt, đọc và sửa bản vẽ, bài vẽ trên giấy theo Công nghệ 10.',

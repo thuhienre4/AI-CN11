@@ -74,6 +74,7 @@ const AvatarStudio = lazyPage(() => import('./pages/AvatarStudio'))
 const MechanicalWorkshop = lazyPage(() => import('./pages/MechanicalWorkshop'))
 const GameDemo = lazyPage(() => import('./pages/GameDemo'))
 const ThreeDSimulation = lazyPage(() => import('./pages/ThreeDSimulation'))
+const LessonTest = lazyPage(() => import('./pages/LessonTest'))
 const ThptExam = lazyPage(() => import('./pages/ThptExam'))
 const ChapterExam = lazyPage(() => import('./pages/ChapterExam'))
 const UserGuide = lazyPage(() => import('./pages/UserGuide'))
@@ -357,6 +358,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/lesson-test" element={<ProtectedRoute><LessonTest /></ProtectedRoute>} />
           <Route
             path="/thpt-exam"
             element={

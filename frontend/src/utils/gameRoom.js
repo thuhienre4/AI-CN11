@@ -16,9 +16,6 @@ export const emptyQuestion = (seconds = DEFAULT_SECONDS) => ({ text: '', options
 export const emptyDesign = () => ({ id: `game-${Date.now().toString(36)}`, title: '', questions: [] })
 
 // Lesson-bank questions become room questions, with the right answer at the position the bank shows it
-export const bankLessons = (grade) =>
-  [...new Set(allThptQuestions().filter((item) => item.grade === Number(grade)).map((item) => item.lesson))].sort((a, b) => a - b)
-
 export const bankQuestionsFor = (grade, lesson) =>
   allThptQuestions()
     .filter((item) => item.grade === Number(grade) && item.lesson === Number(lesson))

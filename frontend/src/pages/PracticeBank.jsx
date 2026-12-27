@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ClipboardList, GraduationCap, PencilRuler, Sparkles } from 'lucide-react'
+import { ArrowRight, ClipboardList, GraduationCap, ListChecks, PencilRuler, Sparkles } from 'lucide-react'
 import GradeTabs from '../components/GradeTabs'
 import { chapterAssessments, sampleCourses } from '../data/courseCatalog'
 import { useAuthStore } from '../store'
@@ -11,6 +11,7 @@ export default function PracticeBank() {
   const [grade, setGrade] = useState(() => startingGrade(user))
   const tests = chapterAssessments.filter((item) => item.grade_level === grade)
   const big = [
+    ['/lesson-test', ListChecks, 'Tự chọn bài', 'Một hoặc nhiều bài'],
     [`/chapter-exam?grade=${grade}`, ClipboardList, 'Đề cả năm', 'Theo ma trận'],
     ...(grade === 10 ? [['/chapter-exam?grade=10&scope=I', PencilRuler, '16 đề theo chương', 'Công nghệ 10']] : []),
     ['/thpt-exam', GraduationCap, 'Đề tốt nghiệp', '50 phút'],
@@ -22,7 +23,7 @@ export default function PracticeBank() {
         <h1 className="text-2xl font-bold text-slate-950">Luyện tập</h1>
         <GradeTabs value={grade} onChange={(value) => { setGrade(value); rememberGrade(user, value) }} />
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {big.map(([to, Icon, title, note]) => (
           <Link key={to} to={to} className="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-700">
             <Icon size={28} strokeWidth={1.7} className="text-blue-800" />

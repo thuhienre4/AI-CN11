@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
-  bankLessons,
   bankQuestionsFor,
   cleanRoomCode,
   deleteDesign,
@@ -18,8 +17,7 @@ import {
 const question = (overrides = {}) => ({ ...emptyQuestion(), text: 'Kì nào hai xu páp đều đóng?', options: ['Nạp', 'Nén', 'Thải', ''], correct: 1, ...overrides })
 
 describe('questions from the lesson bank', () => {
-  it('offers every lesson of a grade and keeps the right answer where the options show it', () => {
-    expect(bankLessons(11)).toHaveLength(25)
+  it('keeps the right answer where the options show it', () => {
     const items = bankQuestionsFor(11, 18)
     expect(items.length).toBeGreaterThan(0)
     items.forEach((item) => {

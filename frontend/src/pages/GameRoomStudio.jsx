@@ -3,12 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 import { Countdown, Leaderboard, OptionTiles, ROOM_STATUS_TEXT, useRoomSocket } from '../components/GameRoomParts'
+import GradeTabs from '../components/GradeTabs'
+import LessonPicker from '../components/LessonPicker'
 import { gameRoomsAPI, isBackendUnavailable } from '../services/api'
 import { useAuthStore } from '../store'
 import {
   DEFAULT_SECONDS,
   ROOM_LIMITS,
-  bankLessons,
   bankQuestionsFor,
   designProblems,
   emptyDesign,
@@ -18,6 +19,7 @@ import {
   scoreTeams,
   toRoomQuestion,
 } from '../utils/gameRoom'
+import { drawEvenly, lessonsWithQuestions } from '../utils/lessonChoice'
 import { SOURCE_TEXT, copyOf, fetchDesigns, removeDesign, storeDesign } from '../utils/designStore'
 import { canActAsTeacher } from '../utils/roles'
 
@@ -25,17 +27,18 @@ const LEVEL_NAMES = { B: 'Biết', H: 'Hiểu', V: 'Vận dụng' }
 const TEAM_NAMES = ['Đội Đỏ', 'Đội Xanh', 'Đội Vàng', 'Đội Lục']
 
 // ---------------------------------------------------------------- designing
-function BankPicker({ initialGrade, initialLesson, seconds, onAdd }) {
+function BankPicker({ initialGrade, initialLesson, seconds, room, used, onAdd }) {
   const [grade, setGrade] = useState(initialGrade || 11)
-  const lessons = useMemo(() => bankLessons(grade), [grade])
-  const [lesson, setLesson] = useState(initialLesson || lessons[0])
+  const lessons = useMemo(() => lessonsWithQuestions(grade), [grade])
+  const [ticked, setTicked] = useState(() => lessons.filter((lesson) => lesson.number === initialLesson).map((lesson) => lesson.id))
   const [chosen, setChosen] = useState(() => new Set())
-  const items = useMemo(() => bankQuestionsFor(grade, lesson), [grade, lesson])
-
-  useEffect(() => {
-    if (!lessons.includes(Number(lesson))) setLesson(lessons[0])
-  }, [lessons, lesson])
-  useEffect(() => setChosen(new Set()), [grade, lesson])
+  const [count, setCount] = useState(10)
+  const groups = useMemo(
+    () => lessons.filter((lesson) => ticked.includes(lesson.id)).map((lesson) => ({ ...lesson, items: bankQuestionsFor(grade, lesson.number) })),
+    [lessons, ticked, grade],
+  )
+  // Only questions on the screen count: those of a lesson no longer ticked are left out
+  const picked = groups.flatMap((group) => group.items).filter((item) => chosen.has(item.key))
 
   const toggle = (key) => setChosen((current) => {
     const next = new Set(current)
@@ -44,46 +47,55 @@ function BankPicker({ initialGrade, initialLesson, seconds, onAdd }) {
     return next
   })
 
+  const draw = () => {
+    const fresh = groups.map((group) => group.items.filter((item) => !used.includes(item.text)))
+    setChosen(new Set(drawEvenly(fresh, Math.min(count, room)).map((item) => item.key)))
+  }
+
   const add = () => {
-    onAdd(items.filter((item) => chosen.has(item.key)).map((item) => toRoomQuestion(item, seconds)))
+    onAdd(picked.map((item) => toRoomQuestion(item, seconds)))
     setChosen(new Set())
   }
 
   return (
     <section className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-      <h3 className="font-bold text-slate-950">Lấy câu từ ngân hàng bài học</h3>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <label className="text-sm font-semibold text-slate-600">
-          Khối{' '}
-          <select className="ml-1 min-w-[4.5rem] rounded-md border border-slate-300 bg-white px-2 py-1" value={grade} onChange={(event) => setGrade(Number(event.target.value))}>
-            {[10, 11, 12].map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-        </label>
-        <label className="text-sm font-semibold text-slate-600">
-          Bài{' '}
-          <select className="ml-1 min-w-[6.5rem] rounded-md border border-slate-300 bg-white px-2 py-1" value={lesson} onChange={(event) => setLesson(Number(event.target.value))}>
-            {lessons.map((value) => <option key={value} value={value}>Bài {value}</option>)}
-          </select>
-        </label>
-      </div>
-      <ul className="mt-3 space-y-2">
-        {items.map((item) => (
-          <li key={item.key}>
-            <label className="flex cursor-pointer gap-3 rounded-md border border-slate-200 bg-white p-3 text-sm hover:border-blue-300">
-              <input type="checkbox" checked={chosen.has(item.key)} onChange={() => toggle(item.key)} className="mt-1" />
-              <span>
-                <span className="font-semibold text-slate-900">{item.text}</span>
-                <span className="mt-1 block text-xs text-slate-500">
-                  {LEVEL_NAMES[item.level]} · Đáp án: {item.options[item.correct]}
-                </span>
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <button type="button" className="secondary-button mt-3" disabled={!chosen.size} onClick={add}>
-        Thêm {chosen.size || ''} câu đã chọn
+      <h3 className="mb-3 font-bold text-slate-950">Lấy câu từ ngân hàng bài học</h3>
+      <GradeTabs value={grade} onChange={(value) => { setGrade(value); setTicked([]); setChosen(new Set()) }} />
+      <LessonPicker lessons={lessons} value={ticked} onChange={setTicked} />
+      {groups.length > 0 && (
+        <>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-600">
+            <button type="button" className="secondary-button" disabled={room < 1} onClick={draw}>Chọn ngẫu nhiên</button>
+            <input type="number" aria-label="Số câu ngẫu nhiên" min={1} max={ROOM_LIMITS.questions} value={count} onChange={(event) => setCount(Number(event.target.value))} className="w-16 rounded-md border border-slate-300 px-2 py-1" /> câu
+          </div>
+          <div className="mt-3 max-h-96 overflow-y-auto">
+            {groups.map((group) => (
+              <div key={group.id} className="mb-3">
+                <h4 className="text-sm font-bold text-slate-950">{group.title}</h4>
+                <ul className="mt-2 space-y-2">
+                  {group.items.map((item) => (
+                    <li key={item.key}>
+                      <label className="flex cursor-pointer gap-3 rounded-md border border-slate-200 bg-white p-3 text-sm hover:border-blue-300">
+                        <input type="checkbox" checked={chosen.has(item.key)} onChange={() => toggle(item.key)} className="mt-1" />
+                        <span>
+                          <span className="font-semibold text-slate-900">{item.text}</span>
+                          <span className="mt-1 block text-xs text-slate-500">
+                            {LEVEL_NAMES[item.level]} · Đáp án: {item.options[item.correct]}
+                          </span>
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      <button type="button" className="secondary-button mt-3" disabled={!picked.length || picked.length > room} onClick={add}>
+        Thêm {picked.length || ''} câu đã chọn
       </button>
+      {picked.length > room && <p className="mt-2 text-sm text-rose-700">Trò chơi chỉ còn chỗ cho {room} câu.</p>}
     </section>
   )
 }
@@ -226,6 +238,8 @@ function DesignEditor({ design, onChange, onSave, onPlayLive, onPlayProjector, o
           initialGrade={Number(searchParams.get('grade')) || undefined}
           initialLesson={Number(searchParams.get('lesson')) || undefined}
           seconds={seconds}
+          room={ROOM_LIMITS.questions - design.questions.length}
+          used={design.questions.map((item) => item.text)}
           onAdd={(questions) => setQuestions([...design.questions, ...questions].slice(0, ROOM_LIMITS.questions))}
         />
       </aside>

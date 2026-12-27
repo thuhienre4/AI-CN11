@@ -12,6 +12,10 @@ import { cleanRubric, levelsComplete } from '../utils/assessment'
 import TeacherAnalyticsPanel from '../components/TeacherAnalyticsPanel'
 import { classroomAPI, isBackendUnavailable } from '../services/api'
 import { useAuthStore } from '../store'
+import GradeTabs from '../components/GradeTabs'
+import LessonPicker from '../components/LessonPicker'
+import { startingGrade } from '../utils/gradeChoice'
+import { gradeLessons } from '../utils/lessonChoice'
 import { canDeleteMaterial, isVerifiedTeacher } from '../utils/roles'
 import {
   createReferenceMaterial,
@@ -170,12 +174,12 @@ export default function Classroom() {
   const [assignmentForm, setAssignmentForm] = useState({
     title: '',
     description: '',
-    courseId: '',
-    lessonId: '',
+    lessonIds: [],
     dueAt: '',
     targetClass: '',
     rubric: [],
   })
+  const [lessonGrade, setLessonGrade] = useState(() => startingGrade(user))
   const [materialForm, setMaterialForm] = useState({
     title: '',
     description: '',
@@ -196,13 +200,7 @@ export default function Classroom() {
     loadMaterials()
   }, [])
 
-  const filteredLessons = useMemo(
-    () =>
-      assignmentForm.courseId
-        ? sampleLessons.filter((lesson) => lesson.course_id === Number(assignmentForm.courseId))
-        : sampleLessons,
-    [assignmentForm.courseId],
-  )
+  const filteredLessons = useMemo(() => gradeLessons(lessonGrade), [lessonGrade])
 
   const filteredMaterialLessons = useMemo(
     () =>
@@ -396,11 +394,14 @@ export default function Classroom() {
   const createAssignment = async (event) => {
     event.preventDefault()
     const targetClass = normalizeClassName(assignmentForm.targetClass)
+    const lessons = sampleLessons.filter((lesson) => assignmentForm.lessonIds.includes(lesson.id))
+    const courseIds = [...new Set(lessons.map((lesson) => lesson.course_id))]
     const payload = {
       title: assignmentForm.title,
-      description: assignmentForm.description,
-      course_id: assignmentForm.courseId ? Number(assignmentForm.courseId) : null,
-      lesson_id: assignmentForm.lessonId ? Number(assignmentForm.lessonId) : null,
+      // One lesson fits the record; the names of all of them go with the task, where students read them
+      description: lessons.length ? `${assignmentForm.description}\n\nBài học: ${lessons.map((lesson) => lesson.title).join('; ')}` : assignmentForm.description,
+      course_id: courseIds.length === 1 ? courseIds[0] : null,
+      lesson_id: lessons[0]?.id || null,
       due_at: assignmentForm.dueAt ? new Date(assignmentForm.dueAt).toISOString() : null,
       created_by: user?.full_name || user?.username || 'Giáo viên',
       created_by_user_id: user?.id || null,
@@ -413,7 +414,7 @@ export default function Classroom() {
         target_class: targetClass,
       })
       if (response?.data?.id) saveAssignmentTargetClass(response.data.id, targetClass)
-      setAssignmentForm({ title: '', description: '', courseId: '', lessonId: '', dueAt: '', targetClass: '', rubric: [] })
+      setAssignmentForm({ title: '', description: '', lessonIds: [], dueAt: '', targetClass: '', rubric: [] })
       await loadClassroom()
       toast.success('Đã tạo nhiệm vụ nộp bài')
     } catch (error) {
@@ -431,7 +432,7 @@ export default function Classroom() {
         saveLocalAssignment(localAssignment)
         setAssignments((prev) => [localAssignment, ...prev])
         setActiveAssignmentId(localAssignment.id)
-        setAssignmentForm({ title: '', description: '', courseId: '', lessonId: '', dueAt: '', targetClass: '', rubric: [] })
+        setAssignmentForm({ title: '', description: '', lessonIds: [], dueAt: '', targetClass: '', rubric: [] })
         toast.success('Đã tạo nhiệm vụ cho lớp trong chế độ thử nghiệm')
         return
       }
@@ -722,30 +723,11 @@ export default function Classroom() {
                 className="w-full rounded-md border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
                 required
               />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <select
-                  value={assignmentForm.courseId}
-                  onChange={(event) =>
-                    setAssignmentForm((prev) => ({ ...prev, courseId: event.target.value, lessonId: '' }))
-                  }
-                  className="rounded-md border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                >
-                  <option value="">Chọn chương</option>
-                  {sampleCourses.map((course) => (
-                    <option key={course.id} value={course.id}>{course.title}</option>
-                  ))}
-                </select>
-                <select
-                  value={assignmentForm.lessonId}
-                  onChange={(event) => setAssignmentForm((prev) => ({ ...prev, lessonId: event.target.value }))}
-                  className="rounded-md border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                >
-                  <option value="">Không gắn bài</option>
-                  {filteredLessons.map((lesson) => (
-                    <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
-                  ))}
-                </select>
-              </div>
+              <details className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm">
+                <summary className="cursor-pointer font-semibold">Gắn bài học{assignmentForm.lessonIds.length ? ` · ${assignmentForm.lessonIds.length} bài` : ''}</summary>
+                <div className="mt-3"><GradeTabs value={lessonGrade} onChange={(value) => { setLessonGrade(value); setAssignmentForm((prev) => ({ ...prev, lessonIds: [] })) }} /></div>
+                <LessonPicker lessons={filteredLessons} value={assignmentForm.lessonIds} onChange={(lessonIds) => setAssignmentForm((prev) => ({ ...prev, lessonIds }))} />
+              </details>
               <input
                 type="datetime-local"
                 value={assignmentForm.dueAt}

@@ -54,3 +54,13 @@ export function labSlipHtml({ title, subtitle, facts, head, rows }) {
 export const printLabSlip = (slip) => printFrame(escapeHtml(slip.title),
   '@page{size:A4 portrait;margin:20mm}body{font:12pt Arial,sans-serif;margin:0}h1{font-size:18pt;margin:0}dl{margin:8mm 0}dl div{display:flex;padding:1.5mm 0}dt{width:35mm}dd{margin:0;font-weight:bold}table{width:100%;border-collapse:collapse;margin-bottom:8mm}th,td{border:.3mm solid #000;padding:2mm 3mm;text-align:left}.note{height:35mm;border:.3mm solid #000}',
   labSlipHtml(slip))
+
+/** A multiple-choice test for paper; the answer key is on a page of its own. */
+export const testPaperHtml = ({ title, scope, items }) => `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(scope)}</p>
+<p>Họ và tên: ........................................................ Lớp: ................</p>
+${items.map((item, index) => `<section><p><b>Câu ${index + 1}.</b> ${escapeHtml(item.text)}</p>${item.options.map((option, place) => `<p class="option">${'ABCD'[place]}. ${escapeHtml(option)}</p>`).join('')}</section>`).join('')}
+<div class="key"><h1>Đáp án</h1><table><thead><tr><th>Câu</th><th>Đáp án</th></tr></thead><tbody>${items.map((item, index) => `<tr><td>${index + 1}</td><td>${'ABCD'[item.options.indexOf(item.correct)]}</td></tr>`).join('')}</tbody></table></div>`
+
+export const printTestPaper = (paper) => printFrame(escapeHtml(paper.title),
+  '@page{size:A4 portrait;margin:18mm}body{font:12pt "Times New Roman",serif;margin:0}h1{font-size:15pt;margin:0;text-align:center}section{break-inside:avoid;margin-top:4mm}p{margin:1.5mm 0}.option{margin-left:6mm}.key{break-before:page}table{border-collapse:collapse;margin:5mm auto}th,td{border:.3mm solid #000;padding:1mm 6mm;text-align:center}',
+  testPaperHtml(paper))
