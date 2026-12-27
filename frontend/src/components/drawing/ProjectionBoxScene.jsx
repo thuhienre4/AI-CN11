@@ -2,55 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { BOX_VIEWS, VIEW_IDS } from '../../simulations/projectionBox'
-import { joinLines, makeSolid, realEdge, threeViews, viewSize } from '../../utils/drawingGeometry'
+import { joinLines, threeViews, viewSize } from '../../utils/drawingGeometry'
 import { IsometricPicture } from './DrawingFigures'
+import { release, solidGroup } from './solidMesh'
 
-// Solid (x, y, z) is drawn at (x, z, −y): the front viewer looks along −Z. In the first-angle box the planes stand
-// behind, below and to the right of the solid; each panel is a flat sheet hinged on the front plane.
+// In the first-angle box the planes stand behind, below and to the right of the solid; each panel is a flat sheet hinged on the front plane.
 const GAP = 1
-const DIRECTIONS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
-const toWorld = ([x, y, z]) => new THREE.Vector3(x, z, -y)
 const faceColour = ([x, y, z]) => (y === -1 ? BOX_VIEWS.front.colour : z === 1 ? BOX_VIEWS.top.colour : x === -1 ? BOX_VIEWS.left.colour : '#64748b')
-
-function solidGroup(shape) {
-  const { size: [length, width, height], has } = makeSolid(shape)
-  const group = new THREE.Group()
-  const quads = {}
-  const edges = []
-  for (let x = 0; x <= length; x += 1) for (let y = 0; y <= width; y += 1) for (let z = 0; z <= height; z += 1) {
-    const at = [x, y, z]
-    for (let axis = 0; axis < 3; axis += 1) {
-      const to = at.map((value, index) => value + (index === axis ? 1 : 0))
-      if (realEdge(has, at, to)) edges.push(toWorld(at), toWorld(to))
-    }
-    if (!has(x, y, z)) continue
-    DIRECTIONS.forEach((normal) => {
-      if (has(x + normal[0], y + normal[1], z + normal[2])) return
-      const axis = normal.findIndex(Boolean)
-      const [p, q] = [0, 1, 2].filter((index) => index !== axis)
-      const corner = (dp, dq) => {
-        const point = [...at]
-        point[axis] += normal[axis] === 1 ? 1 : 0
-        point[p] += dp
-        point[q] += dq
-        return toWorld(point)
-      }
-      const [a, b, c, d] = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)]
-      ;(quads[faceColour(normal)] ||= []).push(a, b, c, a, c, d)
-    })
-  }
-  const materials = Object.entries(quads).map(([colour, points]) => {
-    const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(colour).lerp(new THREE.Color('#ffffff'), 0.5), side: THREE.DoubleSide, transparent: true,
-      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-    })
-    group.add(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(points), material))
-    return material
-  })
-  const ink = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true })
-  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), ink))
-  return { group, materials: [...materials, ink] }
-}
 
 function textPlane(text, colour, width) {
   const canvas = document.createElement('canvas')
@@ -116,12 +74,6 @@ function rayPairs(shape, view, segments) {
   })
 }
 
-const release = (root) => root.traverse((item) => {
-  item.geometry?.dispose()
-  item.material?.map?.dispose()
-  item.material?.dispose()
-})
-
 /**
  * `projected`: views already drawn on the walls; `active`: the one whose rays show; `fold`: 0 closed box, 1 flat sheet;
  * `look`: { from: 'free' | view id } – a new object moves the camera there.
@@ -149,7 +101,7 @@ export default function ProjectionBoxScene({ shape, box, projected, active, fold
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enablePan = false
 
-    const { group: solid, materials } = solidGroup(shape)
+    const { group: solid, materials } = solidGroup(shape, faceColour)
     scene.add(solid)
     const [length, width, height] = shape.size
     const views = threeViews(shape)

@@ -250,7 +250,8 @@ export default function ChatBot() {
   )
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    // An empty chat stays at the top; only new messages scroll into view
+    if (messages.length) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [messages])
 
   useEffect(() => {

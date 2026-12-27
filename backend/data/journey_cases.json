@@ -36,7 +36,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": false
     }
    ],
@@ -92,7 +92,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 0,
      "target": 5
@@ -193,7 +193,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": true
     }
    ],
@@ -249,7 +249,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 1,
      "target": 5
@@ -570,7 +570,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": true
     }
    ],
@@ -626,7 +626,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 1,
      "target": 5
@@ -733,7 +733,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": false
     }
    ],
@@ -789,7 +789,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 1,
      "target": 5
@@ -879,7 +879,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": false
     }
    ],
@@ -935,7 +935,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 0,
      "target": 5
@@ -1100,7 +1100,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": false
     }
    ],
@@ -1156,7 +1156,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": true,
      "current": 5,
      "target": 5
@@ -1259,7 +1259,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": false
     }
    ],
@@ -1315,7 +1315,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 0,
      "target": 5
@@ -1431,7 +1431,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": false
     }
    ],
@@ -1487,7 +1487,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 0,
      "target": 5
@@ -1600,7 +1600,7 @@
     },
     {
      "id": "model",
-     "title": "Mở một mô hình 3D",
+     "title": "Mở mô hình 3D hoặc làm phòng lab",
      "done": false
     }
    ],
@@ -1656,7 +1656,7 @@
     {
      "id": "explorer",
      "title": "Khám phá",
-     "description": "Mở mô hình 3D ở 5 bài",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
      "earned": false,
      "current": 0,
      "target": 5

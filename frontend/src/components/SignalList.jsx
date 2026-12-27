@@ -10,7 +10,7 @@ export const SIGNAL_LEVELS = {
 export const SIGNAL_ACTIONS = {
   quiz_below_pass: 'Xem lại ý chính rồi làm lại kiểm tra nhanh.',
   unfinished: 'Học tiếp các phần còn lại của bài.',
-  no_simulation: 'Mở mô phỏng 3D của bài để quan sát.',
+  no_simulation: 'Mở mô hình 3D hoặc phòng lab của bài.',
   inactive: 'Quay lại bài để ôn trước khi quên.',
 }
 

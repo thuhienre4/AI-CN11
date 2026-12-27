@@ -7,7 +7,7 @@ const asset = (name) => `${import.meta.env.BASE_URL}landing/${name}`
 const features = [
   {
     icon: Box,
-    title: 'Mô hình 3D cho từng bài',
+    title: 'Mô hình 3D và phòng lab',
     text: 'Xoay, phóng to, xem động cơ bốn kì chạy từng kì, hệ thống truyền lực hay hình chiếu vuông góc ngay trên trình duyệt.',
     image: 'mo-hinh-3d.webp',
     alt: 'Ảnh giao diện mô hình 3D động cơ bốn kì trong EngineLab AI',
@@ -51,7 +51,7 @@ export default function Landing() {
             Học Công nghệ trực quan hơn, dạy nhẹ nhàng hơn.
           </h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-            EngineLab AI biến bài học Công nghệ lớp 10–12 thành mô hình 3D, trò chơi và tình huống nghề nghiệp, kèm gia sư AI cho học sinh và trợ lý soạn bài cho giáo viên.
+            EngineLab AI biến bài học Công nghệ lớp 10–12 thành mô hình 3D, phòng lab, trò chơi và tình huống nghề nghiệp, kèm gia sư AI cho học sinh và trợ lý soạn bài cho giáo viên.
           </p>
           <DemoButtons className="mt-6" />
           <p className="mt-2 text-sm text-slate-500">Không cần đăng kí. Tài khoản dùng thử của riêng bạn, tự xoá sau vài giờ.</p>

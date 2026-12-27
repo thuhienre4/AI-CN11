@@ -13,8 +13,8 @@ export const lessonState = (row) => {
 }
 
 const STATES = {
-  mastered: ['Nắm chắc (kiểm tra từ 80)', 'bg-emerald-600 border-emerald-700'],
-  done: ['Đã hoàn thành', 'bg-emerald-200 border-emerald-400'],
+  mastered: ['Nắm chắc', 'bg-emerald-600 border-emerald-700'],
+  done: ['Đã xong', 'bg-emerald-200 border-emerald-400'],
   learning: ['Đang học', 'bg-blue-200 border-blue-400'],
   review: ['Cần ôn lại', 'bg-amber-300 border-amber-500'],
   new: ['Chưa học', 'bg-white border-slate-300'],
@@ -41,9 +41,8 @@ export default function ChapterMap({ lessonProgress = [], defaultGrade = 11 }) {
     <section className="panel p-6" aria-labelledby="chapter-map">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="muted-label mb-1">Bản đồ chương</p>
-          <h2 id="chapter-map" className="text-2xl font-bold text-slate-950">Em đã đi được bao xa</h2>
-          <p className="mt-1 text-sm text-slate-600">Nắm chắc {mastered}/{total} bài của khối {grade}. Bấm vào một ô để mở bài.</p>
+          <h2 id="chapter-map" className="text-xl font-bold text-slate-950">Em đã đi được bao xa</h2>
+          <p className="mt-1 text-sm text-slate-600">Nắm chắc {mastered}/{total} bài khối {grade}</p>
         </div>
         <div className="inline-flex w-fit rounded-lg border border-slate-300 bg-white p-1" role="group" aria-label="Chọn khối">
           {[10, 11, 12].map((value) => (

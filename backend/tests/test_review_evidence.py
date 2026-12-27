@@ -96,7 +96,8 @@ def progress_state(**overrides):
         assistant_question_count=0,
         time_spent_seconds=0,
         last_accessed_at=datetime.utcnow(),
-        lesson=SimpleNamespace(course_id=1101),
+        lesson=SimpleNamespace(course_id=1106),
+        lesson_id=110601,  # a lesson with a 3D model
     )
     values.update(overrides)
     return SimpleNamespace(**values)

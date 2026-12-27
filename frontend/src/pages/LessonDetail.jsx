@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CAREER_LESSONS } from '../data/careerGames'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Bot, BriefcaseBusiness, ClipboardCheck, Cuboid, FlaskConical, Gamepad2 } from 'lucide-react'
 import { SHOW_MATERIALS } from '../data/features'
 import { materialsForLesson } from '../data/lessonMaterials'
 import toast from 'react-hot-toast'
@@ -12,7 +13,11 @@ import { useLearningSession } from '../hooks/useLearningSession'
 import { canActAsTeacher } from '../utils/roles'
 import { lessonReading } from '../utils/lessonReading'
 import LessonSelfAssessment from '../components/assessment/LessonSelfAssessment'
-import DeepLesson from '../components/DeepLesson'
+import { DeepNotes, DrawingTasks, LessonQuestions } from '../components/DeepLesson'
+import { hasModel } from '../data/modelLessons'
+import { labsForLesson } from '../data/vrLabs'
+
+const TABS = [['learn', 'Học'], ['practice', 'Luyện'], ['check', 'Tự kiểm tra']]
 
 function InteractiveLearning({ activity }) {
   const [openCard, setOpenCard] = useState(null)
@@ -40,15 +45,8 @@ function InteractiveLearning({ activity }) {
   }
 
   return (
-    <section className="panel p-6">
-      <div className="mb-5">
-        <p className="muted-label mb-1">Luyện nhớ kiến thức</p>
-        <h2 className="text-xl font-bold text-slate-950">Hoạt động tương tác</h2>
-        <p className="mt-2 text-sm text-slate-600">
-          Dùng các hoạt động này sau khi đọc bài để biến kiến thức thành khả năng giải thích.
-        </p>
-      </div>
-
+    <details className="fold">
+      <summary>Hoạt động ghi nhớ</summary>
       <div className="grid gap-5 xl:grid-cols-2">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
           <h3 className="font-bold text-slate-950">1. Thẻ lật ghi nhớ</h3>
@@ -171,104 +169,13 @@ function InteractiveLearning({ activity }) {
           </p>
         </div>
       </div>
-    </section>
-  )
-}
-
-const buildGeneratedQuestions = (lesson) => {
-  const title = lesson?.title || 'bài học Công nghệ'
-  const keyPoint = lesson?.key_points?.[0] || lesson?.description || 'nội dung trọng tâm của bài học'
-
-  return [
-    {
-      type: 'Trắc nghiệm',
-      question: `Ý nào mô tả đúng trọng tâm của "${title}"?`,
-      options: [
-        keyPoint,
-        'Chỉ cần ghi nhớ hình ảnh mà không cần hiểu nhiệm vụ.',
-        'Không cần liên hệ cấu tạo với nguyên lí làm việc.',
-        'Bỏ qua yêu cầu an toàn khi phân tích hệ thống.',
-      ],
-      answer: keyPoint,
-      explanation: 'AI ưu tiên tạo câu hỏi từ điểm cần nhớ hoặc mô tả chính của bài để học sinh ôn đúng trọng tâm.',
-    },
-    {
-      type: 'Tự luận ngắn',
-      question: `Hãy giải thích bằng 2-3 câu: vì sao nội dung "${title}" quan trọng trong môn Công nghệ?`,
-      answer: 'Học sinh cần nêu nhiệm vụ, cấu tạo/quy trình và liên hệ với ứng dụng thực tế.',
-      explanation: 'Dạng tự luận ngắn giúp kiểm tra khả năng diễn đạt, không chỉ chọn đáp án.',
-    },
-    {
-      type: 'Tình huống',
-      question: 'Nếu một bộ phận trong hệ thống hoạt động sai, em sẽ phân tích theo những bước nào?',
-      answer: 'Xác định nhiệm vụ, kiểm tra cấu tạo chính, xem nguyên lí làm việc và đánh giá ảnh hưởng an toàn.',
-      explanation: 'AI sinh tình huống để học sinh vận dụng kiến thức vào chẩn đoán kĩ thuật.',
-    },
-  ]
-}
-
-function AIQuestionGenerator({ lesson }) {
-  const [generatedQuestions, setGeneratedQuestions] = useState([])
-
-  const generateQuestions = () => {
-    setGeneratedQuestions(buildGeneratedQuestions(lesson))
-    toast.success('AI đã sinh bộ câu hỏi ôn tập demo')
-  }
-
-  return (
-    <section className="panel p-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-        <div>
-          <p className="muted-label mb-1">AI sinh câu hỏi</p>
-          <h2 className="text-xl font-bold text-slate-950">Tạo câu hỏi ôn tập từ nội dung bài</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Demo luồng AI: lấy tiêu đề, mô tả và điểm cần nhớ của bài để tạo câu hỏi trắc nghiệm, tự luận và tình huống.
-          </p>
-        </div>
-        <button type="button" onClick={generateQuestions} className="primary-button">
-          Sinh câu hỏi
-        </button>
-      </div>
-
-      {generatedQuestions.length > 0 && (
-        <div className="mt-5 grid gap-4">
-          {generatedQuestions.map((item, index) => (
-            <article key={`${item.type}-${index}`} className="rounded-lg border border-indigo-100 bg-indigo-50 p-4">
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="rounded-md bg-white px-2 py-1 text-xs font-black text-indigo-700">
-                  {item.type}
-                </span>
-                <span className="text-xs font-semibold text-slate-500">Câu {index + 1}</span>
-              </div>
-              <h3 className="font-bold leading-7 text-slate-950">{item.question}</h3>
-              {item.options && (
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {item.options.map((option) => (
-                    <div
-                      key={option}
-                      className={`rounded-md border bg-white p-3 text-sm ${
-                        option === item.answer ? 'border-emerald-300 text-emerald-900' : 'border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {option}
-                    </div>
-                  ))}
-                </div>
-              )}
-              <p className="mt-3 rounded-md bg-white p-3 text-sm leading-6 text-slate-700">
-                <span className="font-black text-emerald-700">Đáp án/gợi ý:</span> {item.answer}
-              </p>
-              <p className="mt-2 text-sm leading-6 text-indigo-900">{item.explanation}</p>
-            </article>
-          ))}
-        </div>
-      )}
-    </section>
+    </details>
   )
 }
 
 export default function LessonDetail() {
   const { lessonId } = useParams()
+  const [params, setParams] = useSearchParams()
   const user = useAuthStore((state) => state.user)
   const [lesson, setLesson] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -322,33 +229,37 @@ export default function LessonDetail() {
   const usesEngineLabels = lesson?.flow === 'engine'
   const lessonFiles = SHOW_MATERIALS ? materialsForLesson(lesson) : []
   const reading = lessonReading(lesson)
+  const tools = [
+    ...(hasModel(lessonId) ? [[`/lessons/${lessonId}/3d`, Cuboid, 'Mô hình 3D']] : []),
+    ...labsForLesson(lessonId).map((lab) => [lab.to, FlaskConical, 'Phòng lab', lab.title]),
+    ...(CAREER_LESSONS[Number(lessonId)] ? [[`/lessons/${lessonId}/career`, BriefcaseBusiness, 'Trải nghiệm nghề']] : []),
+    [`/lessons/${lessonId}/chat`, Bot, 'Hỏi AI'],
+    [quizRoomLink, Gamepad2, canActAsTeacher(user) ? 'Tạo phòng quiz' : 'Phòng quiz'],
+    [`/lessons/${lessonId}/quiz`, ClipboardCheck, 'Kiểm tra nhanh'],
+  ]
+  const tab = TABS.some(([id]) => id === params.get('tab')) ? params.get('tab') : 'learn'
 
   return (
     <div className="nova-content-page nova-lesson-page page-container">
-      <section className="mb-6 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="muted-label mb-2">{lesson?.grade_label || 'Bài học'}</p>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-950">{lesson?.title}</h1>
-        {lesson?.source_name && (
-          <p className="mt-2 inline-flex rounded-md bg-blue-50 px-3 py-1 text-xs font-black uppercase text-blue-700">
-            {lesson.source_name}
-          </p>
-        )}
-        <p className="mt-3 max-w-4xl leading-7 text-slate-600">{lesson?.description}</p>
-      </section>
+      <p className="text-sm font-semibold"><Link to={lesson?.course_id ? `/courses/${lesson.course_id}` : '/'} className="text-blue-800 hover:underline">← Về chương</Link></p>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{lesson?.title}</h1>
+      <nav aria-label="Công cụ của bài" className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {tools.map(([to, Icon, label, detail]) => (
+          <Link key={to} to={to} aria-label={detail ? `${label}: ${detail}` : undefined} title={detail} className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 hover:border-blue-700"><Icon size={18} className="text-blue-800" />{label}</Link>
+        ))}
+      </nav>
+      <div className="mt-5 grid grid-cols-3 rounded-lg border border-slate-300 bg-white p-1" role="tablist" aria-label="Phần của bài">
+        {TABS.map(([id, label]) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`part-${id}`} onClick={() => setParams(id === 'learn' ? {} : { tab: id }, { replace: true })} className={`min-h-11 rounded-md text-sm font-bold ${tab === id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>{label}</button>)}
+      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-        <main className="space-y-6">
+      <div className="mt-5">
+        <div id="part-learn" role="tabpanel" aria-labelledby="tab-learn" hidden={tab !== 'learn'} className="space-y-4">
           <section className="panel p-6">
-            <div className="mb-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="muted-label mb-1">Lý thuyết cốt lõi</p>
-                <h2 className="text-xl font-bold text-slate-950">Nội dung bài học</h2>
-              </div>
-            </div>
+            {!reading.paragraph && lesson?.description && <p className="text-base leading-8 text-slate-700">{lesson.description}</p>}
             {reading.paragraph && <p className="text-base leading-8 text-slate-700">{reading.paragraph}</p>}
             {reading.points.length > 0 && (
               <>
-                <h3 className={`${reading.paragraph ? 'mt-5' : ''} text-sm font-bold uppercase tracking-wide text-slate-500`}>Ý chính cần nhớ</h3>
+                <h2 className="mt-5 font-bold text-slate-950">Cần nhớ</h2>
                 <ol className="mt-3 space-y-3">
                   {reading.points.map((point, index) => (
                     <li key={point} className="flex gap-3 text-base leading-7 text-slate-800">
@@ -360,121 +271,44 @@ export default function LessonDetail() {
               </>
             )}
             {!reading.paragraph && !reading.points.length && <p className="text-base leading-8 text-slate-700">Nội dung bài học đang được cập nhật.</p>}
-            <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <h3 className="font-bold text-emerald-950">Hoàn thành bài học</h3>
-                  <p className="mt-1 text-sm leading-6 text-emerald-900">
-                    Bấm sau khi em đã đọc nội dung chính và hiểu các ý cần nhớ của bài.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={markLessonCompleted}
-                  disabled={isCompleted}
-                  className="primary-button disabled:opacity-60"
-                >
-                  {isCompleted ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành'}
-                </button>
-              </div>
-            </div>
-            {reading.sections.length > 0 && (
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                {reading.sections.map((section) => (
-                  <div key={section.title} className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                    <h3 className="font-bold text-slate-950">{section.title}</h3>
-                    <ul className="mt-3 space-y-2 text-[15px] leading-7 text-slate-700">
-                      {section.items.map((item) => (
-                        <li key={item} className="flex gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600"></span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
           </section>
 
-          <DeepLesson lesson={lesson} />
-
-          <LessonSelfAssessment lessonId={Number(lessonId)} objectives={reading.points} />
+          <DeepNotes lesson={lesson} />
 
           {lesson?.visual_steps && (
-            <section className="panel p-6">
-              <div className="mb-5">
-                <p className="muted-label mb-1">Quan sát theo tiến trình</p>
-                <h2 className="text-xl font-bold text-slate-950">Sơ đồ trực quan</h2>
-              </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <details className="fold">
+              <summary>Sơ đồ từng bước</summary>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {lesson.visual_steps.map((step, index) => (
-                  <div
-                    key={step.name}
-                    className={`rounded-lg border p-4 ${step.color || 'border-slate-200 bg-slate-50 text-slate-800'}`}
-                  >
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-white text-sm font-bold shadow-sm">
-                        {index + 1}
-                      </span>
-                      <h3 className="font-bold">{step.name}</h3>
-                    </div>
-                    <div className="space-y-2 text-sm leading-6">
-                      <p><span className="font-semibold">{usesEngineLabels ? 'Pít tông' : 'Thao tác'}:</span> {step.piston}</p>
-                      <p><span className="font-semibold">{usesEngineLabels ? 'Xu páp' : 'Yêu cầu'}:</span> {step.valve}</p>
-                      <p><span className="font-semibold">Kết quả:</span> {step.result}</p>
-                    </div>
+                  <div key={step.name} className={`rounded-lg border p-4 text-sm leading-6 ${step.color || 'border-slate-200 bg-slate-50 text-slate-800'}`}>
+                    <h3 className="mb-1 text-base font-bold">{index + 1}. {step.name}</h3>
+                    <p><span className="font-semibold">{usesEngineLabels ? 'Pít tông' : 'Thao tác'}:</span> {step.piston}</p>
+                    <p><span className="font-semibold">{usesEngineLabels ? 'Xu páp' : 'Yêu cầu'}:</span> {step.valve}</p>
+                    <p><span className="font-semibold">Kết quả:</span> {step.result}</p>
                   </div>
                 ))}
               </div>
-            </section>
+            </details>
           )}
+          {reading.sections.map((section) => (
+            <details key={section.title} className="fold">
+              <summary>{section.title}</summary>
+              <div><ul className="list-disc space-y-1.5 pl-5 leading-7 text-slate-700">{section.items.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            </details>
+          ))}
+          <button type="button" onClick={markLessonCompleted} disabled={isCompleted} className="primary-button min-h-12 w-full disabled:opacity-60">{isCompleted ? '✓ Đã hoàn thành' : 'Đánh dấu hoàn thành'}</button>
+        </div>
 
-
+        <div id="part-practice" role="tabpanel" aria-labelledby="tab-practice" hidden={tab !== 'practice'} className="space-y-4">
+          <DrawingTasks lesson={lesson} />
+          <LessonQuestions lesson={lesson} />
           <InteractiveLearning activity={activity} />
-          <AIQuestionGenerator lesson={lesson} />
-        </main>
+        </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <section className="panel p-5">
-            <h3 className="font-bold text-slate-950">Bộ công cụ học tập</h3>
-            <div className="mt-4 space-y-3">
-              <Link to={`/lessons/${lessonId}/3d`} className="primary-button w-full">
-                <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">3D</span>
-                Mô phỏng nguyên lí
-              </Link>
-              {String(lessonId) === '100202' && (
-                <Link to="/vr-lab/hop-chieu" className="primary-button w-full">
-                  <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">3D</span>
-                  Phòng lab: hộp chiếu 3D
-                </Link>
-              )}
-              {['120303', '120401'].includes(String(lessonId)) && (
-                <Link to="/vr-lab/den-cau-thang" className="primary-button w-full">
-                  <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">VR</span>
-                  Phòng lab: lắp mạch đèn cầu thang
-                </Link>
-              )}
-              <Link to={`/lessons/${lessonId}/chat`} className="secondary-button w-full">
-                <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs">AI</span>
-                Trợ lý học tập
-              </Link>
-              <Link to={quizRoomLink} className="secondary-button w-full">
-                <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs">G</span>
-                {canActAsTeacher(user) ? 'Tạo phòng quiz trò chơi' : 'Vào phòng quiz'}
-              </Link>
-              {CAREER_LESSONS[Number(lessonId)] && (
-                <Link to={`/lessons/${lessonId}/career`} className="primary-button w-full">
-                  <span className="mr-2 rounded bg-white/20 px-1.5 py-0.5 text-xs">N</span>
-                  Trải nghiệm nghề
-                </Link>
-              )}
-              <Link to={`/lessons/${lessonId}/quiz`} className="secondary-button w-full">
-                <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs">Q</span>
-                Kiểm tra nhanh
-              </Link>
-            </div>
-          </section>
+        <div id="part-check" role="tabpanel" aria-labelledby="tab-check" hidden={tab !== 'check'} className="space-y-4">
+          <Link to={`/lessons/${lessonId}/quiz`} className="primary-button min-h-12 w-full"><ClipboardCheck size={18} className="mr-2" />Làm bài kiểm tra nhanh</Link>
+          <LessonSelfAssessment lessonId={Number(lessonId)} objectives={reading.points} />
+        </div>
 
           {SHOW_MATERIALS && (
           <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-5">
@@ -500,17 +334,6 @@ export default function LessonDetail() {
             <Link to={`/materials?grade=${lesson?.grade_level || 11}`} className="mt-3 inline-block text-sm font-semibold text-emerald-800 hover:underline">Mở thư viện tài liệu →</Link>
           </section>
           )}
-
-          <section className="rounded-lg border border-blue-200 bg-blue-50 p-5">
-            <h3 className="font-bold text-blue-950">Cách học gợi ý</h3>
-            <ol className="mt-3 space-y-2 text-sm leading-6 text-blue-900">
-              <li>1. Đọc nội dung để nắm nhiệm vụ của bộ phận hoặc hệ thống.</li>
-              <li>2. Xem mô phỏng 3D để quan sát cấu tạo và nguyên lí.</li>
-              <li>3. Dùng trợ lý học tập để hỏi lại phần chưa hiểu.</li>
-              <li>4. Làm kiểm tra nhanh để đánh giá khả năng liên hệ kiến thức.</li>
-            </ol>
-          </section>
-        </aside>
       </div>
     </div>
   )

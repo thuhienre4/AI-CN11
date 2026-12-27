@@ -1,52 +1,14 @@
-// The VR labs: hands-on topics built on the lessons. Only labs with a `to` can be opened today; the others are
-// shown as coming so teachers can plan, never as if they existed. `headset`: also works inside a VR headset.
+// The hands-on labs. Only labs with a `to` can be opened today; the others are shown as coming so teachers can
+// plan, never as if they existed. `lessonIds`: lesson pages that link to the lab; `headset`: also works in a VR headset.
 export const VR_LABS = [
-  {
-    id: 'hop-chieu',
-    to: '/vr-lab/hop-chieu',
-    grade: 10,
-    lessons: 'Bài 9',
-    title: 'Hộp chiếu 3D',
-    summary: 'Chiếu vật thể lên ba mặt của hộp, mở phẳng hộp thành bản vẽ, rồi tự xếp ba hình chiếu và chọn nét khuất. Có 14 vật thể từ dễ đến khó.',
-    skills: ['Phương pháp chiếu góc thứ nhất', 'Vị trí hình chiếu', 'Nét thấy, nét khuất'],
-    minutes: 10,
-  },
-  {
-    id: 'den-cau-thang',
-    to: '/vr-lab/den-cau-thang',
-    headset: true,
-    grade: 12,
-    lessons: 'Bài 10, Bài 11',
-    title: 'Lắp mạch đèn cầu thang an toàn',
-    summary: 'Điều khiển một bóng đèn từ hai vị trí bằng hai công tắc ba cực. Mặc bảo hộ, ngắt điện, thử điện, đấu dây, đóng điện và kiểm tra.',
-    skills: ['An toàn điện', 'Đấu nối mạch', 'Kiểm tra bằng bảng trạng thái'],
-    minutes: 15,
-  },
-  {
-    id: 'dong-co-4-ki',
-    grade: 11,
-    lessons: 'Bài 17–19',
-    title: 'Tháo lắp động cơ đốt trong 4 kì',
-    summary: 'Tháo và lắp lại động cơ đúng thứ tự, đo hành trình pít tông và tính tỉ số nén.',
-    skills: ['Cấu tạo động cơ', 'Quy trình tháo lắp', 'Đo và tính toán'],
-    minutes: 15,
-  },
-  {
-    id: 'may-tien',
-    grade: 11,
-    lessons: 'Bài 8, 9, 14',
-    title: 'An toàn và vận hành máy tiện',
-    summary: 'Chuẩn bị máy, kẹp phôi và tiện một trục bậc theo quy trình công nghệ, có các tình huống mất an toàn.',
-    skills: ['An toàn xưởng cơ khí', 'Quy trình gia công'],
-    minutes: 15,
-  },
-  {
-    id: 'mach-bao-chay',
-    grade: 12,
-    lessons: 'Bài 21–23',
-    title: 'Bàn lắp mạch báo cháy dùng cổng logic',
-    summary: 'Lắp mạch trên bo cắm với cảm biến khói, cảm biến nhiệt và cổng OR, lập bảng chân lí bằng cách thử từng cảm biến.',
-    skills: ['Linh kiện điện tử', 'Cổng logic', 'Đo kiểm'],
-    minutes: 15,
-  },
+  { id: 'nha-thong-minh', icon: 'home', to: '/vr-lab/nha-thong-minh', grade: 10, lessons: 'Bài 2', lessonIds: [100102], title: 'Nhà thông minh', minutes: 5 },
+  { id: 'hop-chieu', icon: 'box', to: '/vr-lab/hop-chieu', grade: 10, lessons: 'Bài 9', lessonIds: [100202], title: 'Hộp chiếu 3D', minutes: 10 },
+  { id: 'cat-vat-the', icon: 'cut', to: '/vr-lab/cat-vat-the', grade: 10, lessons: 'Bài 10', lessonIds: [100203], title: 'Xưởng cắt vật thể', minutes: 10 },
+  { id: 'gia-sach', icon: 'shelf', to: '/vr-lab/gia-sach', grade: 10, lessons: 'Bài 18–20, 22', lessonIds: [100302, 100303, 100304, 100306], title: 'Thử tải giá sách', minutes: 10 },
+  { id: 'den-cau-thang', icon: 'lamp', to: '/vr-lab/den-cau-thang', headset: true, grade: 12, lessons: 'Bài 10, 11', lessonIds: [120303, 120401], title: 'Lắp mạch đèn cầu thang', minutes: 15 },
+  { id: 'dong-co-4-ki', grade: 11, lessons: 'Bài 17–19', title: 'Tháo lắp động cơ 4 kì' },
+  { id: 'may-tien', grade: 11, lessons: 'Bài 8, 9, 14', title: 'Vận hành máy tiện an toàn' },
+  { id: 'mach-bao-chay', grade: 12, lessons: 'Bài 21–23', title: 'Mạch báo cháy dùng cổng logic' },
 ]
+
+export const labsForLesson = (lessonId) => VR_LABS.filter((lab) => lab.to && lab.lessonIds.includes(Number(lessonId)))

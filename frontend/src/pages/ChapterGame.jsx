@@ -95,7 +95,7 @@ export default function ChapterGame() {
         <p className="text-sm text-teal-300">Học qua trò chơi · Khối {game.gradeLevel}</p>
         <h1 className="mt-2 text-3xl font-bold">{game.title}</h1>
         <p className="mt-3 max-w-3xl text-slate-200">
-          {game.rounds.length} vòng chơi bám theo mô hình 3D của các bài trong chương: sắp xếp quy trình và ghép bộ phận với chức năng.
+          {game.rounds.length} vòng: sắp xếp quy trình và ghép bộ phận với chức năng.
           Mỗi vòng có giải thích để em tự sửa sai.
         </p>
         <Link to={`/courses/${game.courseId}`} className="mt-4 inline-block text-sm text-teal-200 underline">← Về chương học</Link>

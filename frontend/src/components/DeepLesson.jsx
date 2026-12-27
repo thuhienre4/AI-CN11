@@ -25,7 +25,6 @@ function LessonPractice({ lessonNumber }) {
         <h2 className="text-xl font-bold text-slate-950">Luyện tập theo bài ({questions.length} câu)</h2>
         <p role="status" className="text-sm font-semibold text-slate-600">Đã làm {answered}/{questions.length} · Đúng {right}</p>
       </div>
-      <p className="mt-1 text-sm text-slate-600">Chọn đáp án để xem giải thích ngay. Phần này để tự luyện, không tính điểm.</p>
       <div className="mt-4 grid gap-3">
         {questions.map((item, number) => {
           const chosen = answers[item.key]
@@ -72,76 +71,73 @@ function LessonPractice({ lessonNumber }) {
   )
 }
 
-/** In-depth notes and practice for a grade 10 lesson; renders nothing for other lessons. */
-export default function DeepLesson({ lesson }) {
-  const lessonNumber = Number(/^Bài\s+(\d+)/.exec(lesson?.title || '')?.[1])
-  const deep = Number(lesson?.grade_level) === 10 ? grade10DeepLessons[lessonNumber] : null
-  if (!deep) return null
-  const drawingTab = DRAWING_TABS[lessonNumber]
+const deepNumber = (lesson) => {
+  const number = Number(/^Bài\s+(\d+)/.exec(lesson?.title || '')?.[1])
+  return Number(lesson?.grade_level) === 10 && grade10DeepLessons[number] ? number : null
+}
 
+/** In-depth notes for a grade 10 lesson, one fold per part; nothing for other lessons. */
+export function DeepNotes({ lesson }) {
+  const number = deepNumber(lesson)
+  if (!number) return null
+  const deep = grade10DeepLessons[number]
   return (
-    <>
-      <section className="panel p-6">
-        <h2 className="text-xl font-bold text-slate-950">Bài giảng chuyên sâu</h2>
-        <p className="mt-1 text-sm text-slate-600">Bám theo các mục của SGK Công nghệ 10 – Thiết kế và công nghệ (Kết nối tri thức).</p>
-
-        {deep.sections.map((section) => (
-          <div key={section.title} className="mt-5">
-            <h3 className="font-bold text-slate-950">{section.title}</h3>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-7 text-slate-700">
-              {section.points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
-          </div>
-        ))}
-
-        <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200">
+    <section className="space-y-3">
+      <h2 className="text-xl font-bold text-slate-950">Bài giảng chuyên sâu</h2>
+      {deep.sections.map((section, index) => (
+        <details key={section.title} className="fold" open={index === 0}>
+          <summary>{section.title}</summary>
+          <div><ul className="list-disc space-y-1.5 pl-5 text-base leading-7 text-slate-700">{section.points.map((point) => <li key={point}>{point}</li>)}</ul></div>
+        </details>
+      ))}
+      <details className="fold">
+        <summary>{deep.table.caption}</summary>
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-sm">
-            <caption className="px-3 py-2 text-left font-bold text-slate-950">{deep.table.caption}</caption>
-            <thead className="bg-slate-50 text-slate-700">
-              <tr>{deep.table.head.map((cell) => <th key={cell} scope="col" className="px-3 py-2">{cell}</th>)}</tr>
-            </thead>
+            <thead className="bg-slate-50 text-slate-700"><tr>{deep.table.head.map((cell) => <th key={cell} scope="col" className="px-3 py-2">{cell}</th>)}</tr></thead>
             <tbody>
               {deep.table.rows.map((row) => (
-                <tr key={row[0]} className="border-t border-slate-100 align-top">
-                  {row.map((cell, index) => <td key={deep.table.head[index]} className={`px-3 py-2 ${index ? 'text-slate-700' : 'font-semibold text-slate-900'}`}>{cell}</td>)}
-                </tr>
+                <tr key={row[0]} className="border-t border-slate-100 align-top">{row.map((cell, index) => <td key={deep.table.head[index]} className={`px-3 py-2 ${index ? 'text-slate-700' : 'font-semibold text-slate-900'}`}>{cell}</td>)}</tr>
               ))}
             </tbody>
           </table>
         </div>
-
-        <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-950">
-          <h3 className="font-bold">Ví dụ có lời giải</h3>
-          <p className="mt-2 leading-7">{deep.example.problem}</p>
-          <details className="mt-3">
-            <summary className="cursor-pointer font-semibold">Xem lời giải</summary>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 leading-7">
-              {deep.example.steps.map((step) => <li key={step}>{step}</li>)}
-            </ol>
-            <p className="mt-2 leading-7"><strong>Kết luận:</strong> {deep.example.answer}</p>
+      </details>
+      <details className="fold">
+        <summary>Ví dụ có lời giải</summary>
+        <div className="leading-7 text-slate-800">
+          <p>{deep.example.problem}</p>
+          <details className="mt-2">
+            <summary className="cursor-pointer font-semibold text-blue-800">Xem lời giải</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">{deep.example.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+            <p className="mt-2"><strong>Kết luận:</strong> {deep.example.answer}</p>
           </details>
         </div>
-
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950">
-          <h3 className="font-bold">Lỗi hay gặp</h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5 leading-7">
-            {deep.mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}
-          </ul>
-        </div>
-      </section>
-
-      {drawingTab && (
-        <section className="panel p-6">
-          <h2 className="text-xl font-bold text-slate-950">Thực hành bản vẽ</h2>
-          <p className="mt-1 text-slate-700">Ba bài vẽ cho bài này, có các bước làm và tiêu chí chấm{drawingTab !== 'paper' && '; thêm phần luyện tập chấm ngay trên máy'}.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {drawingTab !== 'paper' && <Link to={`/drawing-practice?tab=${drawingTab}&lesson=${lessonNumber}`} className="primary-button">Luyện trên máy</Link>}
-            <Link to={`/drawing-practice?tab=paper&lesson=${lessonNumber}`} className="secondary-button">Bài vẽ của Bài {lessonNumber}</Link>
-          </div>
-        </section>
-      )}
-
-      <LessonPractice key={lessonNumber} lessonNumber={lessonNumber} />
-    </>
+      </details>
+      <details className="fold">
+        <summary>Lỗi hay gặp</summary>
+        <div><ul className="list-disc space-y-1 pl-5 leading-7 text-slate-800">{deep.mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul></div>
+      </details>
+    </section>
   )
+}
+
+export function DrawingTasks({ lesson }) {
+  const number = deepNumber(lesson)
+  const tab = DRAWING_TABS[number]
+  if (!tab) return null
+  return (
+    <section className="panel flex flex-wrap items-center justify-between gap-3 p-5">
+      <h2 className="text-lg font-bold text-slate-950">Thực hành bản vẽ</h2>
+      <div className="flex flex-wrap gap-2">
+        {tab !== 'paper' && <Link to={`/drawing-practice?tab=${tab}&lesson=${number}`} className="primary-button">Luyện trên máy</Link>}
+        <Link to={`/drawing-practice?tab=paper&lesson=${number}`} className="secondary-button">Vẽ trên giấy</Link>
+      </div>
+    </section>
+  )
+}
+
+export function LessonQuestions({ lesson }) {
+  const number = deepNumber(lesson)
+  return number ? <LessonPractice key={number} lessonNumber={number} /> : null
 }

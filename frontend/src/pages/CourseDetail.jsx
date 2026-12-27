@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ArrowRight, ClipboardCheck, FlaskConical, Gamepad2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { coursesAPI, isBackendUnavailable, lessonsAPI } from '../services/api'
 import {
@@ -30,6 +31,7 @@ import {
 } from '../utils/referenceMaterials'
 import { getChapterGame } from '../data/chapterGames'
 import { SHOW_MATERIALS } from '../data/features'
+import { labsForLesson } from '../data/vrLabs'
 
 const toArray = (value, keys = []) => {
   if (Array.isArray(value)) return value
@@ -69,16 +71,9 @@ function ChapterMiniTest({ test }) {
   }
 
   return (
-    <section className="panel mt-8 overflow-hidden">
-      <div className="border-b border-violet-100 bg-gradient-to-r from-violet-50 to-blue-50 p-6">
-        <p className="muted-label mb-1 text-violet-700">Ôn nhanh cuối chương</p>
-        <h2 className="text-xl font-bold text-slate-950">{test.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Chọn một đáp án cho mỗi câu. Kết quả và giải thích sẽ hiện sau khi nộp bài.
-        </p>
-      </div>
-
-      <div className="space-y-6 p-6">
+    <details className="fold">
+      <summary>Ôn nhanh ({test.questions.length} câu)</summary>
+      <div className="space-y-4">
         {test.questions.map((question, questionIndex) => {
           const selectedAnswer = answers[questionIndex]
           const isCorrect = selectedAnswer === question.correct_index
@@ -148,7 +143,7 @@ function ChapterMiniTest({ test }) {
           </button>
         )}
       </div>
-    </section>
+    </details>
   )
 }
 
@@ -282,119 +277,40 @@ export default function CourseDetail() {
 
   return (
     <div className="page-container">
-      <Link to="/" className="mb-5 inline-flex items-center text-sm font-semibold text-blue-700 hover:text-blue-800">
-        ← Quay lại khu học tập
-      </Link>
+      <p className="text-sm font-semibold"><Link to="/" className="text-blue-800 hover:underline">← {course?.grade_label || 'Trang chủ'}</Link></p>
+      <h1 className="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">{course?.title}</h1>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {chapterAssessments.length > 0 && <Link to={`/courses/${courseId}/chapter-tests`} className="primary-button"><ClipboardCheck size={17} className="mr-2" />Kiểm tra chương</Link>}
+        {getChapterGame(courseId)?.rounds.length > 0 && <Link to={`/courses/${courseId}/game`} className="secondary-button"><Gamepad2 size={17} className="mr-2" />Trò chơi</Link>}
+      </div>
 
-      <section className="panel motion-shimmer mb-8 overflow-hidden">
-        <div className="grid gap-0 lg:grid-cols-[1.3fr_0.7fr]">
-          <div className="p-6 sm:p-8">
-            <p className="muted-label mb-2">{course?.grade_label || 'Chủ đề học tập'}</p>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-950">
-              {course?.title}
-            </h1>
-            {course?.source_name && (
-              <p className="mt-2 inline-flex rounded-md bg-blue-50 px-3 py-1 text-xs font-black uppercase text-blue-700">
-                {course.source_name}
-              </p>
-            )}
-            <p className="mt-3 max-w-3xl leading-7 text-slate-600">{course?.description}</p>
-          </div>
-          <div className="border-t border-slate-200 bg-slate-50 p-6 lg:border-l lg:border-t-0">
-            <h2 className="font-bold text-slate-950">Mục tiêu học phần</h2>
-            <ul className="mt-4 space-y-3 text-sm text-slate-600">
-              {chapterLearningOutcomes.map((outcome) => (
-                <li key={outcome} className="flex gap-2">
-                  <span className="mt-0.5 font-black text-blue-600">✓</span>
-                  <span>{outcome}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {(course?.chapter_summary || course?.core_concepts?.length) && (
-        <section className="panel mb-8 p-6 sm:p-8">
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <p className="muted-label mb-2">Tổng quan chương</p>
-              <h2 className="text-xl font-bold text-slate-950">Tóm tắt kiến thức</h2>
-              <p className="mt-3 leading-7 text-slate-600">{course.chapter_summary}</p>
-            </div>
-            <div>
-              <p className="muted-label mb-2">Ghi nhớ nhanh</p>
-              <h2 className="text-xl font-bold text-slate-950">Khái niệm cốt lõi</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {course.core_concepts?.map((concept, index) => (
-                  <article key={concept} className="rounded-lg border border-blue-100 bg-blue-50 p-4">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-xs font-black text-white">
-                      {index + 1}
-                    </span>
-                    <p className="mt-3 text-sm leading-6 text-blue-950">{concept}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <section>
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-slate-950">Danh sách bài học</h2>
-              <p className="text-sm text-slate-500">Học theo thứ tự để kiến thức liền mạch.</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
+      <div className={`mt-6 grid grid-cols-1 gap-6 ${SHOW_MATERIALS ? 'lg:grid-cols-[1fr_320px]' : ''}`}>
+        <section className="min-w-0">
+          <div className="studio-course-list">
             {lessons.map((lesson, index) => (
-              <Link
-                key={lesson.id}
-                to={`/lessons/${lesson.id}`}
-                className="motion-card group flex gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:shadow-md"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-sm font-bold text-blue-700">
-                  {index + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-slate-950 group-hover:text-blue-700">
-                    {lesson.title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">{lesson.description}</p>
-                </div>
-                <span className="hidden self-center text-blue-700 sm:block">→</span>
+              <Link key={lesson.id} to={`/lessons/${lesson.id}`} className="studio-course">
+                <span className="studio-course-number">{index + 1}</span>
+                <div><h2 className="font-semibold">{lesson.title}</h2></div>
+                {labsForLesson(lesson.id).length > 0 && <span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800"><FlaskConical size={13} />Lab</span>}
+                <ArrowRight size={18} />
               </Link>
             ))}
           </div>
 
-          <ChapterMiniTest key={course?.id} test={course?.mini_test} />
+          <div className="mt-4 space-y-3">
+            <details className="fold">
+              <summary>Tóm tắt và mục tiêu</summary>
+              <div className="space-y-4 leading-7 text-slate-700">
+                <p>{course?.chapter_summary || course?.description}</p>
+                {course?.core_concepts?.length > 0 && <div><h3 className="font-bold text-slate-950">Khái niệm cốt lõi</h3><ul className="mt-1 list-disc space-y-1 pl-5">{course.core_concepts.map((item) => <li key={item}>{item}</li>)}</ul></div>}
+                <div><h3 className="font-bold text-slate-950">Mục tiêu</h3><ul className="mt-1 list-disc space-y-1 pl-5">{chapterLearningOutcomes.map((item) => <li key={item}>{item}</li>)}</ul></div>
+              </div>
+            </details>
+            <ChapterMiniTest key={course?.id} test={course?.mini_test} />
+          </div>
         </section>
 
-        <aside className="space-y-4">
-          <div className="panel p-5">
-            <h3 className="font-bold text-slate-950">Thông tin chủ đề</h3>
-            <div className="mt-4 space-y-3 text-sm text-slate-600">
-              <div className="flex justify-between">
-                <span>Số bài học</span>
-                <span className="font-semibold text-slate-900">{lessons.length}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Hoạt động</span>
-                <span className="font-semibold text-slate-900">AI, Game, Quiz</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Gợi ý thời lượng</span>
-                <span className="font-semibold text-slate-900">
-                  {course?.suggested_periods ? `${course.suggested_periods} tiết` : '2 giờ'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {SHOW_MATERIALS && (
+        {SHOW_MATERIALS && <aside className="space-y-4">
           <div className="motion-card rounded-lg border border-emerald-200 bg-emerald-50 p-5">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-bold text-emerald-950">Tài liệu theo chương</h3>
@@ -515,41 +431,7 @@ export default function CourseDetail() {
               )}
             </div>
           </div>
-          )}
-
-          {getChapterGame(courseId)?.rounds.length > 0 && (
-            <div className="rounded-lg border border-violet-200 bg-violet-50 p-5">
-              <h3 className="font-bold text-violet-950">Học qua trò chơi</h3>
-              <p className="mt-2 text-sm leading-6 text-violet-900">
-                {getChapterGame(courseId).rounds.length} vòng sắp xếp quy trình và ghép nối theo mô hình 3D của chương,
-                kèm bài kiểm tra trước và sau để thấy mình tiến bộ bao nhiêu.
-              </p>
-              <Link to={`/courses/${courseId}/game`} className="primary-button mt-4 w-full justify-center">
-                Vào trò chơi của chương
-              </Link>
-            </div>
-          )}
-
-          {chapterAssessments.length > 0 && (
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-5">
-              <h3 className="font-bold text-blue-950">Kiểm tra theo chương</h3>
-              <p className="mt-2 text-sm leading-6 text-blue-900">
-                Không gian luyện tập riêng cho từng chương, có chấm điểm và giải thích sau khi nộp bài.
-              </p>
-              <Link to={`/courses/${courseId}/chapter-tests`} className="primary-button mt-4 w-full justify-center">
-              Mở bài kiểm tra chương
-              </Link>
-            </div>
-          )}
-
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
-            <h3 className="font-bold text-amber-950">Cách học hiệu quả</h3>
-            <p className="mt-2 text-sm leading-6 text-amber-900">
-              Đọc phần tóm tắt và khái niệm trọng tâm, hoàn thành hoạt động luyện tập, sau đó dùng
-              bài kiểm tra nhanh để đánh giá khả năng giải thích bằng lời của mình.
-            </p>
-          </div>
-        </aside>
+        </aside>}
       </div>
     </div>
   )

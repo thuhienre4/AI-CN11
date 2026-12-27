@@ -194,7 +194,8 @@ def test_risk_score_explains_high_risk_learning_evidence():
         assistant_question_count=0,
         time_spent_seconds=60,
         last_accessed_at=None,
-        lesson=SimpleNamespace(course_id=1101),
+        lesson=SimpleNamespace(course_id=1106),
+        lesson_id=110601,
     )
     analytics = lesson_analytics(progress)
     assert analytics["risk_level"] == "high"

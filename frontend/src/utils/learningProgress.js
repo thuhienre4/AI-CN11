@@ -1,4 +1,5 @@
 import { sampleLessons } from '../data/courseCatalog'
+import { hasHandsOn } from '../data/modelLessons'
 import { buildJourney, localDay } from './journey'
 import { readEvents } from './learningEvents'
 
@@ -100,7 +101,7 @@ export const SIGNAL_POINTS = { quiz_below_pass: 45, unfinished: 25, no_simulatio
 export const SIGNAL_LABELS = {
   quiz_below_pass: 'Điểm kiểm tra nhanh dưới mức đạt',
   unfinished: 'Bài đã bắt đầu nhưng chưa hoàn thành',
-  no_simulation: 'Chưa mở mô phỏng của bài đang học',
+  no_simulation: 'Chưa mở mô hình hoặc phòng lab của bài đang học',
   inactive: 'Bài đang học, chưa quay lại từ 7 ngày',
 }
 
@@ -159,9 +160,9 @@ const buildLessonAnalytics = (progress) => {
     signals.push('unfinished')
     riskReasons.push(`Bài đã bắt đầu, mới hoàn thành ${Math.round(progress.progress_percent)}%.`)
   }
-  if (inProgress && progress.simulation_count === 0) {
+  if (inProgress && progress.simulation_count === 0 && hasHandsOn(progress.lesson_id)) {
     signals.push('no_simulation')
-    riskReasons.push('Chưa mở mô phỏng của bài này.')
+    riskReasons.push('Chưa mở mô hình hoặc phòng lab của bài này.')
   }
   if (inProgress && daysSinceActivity >= 7) {
     signals.push('inactive')
@@ -171,9 +172,9 @@ const buildLessonAnalytics = (progress) => {
 
   const suggestedAction =
     riskScore >= 70
-      ? 'Ôn lại ghi nhớ, mở mô phỏng, hỏi AI phần chưa hiểu và làm lại quiz.'
+      ? 'Ôn lại ghi nhớ, hỏi AI phần chưa hiểu và làm lại kiểm tra nhanh.'
       : riskScore >= 40
-        ? 'Hoàn thành mô phỏng hoặc quiz để củng cố kiến thức.'
+        ? 'Làm kiểm tra nhanh để củng cố kiến thức.'
         : 'Có thể học tiếp bài mới hoặc luyện thêm để tăng độ thành thạo.'
 
   return {

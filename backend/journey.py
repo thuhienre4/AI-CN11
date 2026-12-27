@@ -25,7 +25,7 @@ LOCAL_OFFSET = timedelta(hours=7)  # days are counted in Vietnam time
 DAILY_TASKS = [
     ("study", "Học một bài", {"lesson_viewed", "lesson_completed"}),
     ("quiz", "Làm một bài kiểm tra nhanh", {"quiz_submitted"}),
-    ("model", "Mở một mô hình 3D", {"simulation_opened"}),
+    ("model", "Mở mô hình 3D hoặc làm phòng lab", {"simulation_opened", "simulation_completed"}),
 ]
 
 BADGES = [
@@ -35,7 +35,7 @@ BADGES = [
     ("solid_three", "Nắm chắc", "Đạt từ 80 điểm kiểm tra nhanh ở 3 bài", "solid", 3),
     ("perfect", "Chính xác", "Đạt 100 điểm kiểm tra nhanh ở một bài", "perfect", 1),
     ("retry", "Kiên trì", "Làm lại bài kiểm tra và đạt từ 80 điểm", "retry", 1),
-    ("explorer", "Khám phá", "Mở mô hình 3D ở 5 bài", "models", 5),
+    ("explorer", "Khám phá", "Mở mô hình 3D hoặc làm phòng lab ở 5 bài", "models", 5),
     ("streak_three", "Đều đặn", "Học 3 ngày liên tiếp", "best_streak", 3),
     ("streak_seven", "Thói quen tốt", "Học 7 ngày liên tiếp", "best_streak", 7),
     ("challenge_seven", "Bền chí", "Làm thử thách hằng ngày trong 7 ngày", "challenges", 7),

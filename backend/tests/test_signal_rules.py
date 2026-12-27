@@ -28,13 +28,18 @@ def test_each_reason_states_a_fact_without_judging_the_student():
     assert not any("ngay" in reason or "yếu" in reason for reason in reasons)
 
 
+def test_only_lessons_with_a_model_or_a_lab_ask_to_open_one():
+    assert "no_simulation" in lesson_analytics(progress_state(progress_percent=30, lesson_id=110601))["signals"]
+    assert "no_simulation" not in lesson_analytics(progress_state(progress_percent=30, lesson_id=110101))["signals"]
+
+
 def test_a_student_without_any_started_lesson_is_not_started_rather_than_fine():
     assert student_level([]) == (0, "none")
     assert student_level([{"risk_score": 15}, {"risk_score": 45}]) == (45, "medium")
 
 
 def test_signals_are_summed_over_lessons_heaviest_first_with_example_lessons():
-    rows = [progress_state(progress_percent=30, lesson=SimpleNamespace(course_id=1101, title=f"Bài {n}"), lesson_id=n)
+    rows = [progress_state(progress_percent=30, lesson=SimpleNamespace(course_id=1101, title=f"Bài {n}"), lesson_id=110600 + n)
             for n in (1, 2, 3, 4)]
     rows[0].quiz_attempt_count, rows[0].best_quiz_score = 1, 20
     summary = student_signals([lesson_analytics(row) for row in rows], rows)
@@ -50,7 +55,7 @@ def test_the_teacher_sees_signals_and_students_who_have_not_started(api):
         db.query(User).filter_by(username="teacher_test").update({"student_class": "11A1"})
         db.add(User(username="hs_chua_hoc", email="chua@example.com", password_hash="x", role="student",
                     student_class="11A1", full_name="Chưa học"))
-        db.add(LessonProgress(user_id=identities["student"], lesson_id=110101, progress_percent=30, simulation_count=0,
+        db.add(LessonProgress(user_id=identities["student"], lesson_id=110601, progress_percent=30, simulation_count=0,
                               last_accessed_at=datetime.utcnow()))
         db.commit()
     analytics = client.get("/api/learning/teacher/analytics", headers=headers["teacher"]).json()

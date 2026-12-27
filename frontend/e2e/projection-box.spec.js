@@ -20,7 +20,7 @@ test('a student projects, unfolds and takes the projection box exam', async ({ p
   await page.waitForURL((url) => !url.pathname.includes('login'))
 
   await page.goto('/lessons/100202')
-  await page.getByRole('link', { name: /hộp chiếu 3D/ }).click()
+  await page.getByRole('link', { name: /Hộp chiếu 3D/ }).click()
   await expect(page.getByRole('heading', { name: 'Hộp chiếu 3D' })).toBeVisible()
   await expect(page.locator('main canvas')).toBeVisible()
   await expect(page.getByLabel('Mở hộp thành bản vẽ')).toBeDisabled()

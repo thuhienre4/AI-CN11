@@ -5,6 +5,8 @@ import { SHOW_MATERIALS } from './data/features'
 import { useAuthStore } from './store'
 
 // Pages
+import { hasModel } from './data/modelLessons'
+
 const reloadFresh = () => {
   // A new address skips any cached copy of the page that still names files of the old deployment
   const url = new URL(window.location.href)
@@ -46,6 +48,9 @@ const AISafety = lazyPage(() => import('./pages/AISafety'))
 const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'))
 const ElectricLab = lazyPage(() => import('./pages/ElectricLab'))
 const ProjectionBoxLab = lazyPage(() => import('./pages/ProjectionBoxLab'))
+const CutLab = lazyPage(() => import('./pages/CutLab'))
+const ShelfLab = lazyPage(() => import('./pages/ShelfLab'))
+const SmartHomeLab = lazyPage(() => import('./pages/SmartHomeLab'))
 const VrLabs = lazyPage(() => import('./pages/VrLabs'))
 const AccountVerification = lazyPage(() => import('./pages/AccountVerification'))
 const Quiz = lazyPage(() => import('./pages/Quiz'))
@@ -98,6 +103,12 @@ const ProtectedRoute = ({ children }) => {
 
 // Visitors see what EngineLab is and can try it; signed-in people get their dashboard
 const HomeRoute = () => (useAuthStore((state) => state.isAuthenticated) ? <Dashboard /> : <Landing />)
+
+// Old links to a lesson without a device model go to the lesson itself
+function ModelPage() {
+  const { lessonId } = useParams()
+  return hasModel(lessonId) ? <ThreeDSimulation /> : <Navigate to={`/lessons/${lessonId}`} replace />
+}
 
 const LessonRedirect = () => <Navigate to={`/lessons/${useParams().lessonId}`} replace />
 
@@ -258,6 +269,9 @@ function App() {
             <Route path="/ai-safety" element={<ProtectedRoute><AISafety /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
             <Route path="/vr-lab" element={<ProtectedRoute><VrLabs /></ProtectedRoute>} />
+            <Route path="/vr-lab/cat-vat-the" element={<ProtectedRoute><CutLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/gia-sach" element={<ProtectedRoute><ShelfLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/nha-thong-minh" element={<ProtectedRoute><SmartHomeLab /></ProtectedRoute>} />
             <Route path="/vr-lab/hop-chieu" element={<ProtectedRoute><ProjectionBoxLab /></ProtectedRoute>} />
             <Route path="/vr-lab/den-cau-thang" element={<ProtectedRoute><ElectricLab /></ProtectedRoute>} />
             {/* Public Routes */}
@@ -443,7 +457,7 @@ function App() {
             path="/lessons/:lessonId/3d"
             element={
               <ProtectedRoute>
-                <ThreeDSimulation />
+                <ModelPage />
               </ProtectedRoute>
             }
           />

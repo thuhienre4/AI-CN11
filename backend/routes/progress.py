@@ -1,4 +1,6 @@
+import json
 from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 from typing import List, Optional
 
@@ -37,6 +39,12 @@ QUIZ_PASS_SCORE = 60
 QUIZ_COMPLETE_SCORE = 70
 NO_QUIZ_NEUTRAL_SCORE = 50
 MASTERY_WEIGHTS = {"progress": 0.45, "quiz": 0.40, "activity": 0.15}
+# Lessons with a device model or a lab; the rest have nothing to open, so nobody is told to
+HANDS_ON_LESSONS = {
+    lesson_id
+    for ids in json.loads((Path(__file__).resolve().parent.parent / "data" / "hands_on_lessons.json").read_text(encoding="utf-8")).values()
+    for lesson_id in ids
+}
 RISK_POINTS = {"quiz_below_pass": 45, "unfinished": 25, "no_simulation": 15, "inactive": 15}
 RISK_LEVEL_THRESHOLDS = {"medium": 40, "high": 70}
 UNFINISHED_BELOW_PERCENT = 70
@@ -61,7 +69,7 @@ def risk_level_for(score: int | float) -> str:
 SIGNAL_LABELS = {
     "quiz_below_pass": "Điểm kiểm tra nhanh dưới mức đạt",
     "unfinished": "Bài đã bắt đầu nhưng chưa hoàn thành",
-    "no_simulation": "Chưa mở mô phỏng của bài đang học",
+    "no_simulation": "Chưa mở mô hình hoặc phòng lab của bài đang học",
     "inactive": "Bài đang học, chưa quay lại từ 7 ngày",
 }
 SIGNAL_EXAMPLES = 3
@@ -190,7 +198,7 @@ def build_recommendations(progress_rows: List[LessonProgress]) -> List[LearningR
                   title=lesson_title,
                   reason="Điểm kiểm tra nhanh còn dưới 60%.",
                   priority="high",
-                  suggested_action="Ôn lại phần ghi nhớ, mở mô phỏng và làm lại kiểm tra nhanh.",
+                  suggested_action="Ôn lại phần ghi nhớ và làm lại kiểm tra nhanh.",
               )
           )
       elif progress.progress_percent > 0 and progress.progress_percent < 70:
@@ -200,7 +208,7 @@ def build_recommendations(progress_rows: List[LessonProgress]) -> List[LearningR
                   title=lesson_title,
                   reason="Bài học đã bắt đầu nhưng chưa hoàn thành đủ hoạt động.",
                   priority="medium",
-                  suggested_action="Hoàn thành mô phỏng, hỏi trợ lý học tập và làm kiểm tra nhanh.",
+                  suggested_action="Hỏi trợ lý học tập phần chưa hiểu và làm kiểm tra nhanh.",
               )
           )
 
@@ -256,9 +264,9 @@ def lesson_analytics(progress: LessonProgress) -> dict:
     if 0 < progress.progress_percent < UNFINISHED_BELOW_PERCENT:
         signals.append("unfinished")
         risk_reasons.append(f"Bài đã bắt đầu, mới hoàn thành {round(progress.progress_percent)}%.")
-    if in_progress and progress.simulation_count == 0:
+    if in_progress and progress.simulation_count == 0 and progress.lesson_id in HANDS_ON_LESSONS:
         signals.append("no_simulation")
-        risk_reasons.append("Chưa mở mô phỏng của bài này.")
+        risk_reasons.append("Chưa mở mô hình hoặc phòng lab của bài này.")
     if in_progress and days_since(progress.last_accessed_at) >= INACTIVE_AFTER_DAYS:
         signals.append("inactive")
         risk_reasons.append(f"Chưa quay lại bài này từ {days_since(progress.last_accessed_at)} ngày.")
@@ -326,9 +334,9 @@ def smart_recommendations(progress_rows: List[LessonProgress]) -> List[LearningR
                     reason=(analytics["risk_reasons"][0] if analytics["risk_reasons"] else "Bài học cần hoàn thành thêm hoạt động."),
                     priority="high" if analytics["risk_level"] == "high" else "medium",
                     suggested_action=(
-                        "Ôn lại ghi nhớ, mở mô phỏng, hỏi AI phần chưa hiểu và làm lại quiz."
+                        "Ôn lại ghi nhớ, hỏi AI phần chưa hiểu và làm lại kiểm tra nhanh."
                         if analytics["risk_level"] == "high"
-                        else "Hoàn thành mô phỏng hoặc quiz để củng cố kiến thức."
+                        else "Làm kiểm tra nhanh để củng cố kiến thức."
                     ),
                     mastery_score=analytics["mastery_score"],
                     risk_score=analytics["risk_score"],
@@ -352,7 +360,7 @@ def smart_learning_path(progress_rows: List[LessonProgress]) -> List[LearningRec
                 title=progress.lesson.title if progress.lesson else f"Bài {progress.lesson_id}",
                 reason="Bài phù hợp để tiếp tục lộ trình.",
                 priority="low",
-                suggested_action="Học bài mới, mở mô phỏng và làm quiz kiểm tra nhanh.",
+                suggested_action="Học bài mới và làm kiểm tra nhanh.",
                 mastery_score=0,
                 risk_score=0,
                 knowledge_unit=knowledge_unit_for_lesson(progress.lesson),
@@ -368,7 +376,7 @@ def intervention_plan(risk_level: str) -> List[str]:
     if risk_level == "high":
         return [
             "Giao phiếu ôn tập ngắn theo đơn vị kiến thức yếu.",
-            "Yêu cầu học sinh mở mô phỏng và trả lời câu hỏi quan sát.",
+            "Yêu cầu học sinh làm lại câu sai và giải thích bằng lời.",
             "Cho làm lại quiz sau khi AI Tutor giải thích lỗi sai.",
         ]
     if risk_level == "medium":

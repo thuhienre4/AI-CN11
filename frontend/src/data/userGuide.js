@@ -10,7 +10,7 @@ export const GUIDE_ROLES = [
 export const QUICK_START = {
   student: [
     'Đăng kí với vai trò Học sinh, nhập lớp hoặc mã lớp giáo viên cấp.',
-    'Mở Tổng quan, chọn khối, chương rồi bài cần học.',
+    'Mở Trang chủ, chọn khối, chương rồi bài cần học.',
     'Học trên mô hình, làm Kiểm tra nhanh, xem Tiến độ để biết việc tiếp theo.',
   ],
   teacher: [
@@ -37,11 +37,11 @@ export const GUIDE_TASKS = {
       id: 'lesson',
       title: 'Học một bài',
       to: '/',
-      linkLabel: 'Mở Tổng quan',
+      linkLabel: 'Mở Trang chủ',
       steps: [
-        'Ở Tổng quan, chọn khối 10, 11 hoặc 12, chọn chương rồi chọn bài.',
+        'Ở Trang chủ, chọn khối 10, 11 hoặc 12, chọn chương rồi chọn bài.',
         SHOW_MATERIALS ? 'Đọc các ý chính và mục tiêu; bài giảng, tài liệu PDF nằm ở ô “Tài liệu của bài”.' : 'Đọc các ý chính và mục tiêu của bài.',
-        'Mở các công cụ bên phải: mô phỏng 3D, trợ lí học tập, phòng quiz, kiểm tra nhanh.',
+        'Dùng hàng nút dưới tên bài: mô hình 3D, phòng lab, hỏi AI, phòng quiz, kiểm tra nhanh. Ba thẻ Học, Luyện, Tự kiểm tra chia nội dung bài.',
         'Học xong, bấm “Đánh dấu hoàn thành” để giáo viên và trang Tiến độ ghi nhận.',
       ],
     },
@@ -122,7 +122,8 @@ export const GUIDE_TASKS = {
       linkLabel: 'Đăng kí',
       steps: [
         'Tài khoản giáo viên được xác minh bằng Mã trường hoặc Gmail của trường; không cần khai thêm thông tin cá nhân. Lớp được tính trong từng trường, nên 11A1 của hai trường không lẫn nhau.',
-        'Cách 1: nhập Mã trường do quản trị viên cấp (mã mời có hạn cũng dùng được). Cách 2: chọn “Gmail của trường”, bấm nút Google và chọn tài khoản email trường. Ô “Lớp bạn dạy”: ghi các lớp, cách nhau bởi dấu phẩy; sửa lại bất cứ lúc nào ở trang Xác minh tài khoản → Lớp tôi dạy.',
+        'Cách 1: nhập Mã trường do quản trị viên cấp (mã mời có hạn cũng dùng được).',
+        'Cách 2: chọn “Gmail của trường”, bấm nút Google và chọn tài khoản email trường. Ô “Lớp bạn dạy”: ghi các lớp, cách nhau bởi dấu phẩy; sửa lại bất cứ lúc nào ở trang Xác minh tài khoản → Lớp tôi dạy.',
         'Mã đúng: tài khoản được xác minh ngay, nhận các lớp nhà trường đã gán; menu hiện “Giáo viên ✓” và mục “Xác minh”.',
         'Mã sai hoặc hết hạn: liên hệ quản trị viên để được cấp mã mới.',
       ],

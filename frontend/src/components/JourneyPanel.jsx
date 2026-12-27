@@ -43,8 +43,8 @@ function LevelBar({ journey }) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-bold text-slate-900">Cấp {journey.level} · {journey.xp} điểm kinh nghiệm <span className="font-semibold text-blue-800">· {levelTitle(journey.level)}</span></span>
-        <span className="text-slate-500">còn {journey.next_level_xp - journey.xp} điểm tới cấp {journey.level + 1}</span>
+        <span className="font-bold text-slate-900">Cấp {journey.level} · {journey.xp} điểm kinh nghiệm</span>
+        <span className="text-slate-500">còn {journey.next_level_xp - journey.xp}</span>
       </div>
       <div
         className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200"
@@ -67,8 +67,8 @@ function ChallengeLink({ journey }) {
       to="/challenge"
       className={`mt-3 flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm font-semibold ${score === null ? 'border-blue-700 bg-blue-700 text-white hover:bg-blue-800' : 'border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100'}`}
     >
-      <span>{score === null ? 'Thử thách hôm nay: 5 câu chọn riêng cho em' : `Thử thách hôm nay: đúng ${Math.round(score)}%`}</span>
-      <span aria-hidden="true">{score === null ? 'Làm ngay →' : 'Xem lại →'}</span>
+      <span>{score === null ? 'Thử thách hôm nay: 5 câu' : `Thử thách hôm nay: đúng ${Math.round(score)}%`}</span>
+      <span aria-hidden="true">{score === null ? 'Làm →' : 'Xem →'}</span>
     </Link>
   )
 }
@@ -166,22 +166,12 @@ export default function JourneyPanel({ userId, showLeaderboard = true }) {
 
   return (
     <div className="panel p-6">
-      <p className="muted-label mb-1">Hành trình học tập</p>
-      <h2 className="text-2xl font-bold text-slate-950">Cấp độ, nhiệm vụ và huy hiệu</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
-        Điểm đến từ việc học xong và hiểu bài: mỗi bài chỉ tính một lần và được tính là hoàn thành khi đã làm kiểm tra nhanh; làm lại bài kiểm tra để nâng điểm thì được thêm, bấm lặp lại thì không.
-      </p>
+      <h2 className="text-xl font-bold text-slate-950">Cấp độ và nhiệm vụ</h2>
       {source === 'device' && (
         <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">Đang tính từ dữ liệu trên máy này; sẽ khớp với máy chủ sau khi đồng bộ.</p>
       )}
 
       <div className="mt-5"><LevelBar journey={journey} /></div>
-      <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
-        {BREAKDOWN.map(([key, label]) => (
-          <div key={key} className="flex gap-1.5"><dt>{label}:</dt><dd className="font-bold tabular-nums text-slate-900">{journey.breakdown[key]}</dd></div>
-        ))}
-      </dl>
-
       {/* one column: the panel sits in half the page, too narrow for names beside the tasks */}
       <div className="mt-6 grid gap-6">
         <section aria-labelledby="journey-today">
@@ -192,7 +182,6 @@ export default function JourneyPanel({ userId, showLeaderboard = true }) {
             {journey.streak.current > 0 ? `Chuỗi hiện tại: ${journey.streak.current} ngày` : 'Chưa có chuỗi ngày học'}
             {journey.streak.best > 0 ? ` · dài nhất: ${journey.streak.best} ngày` : ''}
           </p>
-          <Link to="/" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-800 hover:underline">Chọn bài để học <span aria-hidden="true">→</span></Link>
         </section>
         {showLeaderboard && (
           <section aria-labelledby="journey-board">
@@ -202,8 +191,9 @@ export default function JourneyPanel({ userId, showLeaderboard = true }) {
         )}
       </div>
 
-      <section aria-labelledby="journey-badges" className="mt-6">
-        <h3 id="journey-badges" className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">Huy hiệu · {earned}/{journey.badges.length}</h3>
+      <details className="fold mt-5">
+        <summary>Huy hiệu · {earned}/{journey.badges.length}</summary>
+        <div>
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {journey.badges.map((badge) => (
             <li key={badge.id} className={`rounded-lg border p-3 ${badge.earned ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
@@ -215,7 +205,19 @@ export default function JourneyPanel({ userId, showLeaderboard = true }) {
             </li>
           ))}
         </ul>
-      </section>
+        </div>
+      </details>
+      <details className="fold mt-3">
+        <summary>Cách tính điểm</summary>
+        <div>
+          <p className="text-sm leading-6 text-slate-600">Học xong và hiểu bài thì được điểm. Mỗi bài tính một lần; làm lại kiểm tra để nâng điểm thì được thêm.</p>
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
+            {BREAKDOWN.map(([key, label]) => (
+              <div key={key} className="flex gap-1.5"><dt>{label}:</dt><dd className="font-bold tabular-nums text-slate-900">{journey.breakdown[key]}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </details>
     </div>
   )
 }

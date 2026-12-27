@@ -35,6 +35,18 @@ const privatePageSeo = {
     title: 'Xưởng thực hành bản vẽ kĩ thuật - EngineLab',
     description: 'Vẽ hình chiếu, hình cắt, đọc và sửa bản vẽ, bài vẽ trên giấy theo Công nghệ 10.',
   },
+  '/vr-lab/cat-vat-the': {
+    title: 'Phòng lab Xưởng cắt vật thể - EngineLab',
+    description: 'Phòng lab Xưởng cắt vật thể, thực hành môn Công nghệ 10.',
+  },
+  '/vr-lab/gia-sach': {
+    title: 'Phòng lab Thử tải giá sách - EngineLab',
+    description: 'Phòng lab Thử tải giá sách, thực hành môn Công nghệ 10.',
+  },
+  '/vr-lab/nha-thong-minh': {
+    title: 'Phòng lab Nhà thông minh - EngineLab',
+    description: 'Phòng lab Nhà thông minh, thực hành môn Công nghệ 10.',
+  },
   '/vr-lab/hop-chieu': {
     title: 'Phòng lab Hộp chiếu 3D - EngineLab',
     description: 'Chiếu vật thể lên ba mặt phẳng, mở hộp thành bản vẽ và xếp ba hình chiếu theo Công nghệ 10, Bài 9.',

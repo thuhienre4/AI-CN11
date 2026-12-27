@@ -10,6 +10,7 @@ async function register(page, { role, username, fullName, studentClass = '', inv
   if (role === 'teacher') await page.getByRole('radio', { name: /Giáo viên/ }).click()
   await page.locator('input[name="full_name"]').fill(fullName)
   if (inviteCode) await page.locator('input[name="invite_code"]').fill(inviteCode)
+  if (role !== 'teacher') await page.getByRole('button', { name: 'Tự nhập lớp và trường' }).click()
   if (studentClass) await page.locator('input[name="student_class"]').fill(studentClass)
   // A student who types a class picks the school (class names repeat between schools)
   const school = page.locator('select[name="school_id"]')
@@ -17,6 +18,7 @@ async function register(page, { role, username, fullName, studentClass = '', inv
   await page.locator('input[name="username"]').fill(username)
   await page.locator('input[name="email"]').fill(`${username}@example.com`)
   await page.locator('input[name="password"]').fill(PASSWORD)
+  await page.locator('.register-form input[type="checkbox"]').check()
   await page.locator('button[type="submit"]').click()
   try {
     await expect(page).toHaveURL(/\/login/, { timeout: 10_000 })
@@ -91,6 +93,7 @@ test('teacher sign-up asks only for the school invite code and refuses an accoun
   await page.locator('input[name="email"]').fill(`gv${run}@example.com`)
   await page.locator('input[name="password"]').fill(PASSWORD)
   await page.locator('input[name="invite_code"]').fill('ZZZZZZZZ')
+  await page.locator('.register-form input[type="checkbox"]').check()
   await page.locator('button[type="submit"]').click()
   await expect(page.getByText(/Mã mời giáo viên không đúng hoặc đã hết hạn/)).toBeVisible()
   await expect(page).toHaveURL(/\/register/)
@@ -227,7 +230,7 @@ test('a student earns points by finishing a quick test, and the teacher sees and
 
   // Before any work: level 1, nothing done today
   await page.goto('/progress')
-  await expect(page.getByRole('heading', { name: 'Cấp độ, nhiệm vụ và huy hiệu' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cấp độ và nhiệm vụ' })).toBeVisible()
   await expect(page.getByText(/Cấp 1 · 0 điểm kinh nghiệm/)).toBeVisible()
 
   // Study: open the model, take the quick test
@@ -372,7 +375,9 @@ test('a teacher locks the AI during a test, and reviews an answer a student flag
     data: { username, email: `${username}@example.com`, password: PASSWORD, full_name: username, role, ...extra },
   })
   expect((await account(teacherName, 'teacher', { invite_code: invite.code })).ok()).toBe(true)
-  const student = await (await account(studentName, 'student', { student_class: className })).json()
+  const schools = await (await request.get(`${API}/api/accounts/schools`, { headers: adminHeaders })).json()
+  const school = schools.find((item) => item.name === 'THPT An toàn AI')
+  const student = await (await account(studentName, 'student', { student_class: className, school_id: school.id })).json()
   expect((await request.post(`${API}/api/accounts/${student.id}/review`, { headers: adminHeaders, data: { decision: 'approve' } })).ok()).toBe(true)
 
   // The teacher starts a test for the class from the page
@@ -432,6 +437,7 @@ test('a student joining a class rings the bell of that class teacher and not of 
   await studentPage.locator('input[name="username"]').fill(`hsb${run}`)
   await studentPage.locator('input[name="email"]').fill(`hsb${run}@example.com`)
   await studentPage.locator('input[name="password"]').fill(PASSWORD)
+  await studentPage.locator('.register-form input[type="checkbox"]').check()
   await studentPage.locator('button[type="submit"]').click()
   try {
     await expect(studentPage).toHaveURL(/\/login/, { timeout: 10_000 })
@@ -462,7 +468,7 @@ test('the VR electrical lab: a safe procedure lights the stair lamp from both sw
   await register(page, { role: 'student', username, fullName: 'Học sinh Lab', studentClass: '12A1' })
   await login(page, username)
   await page.goto('/lessons/120303')
-  await page.getByRole('link', { name: /Phòng lab: lắp mạch đèn cầu thang/ }).click()
+  await page.getByRole('link', { name: /Phòng lab: Lắp mạch đèn cầu thang/ }).click()
   await expect(page.getByRole('heading', { name: 'Lắp mạch đèn cầu thang an toàn' })).toBeVisible()
 
   // Wiring before switching the power off is refused
@@ -498,8 +504,10 @@ test('a grade 10 student reads an in-depth lesson, practises and takes a numbere
 
   await page.goto('/lessons/100202')
   await expect(page.getByRole('heading', { name: 'Bài giảng chuyên sâu' })).toBeVisible()
+  await page.getByText('Ví dụ có lời giải').click()
   await page.getByText('Xem lời giải').click()
   await expect(page.getByText('Hình chiếu cạnh thể hiện rõ hình dạng rãnh nhất.')).toBeVisible()
+  await page.getByRole('tab', { name: 'Luyện' }).click()
   const practice = page.locator('section', { has: page.getByRole('heading', { name: /Luyện tập theo bài \(8 câu\)/ }) }).last()
   await practice.getByRole('radio').first().check()
   await expect(practice.getByRole('status')).toContainText('Đã làm 1/8')
@@ -522,7 +530,7 @@ test('a student draws, reads and measures in the drawing workshop', async ({ pag
   expect(created.ok()).toBe(true)
   await login(page, username)
 
-  await page.goto('/lessons/100202')
+  await page.goto('/lessons/100202?tab=practice')
   await page.getByRole('link', { name: 'Luyện trên máy' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Xưởng thực hành bản vẽ kĩ thuật')
 
