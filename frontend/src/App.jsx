@@ -51,6 +51,7 @@ const ProjectionBoxLab = lazyPage(() => import('./pages/ProjectionBoxLab'))
 const CutLab = lazyPage(() => import('./pages/CutLab'))
 const ShelfLab = lazyPage(() => import('./pages/ShelfLab'))
 const SmartHomeLab = lazyPage(() => import('./pages/SmartHomeLab'))
+const LessonObservation = lazyPage(() => import('./pages/LessonObservation'))
 const VrLabs = lazyPage(() => import('./pages/VrLabs'))
 const AccountVerification = lazyPage(() => import('./pages/AccountVerification'))
 const Quiz = lazyPage(() => import('./pages/Quiz'))
@@ -268,6 +269,7 @@ function App() {
             <Route path="/ai-workspace" element={<ProtectedRoute><AIWorkspace /></ProtectedRoute>} />
             <Route path="/ai-safety" element={<ProtectedRoute><AISafety /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/du-gio" element={<ProtectedRoute><LessonObservation /></ProtectedRoute>} />
             <Route path="/vr-lab" element={<ProtectedRoute><VrLabs /></ProtectedRoute>} />
             <Route path="/vr-lab/cat-vat-the" element={<ProtectedRoute><CutLab /></ProtectedRoute>} />
             <Route path="/vr-lab/gia-sach" element={<ProtectedRoute><ShelfLab /></ProtectedRoute>} />

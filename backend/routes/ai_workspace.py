@@ -32,8 +32,31 @@ TASKS = {
     "lesson_plan": "Soạn bản nháp kế hoạch bài dạy theo đúng BỘ QUY TẮC bên dưới (Phụ lục IV, Công văn 5512). Nếu chưa nêu số tiết, dùng 1 tiết (45 phút) và ghi rõ giả định.",
     "assessment": "Soạn bản nháp đề theo đúng BỘ QUY TẮC bên dưới (Công văn 7991; đề ôn thi tốt nghiệp theo Quyết định 764 khi được yêu cầu). Phạm vi mặc định là bài học đang chọn; giáo viên có thể nêu phạm vi nhiều bài. Tách phần đề học sinh khỏi đáp án, hướng dẫn chấm.",
     "rubric": "Tạo bản nháp tiêu chí đánh giá nhiệm vụ người dùng cung cấp: tiêu chí, các mức đạt, điểm và nhận xét mẫu. Nếu thiếu nhiệm vụ, hỏi lại. Không tự đặt điểm cho học sinh.",
+    # The rules of the tasks below are in teacher_task_rules.py
+    "worksheet": "Soạn bản nháp phiếu học tập cho bài học đang chọn theo đúng BỘ QUY TẮC bên dưới.",
+    "stem": "Soạn bản nháp bài học STEM gắn với bài học đang chọn theo đúng BỘ QUY TẮC bên dưới (Công văn 3089).",
+    "meeting": "Soạn bản nháp văn bản sinh hoạt tổ chuyên môn theo đúng BỘ QUY TẮC bên dưới.",
+    "year_plan": "Soạn bản nháp kế hoạch năm học của khối đang chọn theo đúng BỘ QUY TẮC bên dưới (Phụ lục III hoặc Phụ lục I, Công văn 5512).",
+    "comments": "Soạn bản nháp ngân hàng nhận xét cho khối đang chọn theo đúng BỘ QUY TẮC bên dưới.",
+    "support": "Soạn bản nháp kế hoạch phụ đạo hoặc bồi dưỡng cho khối đang chọn theo đúng BỘ QUY TẮC bên dưới.",
 }
-TEACHER_TASKS = {"lesson_plan", "assessment", "rubric"}
+TEACHER_TASKS = {"lesson_plan", "assessment", "rubric", "worksheet", "stem", "meeting", "year_plan", "comments", "support"}
+# These cover a whole grade: the AI gets the list of its lessons instead of the content of one
+GRADE_TASKS = {"year_plan", "comments", "support"}
+
+
+def lessons_of_grade(db: Session, lesson: Lesson) -> tuple[str, list[str]]:
+    """Name and lesson titles of the grade a lesson belongs to. Catalog ids start with the grade (100203 is grade 10);
+    a lesson added by hand has another id, so its own course stands in for the grade."""
+    grade = lesson.id // 10000
+    query = db.query(Lesson.title)
+    if grade in (10, 11, 12):
+        query = query.filter(Lesson.id >= grade * 10000, Lesson.id < (grade + 1) * 10000)
+        name = f"Công nghệ {grade}"
+    else:
+        query = query.filter(Lesson.course_id == lesson.course_id)
+        name = lesson.course.title
+    return name, [title for (title,) in query.order_by(Lesson.course_id, Lesson.order, Lesson.id)]
 
 
 def own_key_problem(error: AITutorError) -> str:
@@ -49,7 +72,7 @@ def own_key_problem(error: AITutorError) -> str:
 
 class WorkspaceRequest(BaseModel):
     lesson_id: int
-    task: Literal["explain", "review", "practice", "lesson_plan", "assessment", "rubric"]
+    task: Literal["explain", "review", "practice", "lesson_plan", "assessment", "rubric", "worksheet", "stem", "meeting", "year_plan", "comments", "support"]
     request: str = Field(min_length=1, max_length=6000)
 
 
@@ -87,6 +110,11 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
     rules = teacher_rules(data.task)
     if rules:
         instruction = f"{instruction}\n\nBỘ QUY TẮC (phiên bản {RULES_VERSION}):\n{rules}"
+    whole_grade = data.task in GRADE_TASKS
+    if whole_grade:
+        grade_name, titles = lessons_of_grade(db, lesson)
+        listed = "\n".join(f"{number}. {title}" for number, title in enumerate(titles, start=1))
+        instruction = f"{instruction}\n\nDANH SÁCH BÀI HỌC – {grade_name} ({len(titles)} bài):\n{listed}"
     lesson_context = detached_copy(lesson, *LESSON_CONTEXT_FIELDS)
     user_context = detached_copy(user, *USER_CONTEXT_FIELDS)
     progress_context = detached_copy(progress, *PROGRESS_CONTEXT_FIELDS)
@@ -94,9 +122,9 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
     redaction = redact_personal_data(data.request)
     is_draft = data.task in TEACHER_TASKS
     context = {
-        "lesson_id": lesson_context.id,
-        "title": lesson_context.title,
-        "has_content": bool(lesson_context.content or lesson_context.description),
+        "lesson_id": None if whole_grade else lesson_context.id,
+        "title": grade_name if whole_grade else lesson_context.title,
+        "has_content": whole_grade or bool(lesson_context.content or lesson_context.description),
     }
     if not is_draft and needs_human_support(redaction.text):
         record_usage(db, user_id, feature, "safety")
@@ -116,7 +144,7 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
         answer = generate_reply_from_thread(
             generate_ai_tutor_reply,
             redaction.text,
-            lesson=lesson_context,
+            lesson=None if whole_grade else lesson_context,
             user=user_context,
             progress=progress_context,
             instruction=instruction,

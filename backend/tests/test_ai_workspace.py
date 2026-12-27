@@ -110,3 +110,53 @@ def test_lesson_plans_integrate_digital_competence(api, monkeypatch):
     client.post('/api/ai-workspace/generate', json={'lesson_id': 110101, 'task': 'assessment', 'request': 'Tạo đề'}, headers=headers['teacher'])
     assert 'A3. Tích hợp năng lực số' not in captured[-1]  # the section belongs to lesson plans only
 
+
+
+def test_professional_tasks_are_for_teachers_and_follow_their_own_forms(api, monkeypatch):
+    client, _, _, headers = api
+    captured = []
+
+    async def fake_reply(message, **kwargs):
+        captured.append(kwargs)
+        return 'Bản nháp'
+
+    monkeypatch.setattr('routes.ai_workspace.generate_ai_tutor_reply', fake_reply)
+    markers = {
+        'worksheet': 'PHIẾU HỌC TẬP', 'stem': 'Chế tạo mẫu, thử nghiệm và đánh giá', 'meeting': 'nghiên cứu bài học',
+        'year_plan': 'Địa điểm dạy học', 'comments': 'Cần cố gắng', 'support': 'Kiểm tra cuối buổi',
+    }
+    for task, marker in markers.items():
+        body = {'lesson_id': 110101, 'task': task, 'request': 'Soạn giúp tôi'}
+        assert client.post('/api/ai-workspace/generate', json=body, headers=headers['student']).status_code == 403
+        response = client.post('/api/ai-workspace/generate', json=body, headers=headers['teacher'])
+        assert response.status_code == 200
+        assert response.json()['is_draft'] is True
+        assert marker in captured[-1]['instruction']
+        assert 'PHẦN A. KẾ HOẠCH BÀI DẠY' not in captured[-1]['instruction']
+
+
+def test_a_whole_grade_task_gets_the_lessons_of_that_grade_only(api, monkeypatch):
+    from models import Course, Lesson
+
+    client, Session, _, headers = api
+    with Session() as db:
+        db.add(Course(id=1001, title='Chương I lớp 10'))
+        db.add(Lesson(id=100101, course_id=1001, title='Bài 1. Công nghệ và đời sống', order=1))
+        db.add(Lesson(id=100102, course_id=1001, title='Bài 2. Hệ thống kĩ thuật', order=2))
+        db.commit()
+        other = db.query(Lesson).filter(Lesson.id == 110101).first().title
+    captured = {}
+
+    async def fake_reply(message, **kwargs):
+        captured.update(kwargs)
+        return 'Bản nháp'
+
+    monkeypatch.setattr('routes.ai_workspace.generate_ai_tutor_reply', fake_reply)
+    response = client.post('/api/ai-workspace/generate', json={
+        'lesson_id': 100102, 'task': 'year_plan', 'request': 'Soạn Phụ lục III',
+    }, headers=headers['teacher'])
+    assert response.json()['context'] == {'lesson_id': None, 'title': 'Công nghệ 10', 'has_content': True}
+    listed = captured['instruction'].split('DANH SÁCH BÀI HỌC – ')[1]
+    assert '1. Bài 1. Công nghệ và đời sống\n2. Bài 2. Hệ thống kĩ thuật' in listed
+    assert other not in listed
+    assert captured['lesson'] is None

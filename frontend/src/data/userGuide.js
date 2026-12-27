@@ -194,14 +194,26 @@ export const GUIDE_TASKS = {
     }] : []),
     {
       id: 'ai-drafts',
-      title: 'Soạn kế hoạch bài dạy và đề kiểm tra bằng AI',
+      title: 'Soạn hồ sơ chuyên môn bằng AI',
       to: '/ai-workspace',
       linkLabel: 'Mở Không gian AI',
       steps: [
-        'Chọn “Soạn bài” hoặc “Tạo đề”, chọn bài học, bấm một mẫu yêu cầu (1 tiết, Giữa kì CV 7991, Ôn thi tốt nghiệp…) rồi sửa cho phù hợp.',
+        'Chọn việc: soạn bài, phiếu học tập, bài học STEM, tạo đề, tiêu chí chấm, kế hoạch năm, họp tổ, nhận xét, phụ đạo.',
+        'Chọn khối và bài học, bấm một mẫu yêu cầu rồi sửa cho phù hợp.',
         'Kế hoạch bài dạy theo Phụ lục IV – CV 5512; đề theo CV 7991 gồm ma trận, bản đặc tả, đề, đáp án và hướng dẫn chấm.',
         'Thông số khác mặc định (số câu, thời gian, tỉ lệ mức độ, có trả lời ngắn) thì ghi luôn vào yêu cầu.',
         'Xem ở “Xem trước”, sửa ở “Chỉnh sửa”, đọc mục “GV cần kiểm tra”, tick xác nhận đã rà soát rồi bấm “Tải Word (.doc)”.',
+      ],
+    },
+    {
+      id: 'observation',
+      title: 'Dự giờ và chấm bài dạy',
+      to: '/du-gio',
+      linkLabel: 'Mở phiếu dự giờ',
+      steps: [
+        'Chọn điểm cho 12 tiêu chí của Phụ lục V – CV 5512; bấm tên tiêu chí để xem nguyên văn.',
+        'Phiếu tự cộng điểm và xếp loại khi đã chấm đủ 12 tiêu chí.',
+        'Ghi ưu điểm, góp ý rồi bấm “Tải Word”. Phiếu không lưu trên máy chủ.',
       ],
     },
     {

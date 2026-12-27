@@ -4,7 +4,9 @@ tests by Công văn 7991/BGDĐT-GDTrH (and the graduation-exam format of Quyết
 The same text is kept for teachers in docs/quy-tac-ai-soan-giao-an-va-de.md. Values marked [TỔ CHUYÊN MÔN CHỈNH]
 are school decisions; the AI uses the default unless the teacher's request states otherwise."""
 
-RULES_VERSION = "2026-12e"
+from teacher_task_rules import TASK_CHECK, TASK_RULES
+
+RULES_VERSION = "2026-12f"
 
 COMMON_RULES = """## VAI TRÒ
 
@@ -226,6 +228,9 @@ OVERRIDE_NOTE = (
 )
 
 
+# The common rules show the headers of a lesson plan and a test; the other tasks bring their own
+TASK_HEADER_NOTE = "Văn bản lần này không phải kế hoạch bài dạy hay đề kiểm tra: dùng phần đầu văn bản của mẫu ngay dưới đây."
+
 SEPARATOR = chr(10) * 2
 
 
@@ -235,4 +240,6 @@ def teacher_rules(task: str) -> str:
         return SEPARATOR.join([COMMON_RULES, LESSON_PLAN_RULES, SELF_CHECK, OVERRIDE_NOTE])
     if task == "assessment":
         return SEPARATOR.join([COMMON_RULES, ASSESSMENT_RULES, SELF_CHECK, OVERRIDE_NOTE])
+    if task in TASK_RULES:
+        return SEPARATOR.join([COMMON_RULES, TASK_HEADER_NOTE, TASK_RULES[task], TASK_CHECK, OVERRIDE_NOTE])
     return ""

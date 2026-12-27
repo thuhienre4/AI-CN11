@@ -31,6 +31,10 @@ const privatePageSeo = {
     title: 'Lớp học Công nghệ THPT - EngineLab',
     description: 'Quản lý thông báo, nhiệm vụ, bài nộp và phản hồi trong lớp học Công nghệ THPT.',
   },
+  '/du-gio': {
+    title: 'Phiếu dự giờ - EngineLab',
+    description: 'Phiếu đánh giá bài dạy theo Phụ lục V, Công văn 5512: chấm 12 tiêu chí, tự cộng điểm và xếp loại.',
+  },
   '/drawing-practice': {
     title: 'Xưởng thực hành bản vẽ kĩ thuật - EngineLab',
     description: 'Vẽ hình chiếu, hình cắt, đọc và sửa bản vẽ, bài vẽ trên giấy theo Công nghệ 10.',
