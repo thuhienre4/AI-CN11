@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ClipboardPen, Lightbulb, PencilLine, Wrench } from 'lucide-react'
 import GradeTabs from '../components/GradeTabs'
+import LessonPicker from '../components/LessonPicker'
 import { TEACHER_TASKS } from '../data/teacherTasks'
 import { chatAPI } from '../services/api'
 import { useAuthStore } from '../store'
@@ -24,6 +25,7 @@ export default function AIWorkspace() {
   const [grade, setGrade] = useState(() => startingGrade(user))
   const [lessons, setLessons] = useState([])
   const [lessonId, setLessonId] = useState('')
+  const [ticked, setTicked] = useState([])
   const [request, setRequest] = useState('')
   const [result, setResult] = useState(null)
   const [draft, setDraft] = useState('')
@@ -35,11 +37,13 @@ export default function AIWorkspace() {
   const [view, setView] = useState('preview')
   const current = tasks.find((item) => item.id === task) || tasks[0]
   const wholeGrade = current.scope === 'grade'
+  const manyLessons = current.scope === 'lessons'
   const shownLessons = lessons.filter((lesson) => [grade, null].includes(gradeOf(lesson)))
   // A lesson of another grade is never sent by accident: outside the shown list the first one counts
   const chosenId = shownLessons.some((lesson) => String(lesson.id) === lessonId) ? lessonId : String(shownLessons[0]?.id || '')
+  const tickedHere = shownLessons.filter((lesson) => ticked.includes(lesson.id)).map((lesson) => lesson.id)
   // For a whole grade any lesson that carries the grade tells the server which one
-  const sentId = wholeGrade ? String(lessons.find((lesson) => gradeOf(lesson) === grade)?.id || '') : chosenId
+  const sentId = wholeGrade ? String(lessons.find((lesson) => gradeOf(lesson) === grade)?.id || '') : manyLessons ? String(tickedHere[0] || '') : chosenId
 
   const chooseTask = (id) => {
     if (id === task) return
@@ -69,7 +73,7 @@ export default function AIWorkspace() {
     setLoading(true)
     setError('')
     try {
-      const { data } = await chatAPI.generate({ lesson_id: Number(sentId), task, request: request.trim() })
+      const { data } = await chatAPI.generate({ lesson_id: Number(sentId), task, request: request.trim(), ...(manyLessons && { lesson_ids: tickedHere }) })
       setResult(data)
       setDraft(data.answer)
       setReviewed(false)
@@ -131,7 +135,8 @@ export default function AIWorkspace() {
             <Icon size={24} strokeWidth={1.8} aria-hidden="true" />{label}
           </button>)}</div>
           <div className="mt-5"><GradeTabs value={grade} onChange={(value) => { setGrade(value); rememberGrade(user, value) }} /></div>
-          {!wholeGrade && <>
+          {manyLessons && <LessonPicker lessons={shownLessons} loading={loadingLessons} value={tickedHere} onChange={setTicked} />}
+          {!wholeGrade && !manyLessons && <>
             <label htmlFor="ai-lesson" className="mt-4 block font-semibold">Bài học</label>
             <select id="ai-lesson" required value={chosenId} onChange={(event) => setLessonId(event.target.value)} className="mt-2 w-full rounded-lg border-slate-300" disabled={loadingLessons || !shownLessons.length}>
               {!shownLessons.length && <option value="">{loadingLessons ? 'Đang tải bài học…' : 'Chưa có bài học'}</option>}
@@ -157,7 +162,7 @@ export default function AIWorkspace() {
       <section aria-label="Kết quả AI" aria-busy={loading} className="rounded-2xl border bg-white p-5">
         <h2 className="text-xl font-bold">{(result ? result.is_draft : teacher) ? 'Bản nháp' : 'Hướng dẫn học tập'}</h2>
         {!result ? <p className="mt-4 text-slate-500">{teacher ? 'Nội dung sẽ xuất hiện tại đây. Bản nháp dài có thể mất 1–2 phút.' : 'AI sẽ dựa trên bài đã chọn và tiến độ của em để hướng dẫn. Hãy thử trả lời các câu hỏi AI đưa ra.'}</p> : <>
-          <p className="my-3 text-sm text-slate-600">Ngữ cảnh đã gửi cho AI: {result.context.lesson_id ? <Link className="text-teal-700 underline" to={`/lessons/${result.context.lesson_id}`}>{result.context.title}</Link> : `danh sách bài học ${result.context.title}`}. {!result.context.lesson_id ? 'AI chỉ biết tên các bài; cần đối chiếu chương trình.' : result.context.has_content ? 'Đây là bài học được cung cấp, chưa phải xác nhận nguồn cho từng phát biểu.' : 'Bài học chưa có nội dung chi tiết; cần đối chiếu tài liệu.'}</p>
+          <p className="my-3 text-sm text-slate-600">Ngữ cảnh đã gửi cho AI: {result.context.lesson_id ? <Link className="text-teal-700 underline" to={`/lessons/${result.context.lesson_id}`}>{result.context.title}</Link> : result.context.lesson_count ? `${result.context.lesson_count} bài (${result.context.title})` : `danh sách bài học ${result.context.title}`}. {!result.context.lesson_id && !result.context.lesson_count ? 'AI chỉ biết tên các bài; cần đối chiếu chương trình.' : result.context.has_content ? 'Đây là bài học được cung cấp, chưa phải xác nhận nguồn cho từng phát biểu.' : 'Bài học chưa có nội dung chi tiết; cần đối chiếu tài liệu.'}</p>
           {result.disclosure?.notice && <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><strong>Nội dung do AI tạo.</strong> {result.disclosure.notice}</p>}
           {result.privacy_redacted && <p className="mb-3 text-sm text-slate-600">Thông tin cá nhân trong yêu cầu đã được che trước khi gửi cho AI.</p>}
           {result.safety_referral && <p className="mb-3 text-sm font-semibold text-red-800">Đây là hướng dẫn an toàn soạn sẵn, không phải câu trả lời của AI.</p>}

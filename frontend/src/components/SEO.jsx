@@ -43,6 +43,22 @@ const privatePageSeo = {
     title: 'Phòng lab Xưởng cắt vật thể - EngineLab',
     description: 'Phòng lab Xưởng cắt vật thể, thực hành môn Công nghệ 10.',
   },
+  '/vr-lab/xep-khoi': {
+    title: 'Phòng lab Xếp khối trục đo - EngineLab',
+    description: 'Phòng lab Xếp khối trục đo, thực hành môn Công nghệ 10.',
+  },
+  '/vr-lab/phoi-canh': {
+    title: 'Phòng lab Máy ảnh phối cảnh - EngineLab',
+    description: 'Phòng lab Máy ảnh phối cảnh, thực hành môn Công nghệ 10.',
+  },
+  '/vr-lab/ve-ren': {
+    title: 'Phòng lab Vẽ ren, chọn đai ốc - EngineLab',
+    description: 'Phòng lab Vẽ ren, chọn đai ốc, thực hành môn Công nghệ 10.',
+  },
+  '/vr-lab/mat-bang': {
+    title: 'Phòng lab Mặt bằng ngôi nhà - EngineLab',
+    description: 'Phòng lab Mặt bằng ngôi nhà, thực hành môn Công nghệ 10.',
+  },
   '/vr-lab/gia-sach': {
     title: 'Phòng lab Thử tải giá sách - EngineLab',
     description: 'Phòng lab Thử tải giá sách, thực hành môn Công nghệ 10.',

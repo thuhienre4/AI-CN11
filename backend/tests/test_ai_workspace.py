@@ -160,3 +160,38 @@ def test_a_whole_grade_task_gets_the_lessons_of_that_grade_only(api, monkeypatch
     assert '1. Bài 1. Công nghệ và đời sống\n2. Bài 2. Hệ thống kĩ thuật' in listed
     assert other not in listed
     assert captured['lesson'] is None
+
+
+def test_a_test_can_cover_several_lessons(api, monkeypatch):
+    from models import Course, Lesson
+
+    client, Session, _, headers = api
+    with Session() as db:
+        db.add(Course(id=1002, title='Chương II. Vẽ kĩ thuật'))
+        for number in (8, 9, 10):
+            db.add(Lesson(id=100193 + number, course_id=1002, title=f'Bài {number}. Tên bài', content=f'Nội dung riêng {number}.', order=number))
+        db.commit()
+    captured = {}
+
+    async def fake_reply(message, **kwargs):
+        captured.update(kwargs)
+        return 'Bản nháp'
+
+    monkeypatch.setattr('routes.ai_workspace.generate_ai_tutor_reply', fake_reply)
+    listed = client.get('/api/ai-workspace/lessons', headers=headers['teacher']).json()
+    assert {'id': 100201, 'title': 'Bài 8. Tên bài', 'chapter': 'Chương II. Vẽ kĩ thuật'} in listed
+
+    body = {'lesson_id': 100203, 'task': 'assessment', 'request': 'Đề giữa kì', 'lesson_ids': [100203, 100201]}
+    response = client.post('/api/ai-workspace/generate', json=body, headers=headers['teacher'])
+    assert response.json()['context'] == {'lesson_id': None, 'title': 'Bài 8, Bài 10', 'has_content': True, 'lesson_count': 2}
+    assert captured['lesson'] is None
+    assert 'Nội dung riêng 8.' in captured['instruction'] and 'Nội dung riêng 10.' in captured['instruction']
+    assert 'Nội dung riêng 9.' not in captured['instruction']
+
+    # One lesson works as before, other tasks ignore the list, and unknown or too many lessons are refused
+    one = client.post('/api/ai-workspace/generate', json={**body, 'lesson_ids': [100203]}, headers=headers['teacher'])
+    assert one.json()['context']['lesson_id'] == 100203
+    plan = client.post('/api/ai-workspace/generate', json={**body, 'task': 'lesson_plan'}, headers=headers['teacher'])
+    assert plan.json()['context']['lesson_id'] == 100203
+    assert client.post('/api/ai-workspace/generate', json={**body, 'lesson_ids': [100203, 999999]}, headers=headers['teacher']).status_code == 404
+    assert client.post('/api/ai-workspace/generate', json={**body, 'lesson_ids': list(range(41))}, headers=headers['teacher']).status_code == 422

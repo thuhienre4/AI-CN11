@@ -52,6 +52,10 @@ const CutLab = lazyPage(() => import('./pages/CutLab'))
 const ShelfLab = lazyPage(() => import('./pages/ShelfLab'))
 const SmartHomeLab = lazyPage(() => import('./pages/SmartHomeLab'))
 const LessonObservation = lazyPage(() => import('./pages/LessonObservation'))
+const BlockLab = lazyPage(() => import('./pages/BlockLab'))
+const PerspectiveLab = lazyPage(() => import('./pages/PerspectiveLab'))
+const ThreadLab = lazyPage(() => import('./pages/ThreadLab'))
+const PlanLab = lazyPage(() => import('./pages/PlanLab'))
 const VrLabs = lazyPage(() => import('./pages/VrLabs'))
 const AccountVerification = lazyPage(() => import('./pages/AccountVerification'))
 const Quiz = lazyPage(() => import('./pages/Quiz'))
@@ -272,6 +276,10 @@ function App() {
             <Route path="/du-gio" element={<ProtectedRoute><LessonObservation /></ProtectedRoute>} />
             <Route path="/vr-lab" element={<ProtectedRoute><VrLabs /></ProtectedRoute>} />
             <Route path="/vr-lab/cat-vat-the" element={<ProtectedRoute><CutLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/xep-khoi" element={<ProtectedRoute><BlockLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/phoi-canh" element={<ProtectedRoute><PerspectiveLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/ve-ren" element={<ProtectedRoute><ThreadLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/mat-bang" element={<ProtectedRoute><PlanLab /></ProtectedRoute>} />
             <Route path="/vr-lab/gia-sach" element={<ProtectedRoute><ShelfLab /></ProtectedRoute>} />
             <Route path="/vr-lab/nha-thong-minh" element={<ProtectedRoute><SmartHomeLab /></ProtectedRoute>} />
             <Route path="/vr-lab/hop-chieu" element={<ProtectedRoute><ProjectionBoxLab /></ProtectedRoute>} />

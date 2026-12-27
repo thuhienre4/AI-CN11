@@ -18,7 +18,7 @@ from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, persona
 from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
 from config import settings
 from database import get_db
-from models import Lesson, LessonProgress, User
+from models import Course, Lesson, LessonProgress, User
 from teaching_rules import RULES_VERSION, teacher_rules
 from responsible_ai import CRISIS_REPLY, disclosure_payload, needs_human_support, redact_personal_data
 
@@ -59,6 +59,22 @@ def lessons_of_grade(db: Session, lesson: Lesson) -> tuple[str, list[str]]:
     return name, [title for (title,) in query.order_by(Lesson.course_id, Lesson.order, Lesson.id)]
 
 
+MAX_TEST_LESSONS = 40
+
+
+def scope_of_test(lessons: list[Lesson]) -> str:
+    """What a test over several lessons may ask about: each lesson with its content, shortened to fit the request."""
+    room = min(3000, 45000 // len(lessons))
+    parts = []
+    for lesson in lessons:
+        text = "\n".join(part for part in (lesson.description, lesson.content) if part)
+        parts.append(f"### {lesson.title}\n{text[:room] or '(chưa có nội dung chi tiết)'}")
+    return (
+        f"PHẠM VI ĐỀ: {len(lessons)} bài dưới đây, thay cho một bài học đang chọn. Chia câu hỏi cho tất cả các bài, bài nào cũng có câu hỏi "
+        "nếu đủ số câu; ma trận và bản đặc tả có dòng riêng cho từng bài. Không hỏi ngoài các bài này.\n\n" + "\n\n".join(parts)
+    )
+
+
 def own_key_problem(error: AITutorError) -> str:
     """Why the teacher's own key failed, in words that say what to fix."""
     return {
@@ -74,11 +90,14 @@ class WorkspaceRequest(BaseModel):
     lesson_id: int
     task: Literal["explain", "review", "practice", "lesson_plan", "assessment", "rubric", "worksheet", "stem", "meeting", "year_plan", "comments", "support"]
     request: str = Field(min_length=1, max_length=6000)
+    # A test may cover several lessons; the other tasks use lesson_id alone
+    lesson_ids: list[int] = Field(default_factory=list, max_length=MAX_TEST_LESSONS)
 
 
 @router.get("/lessons")
 def list_lessons(db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
-    return [{"id": lesson.id, "title": lesson.title} for lesson in db.query(Lesson).order_by(Lesson.course_id, Lesson.order).all()]
+    rows = db.query(Lesson.id, Lesson.title, Course.title).join(Course, Course.id == Lesson.course_id).order_by(Lesson.course_id, Lesson.order)
+    return [{"id": lesson_id, "title": title, "chapter": chapter} for lesson_id, title, chapter in rows]
 
 
 @router.post("/generate")
@@ -115,6 +134,15 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
         grade_name, titles = lessons_of_grade(db, lesson)
         listed = "\n".join(f"{number}. {title}" for number, title in enumerate(titles, start=1))
         instruction = f"{instruction}\n\nDANH SÁCH BÀI HỌC – {grade_name} ({len(titles)} bài):\n{listed}"
+    several = []
+    wanted = set(data.lesson_ids) if data.task == "assessment" else set()
+    if len(wanted) > 1:
+        several = db.query(Lesson).filter(Lesson.id.in_(wanted)).order_by(Lesson.course_id, Lesson.order, Lesson.id).all()
+        if len(several) != len(wanted):
+            raise HTTPException(404, "Có bài học không còn trên máy chủ. Tải lại trang rồi chọn lại.")
+        instruction = f"{instruction}\n\n{scope_of_test(several)}"
+    several_titles = ", ".join(item.title.split(".")[0] for item in several)
+    several_have_content = any(item.content or item.description for item in several)
     lesson_context = detached_copy(lesson, *LESSON_CONTEXT_FIELDS)
     user_context = detached_copy(user, *USER_CONTEXT_FIELDS)
     progress_context = detached_copy(progress, *PROGRESS_CONTEXT_FIELDS)
@@ -126,6 +154,8 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
         "title": grade_name if whole_grade else lesson_context.title,
         "has_content": whole_grade or bool(lesson_context.content or lesson_context.description),
     }
+    if several:
+        context = {"lesson_id": None, "title": several_titles, "has_content": several_have_content, "lesson_count": len(several)}
     if not is_draft and needs_human_support(redaction.text):
         record_usage(db, user_id, feature, "safety")
         student = db.query(User).filter(User.id == user_id).first()
@@ -144,7 +174,7 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
         answer = generate_reply_from_thread(
             generate_ai_tutor_reply,
             redaction.text,
-            lesson=None if whole_grade else lesson_context,
+            lesson=None if whole_grade or several else lesson_context,
             user=user_context,
             progress=progress_context,
             instruction=instruction,

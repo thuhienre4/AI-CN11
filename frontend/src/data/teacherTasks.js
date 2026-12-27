@@ -1,4 +1,5 @@
-// The drafting tasks of a teacher in the AI workspace. `scope: 'grade'` covers a whole grade instead of one lesson.
+// The drafting tasks of a teacher in the AI workspace. `scope: 'grade'` covers a whole grade instead of one lesson,
+// `scope: 'lessons'` lets the teacher tick several.
 // Ids match TASKS in backend/routes/ai_workspace.py; `basis` says which official form the draft follows.
 import { BookOpenCheck, CalendarRange, ClipboardList, FileText, HandHelping, ListChecks, MessageSquareQuote, Rocket, UsersRound } from 'lucide-react'
 
@@ -30,12 +31,12 @@ export const TEACHER_TASKS = [
     ],
   },
   {
-    id: 'assessment', label: 'Tạo đề', icon: ClipboardList,
+    id: 'assessment', label: 'Tạo đề', icon: ClipboardList, scope: 'lessons',
     basis: 'CV 7991: trắc nghiệm 7 điểm (nhiều lựa chọn 3, Đúng – Sai 4), tự luận 3; Biết 40% – Hiểu 30% – Vận dụng 30%.',
     templates: [
-      ['Giữa kì', 'Soạn đề kiểm tra giữa học kì, 45 phút, theo Công văn 7991, không dùng trả lời ngắn. Phạm vi: [ghi các bài]. Đưa đủ ma trận, bản đặc tả, đề, đáp án và hướng dẫn chấm.'],
-      ['15 phút', 'Soạn đề kiểm tra 15 phút cho bài đã chọn: 8 câu nhiều lựa chọn và 1 câu Đúng – Sai, có đáp án.'],
-      ['Ôn thi tốt nghiệp', 'Soạn đề ôn thi tốt nghiệp THPT môn Công nghệ theo định dạng từ 2025 (24 câu nhiều lựa chọn, 4 câu Đúng – Sai), ưu tiên chương của bài đã chọn.'],
+      ['Giữa kì', 'Soạn đề kiểm tra giữa học kì, 45 phút, theo Công văn 7991, không dùng trả lời ngắn. Phạm vi: các bài đã chọn. Đưa đủ ma trận, bản đặc tả, đề, đáp án và hướng dẫn chấm.'],
+      ['15 phút', 'Soạn đề kiểm tra 15 phút cho các bài đã chọn: 8 câu nhiều lựa chọn và 1 câu Đúng – Sai, có đáp án.'],
+      ['Ôn thi tốt nghiệp', 'Soạn đề ôn thi tốt nghiệp THPT môn Công nghệ theo định dạng từ 2025 (24 câu nhiều lựa chọn, 4 câu Đúng – Sai), ưu tiên các bài đã chọn.'],
     ],
   },
   {

@@ -36,6 +36,20 @@ export const LabNotice = ({ good, children }) => (
   <div role="status" className={`rounded-lg border p-3 text-sm leading-6 ${good ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>{children}</div>
 )
 
+/** One quick question. `picked` is the index chosen, or null while it is open. */
+export function LabQuestion({ text, options, answer, why, picked, onPick }) {
+  const open = picked === null
+  return (
+    <div role="group" aria-label={text} className="space-y-2">
+      <p className="font-bold text-slate-950">{text}</p>
+      <div className="grid gap-2">
+        {options.map((option, index) => <button key={option} type="button" disabled={!open} aria-pressed={picked === index} onClick={() => onPick(index)} className={`min-h-11 rounded-lg border-2 px-3 text-left text-sm font-semibold ${!open && index === answer ? 'border-emerald-600 bg-emerald-50' : picked === index ? 'border-red-500 bg-red-50' : 'border-slate-200 bg-white hover:border-slate-400'}`}>{option}</button>)}
+      </div>
+      {!open && <LabNotice good={picked === answer}>{picked === answer ? 'Đúng. ' : `Đáp án: ${options[answer]}. `}{why}</LabNotice>}
+    </div>
+  )
+}
+
 /** Score, table, print slip and retry. Records the run once in the student's progress. */
 export function LabResult({ lab, title, lesson, lessonId, points, seconds, head, rows, mode = 'guided', onRestart, children }) {
   const user = useAuthStore((state) => state.user)

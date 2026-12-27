@@ -199,7 +199,7 @@ export const GUIDE_TASKS = {
       linkLabel: 'Mở Không gian AI',
       steps: [
         'Chọn việc: soạn bài, phiếu học tập, bài học STEM, tạo đề, tiêu chí chấm, kế hoạch năm, họp tổ, nhận xét, phụ đạo.',
-        'Chọn khối và bài học, bấm một mẫu yêu cầu rồi sửa cho phù hợp.',
+        'Chọn khối và bài học, bấm một mẫu yêu cầu rồi sửa cho phù hợp. Khi tạo đề, tích được nhiều bài hoặc cả chương.',
         'Kế hoạch bài dạy theo Phụ lục IV – CV 5512; đề theo CV 7991 gồm ma trận, bản đặc tả, đề, đáp án và hướng dẫn chấm.',
         'Thông số khác mặc định (số câu, thời gian, tỉ lệ mức độ, có trả lời ngắn) thì ghi luôn vào yêu cầu.',
         'Xem ở “Xem trước”, sửa ở “Chỉnh sửa”, đọc mục “GV cần kiểm tra”, tick xác nhận đã rà soát rồi bấm “Tải Word (.doc)”.',
