@@ -10,3 +10,4 @@ Disallow: /practice-bank
 Disallow: /projection-practice
 Disallow: /design-lab
 
+Sitemap: https://enginelab.space/sitemap.xml
