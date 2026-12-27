@@ -17,6 +17,7 @@ const types = {
   '.svg': 'image/svg+xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 }
 
 // Text files are sent compressed. Built assets never change under one name, so each is compressed once
