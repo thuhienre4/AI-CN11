@@ -1,7 +1,7 @@
 import { Component, Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { SHOW_MATERIALS } from './data/features'
+import { SHOW_CAREERS, SHOW_MATERIALS, SHOW_WORKSHOP } from './data/features'
 import { useAuthStore } from './store'
 
 // Pages
@@ -294,9 +294,9 @@ function App() {
             <Route path="/chinh-sach-bao-mat" element={<Privacy />} />
             <Route path="/dieu-khoan" element={<Terms />} />
             <Route path="/challenge" element={<ProtectedRoute><DailyChallenge /></ProtectedRoute>} />
-            <Route path="/career" element={<ProtectedRoute><CareerExperience /></ProtectedRoute>} />
-            <Route path="/career/:jobId/3d" element={<ProtectedRoute><CareerSimulation /></ProtectedRoute>} />
-            <Route path="/lessons/:lessonId/career" element={<ProtectedRoute><CareerExperience /></ProtectedRoute>} />
+            <Route path="/career" element={<ProtectedRoute>{SHOW_CAREERS ? <CareerExperience /> : <Navigate to="/" replace />}</ProtectedRoute>} />
+            <Route path="/career/:jobId/3d" element={<ProtectedRoute>{SHOW_CAREERS ? <CareerSimulation /> : <Navigate to="/" replace />}</ProtectedRoute>} />
+            <Route path="/lessons/:lessonId/career" element={<ProtectedRoute>{SHOW_CAREERS ? <CareerExperience /> : <LessonRedirect />}</ProtectedRoute>} />
 
           {/* Protected Routes */}
           <Route path="/" element={<HomeRoute />} />
@@ -404,7 +404,7 @@ function App() {
             path="/mechanical-workshop"
             element={
               <ProtectedRoute>
-                <MechanicalWorkshop />
+                {SHOW_WORKSHOP ? <MechanicalWorkshop /> : <Navigate to="/" replace />}
               </ProtectedRoute>
             }
           />

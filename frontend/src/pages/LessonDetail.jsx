@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { CAREER_LESSONS } from '../data/careerGames'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Bot, BriefcaseBusiness, ClipboardCheck, Cuboid, FlaskConical, Gamepad2 } from 'lucide-react'
-import { SHOW_MATERIALS } from '../data/features'
+import { SHOW_CAREERS, SHOW_MATERIALS } from '../data/features'
 import { materialsForLesson } from '../data/lessonMaterials'
 import toast from 'react-hot-toast'
 import { lessonsAPI } from '../services/api'
@@ -238,7 +238,7 @@ export default function LessonDetail() {
   const tools = [
     ...(hasModel(lessonId) ? [[`/lessons/${lessonId}/3d`, Cuboid, 'Mô hình 3D']] : []),
     ...labsForLesson(lessonId).map((lab) => [lab.to, FlaskConical, 'Phòng lab', lab.title]),
-    ...(CAREER_LESSONS[Number(lessonId)] ? [[`/lessons/${lessonId}/career`, BriefcaseBusiness, 'Trải nghiệm nghề']] : []),
+    ...(SHOW_CAREERS && CAREER_LESSONS[Number(lessonId)] ? [[`/lessons/${lessonId}/career`, BriefcaseBusiness, 'Trải nghiệm nghề']] : []),
     [`/lessons/${lessonId}/chat`, Bot, 'Hỏi AI'],
     [quizRoomLink, Gamepad2, canActAsTeacher(user) ? 'Tạo phòng quiz' : 'Phòng quiz'],
     [`/lessons/${lessonId}/quiz`, ClipboardCheck, 'Kiểm tra nhanh'],

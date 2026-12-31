@@ -1,6 +1,6 @@
 // The user guide: one list of tasks per role, written with the labels the app really shows,
 // plus the topics that concern everyone. Each task links to the page where it is done.
-import { SHOW_MATERIALS } from './features'
+import { SHOW_CAREERS, SHOW_MATERIALS } from './features'
 
 export const GUIDE_ROLES = [
   { id: 'student', label: 'Học sinh' },
@@ -89,7 +89,7 @@ export const GUIDE_TASKS = {
         'Mỗi gợi ý ghi rõ lí do, ví dụ “điểm kiểm tra nhanh dưới 60%”, để em biết cần làm gì.',
       ],
     },
-    {
+    ...(SHOW_CAREERS ? [{
       id: 'career',
       title: 'Trải nghiệm nghề',
       to: '/career',
@@ -99,7 +99,7 @@ export const GUIDE_TASKS = {
         'Chọn một nghề, xử lí ba tình huống ở nơi làm việc; mỗi lựa chọn đều có giải thích.',
         'Cuối ca, tự đánh giá em có thích nghề đó không; “Hồ sơ nghề” gợi ý ngành học phù hợp.',
       ],
-    },
+    }] : []),
     {
       id: 'tutor',
       title: 'Hỏi gia sư AI',

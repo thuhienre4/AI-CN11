@@ -1,6 +1,7 @@
 // End-to-end journeys through the real interface and the real API.
 import { expect, test } from '@playwright/test'
 import { API, E2E_ADMIN } from '../playwright.config.js'
+import { SHOW_CAREERS } from '../src/data/features.js'
 
 const run = Date.now().toString(36)
 const PASSWORD = 'MatKhau#2026'
@@ -50,6 +51,24 @@ async function login(page, username) {
   expect(token, 'a real server token, not the offline fallback').not.toMatch(/^local-token-/)
   return token
 }
+
+const careers = SHOW_CAREERS ? test : test.skip
+
+test('a career link leads home while the feature is hidden', async ({ page }) => {
+  test.skip(SHOW_CAREERS)
+  await page.goto('/')
+  await expect(page.getByText('Một ngày làm nghề')).toHaveCount(0)
+  await page.getByRole('button', { name: /Dùng thử với vai trò học sinh/ }).first().click()
+  await expect(page.getByText('Tài khoản dùng thử')).toBeVisible()
+  await page.goto('/career')
+  await expect(page).toHaveURL(/\/$/)
+  await page.goto('/mechanical-workshop')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText('Xưởng cơ khí')).toHaveCount(0)
+  await page.goto('/lessons/110102/career')
+  await expect(page).toHaveURL(/\/lessons\/110102$/)
+  await expect(page.getByText('Trải nghiệm nghề')).toHaveCount(0)
+})
 
 test('a guest is sent to the login page', async ({ page }) => {
   await page.goto('/classroom')
@@ -305,7 +324,7 @@ test('a student earns points by finishing a quick test, and the teacher sees and
   await teacherContext.close()
 })
 
-test('a student tries a job from a careers lesson and it lands in the career profile', async ({ page }) => {
+careers('a student tries a job from a careers lesson and it lands in the career profile', async ({ page }) => {
   const username = `hsn${run}`
   await register(page, { role: 'student', username, fullName: 'Lê Thu Trang', studentClass: '11A3' })
   await login(page, username)
@@ -333,7 +352,7 @@ test('a student tries a job from a careers lesson and it lands in the career pro
   await expect(page.getByText(/Đã thử · \d\/6 điểm/)).toBeVisible()
 })
 
-test('a student does a 3D workplace procedure: a skipped safety step is caught, the right order finishes', async ({ page }) => {
+careers('a student does a 3D workplace procedure: a skipped safety step is caught, the right order finishes', async ({ page }) => {
   const username = `hsx${run}`
   await register(page, { role: 'student', username, fullName: 'Phạm Gia Huy', studentClass: '10A2' })
   await login(page, username)

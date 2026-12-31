@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bot, BriefcaseBusiness, ClipboardList, FlaskConical } from 'lucide-react'
+import { ArrowRight, Bot, ClipboardCheck, ClipboardList, FlaskConical } from 'lucide-react'
 import DemoButtons from '../components/DemoButtons'
+import { MODEL_LESSON_IDS } from '../data/modelLessons'
 import { VR_LABS } from '../data/vrLabs'
 
 const asset = (name) => `${import.meta.env.BASE_URL}landing/${name}`
@@ -11,11 +12,11 @@ const LAB_COUNT = VR_LABS.filter((lab) => lab.to).length
 const features = [
   { icon: FlaskConical, title: 'Phòng lab', points: ['Chiếu vật thể', 'Cắt khối', 'Lắp mạch điện'], image: 'phong-lab.webp', alt: 'Phòng lab Hộp chiếu 3D trong EngineLab' },
   { icon: Bot, title: 'Gia sư AI', points: ['Gợi ý từng bước', 'Theo bài đang học'], image: 'gia-su-ai.webp', alt: 'Gia sư AI trả lời câu hỏi về động cơ bốn kì' },
-  { icon: BriefcaseBusiness, title: 'Một ngày làm nghề', points: ['15 nghề kĩ thuật', 'Xưởng 3D'], image: 'mot-ngay-lam-nghe.webp', alt: 'Trải nghiệm Một ngày làm nghề' },
+  { icon: ClipboardCheck, title: 'Luyện đề', points: ['Theo bài', 'Theo chương', 'Tốt nghiệp THPT'], image: 'luyen-de.webp', alt: 'Trang luyện tập với đề theo bài, chương và đề tốt nghiệp' },
   { icon: ClipboardList, title: 'Trợ lý giáo viên', points: ['Soạn bài', 'Tạo đề', 'Chấm bài', 'Báo cáo lớp'], image: 'tro-ly-giao-vien.webp', alt: 'Trợ lý giảng dạy dành cho giáo viên' },
 ]
 
-const numbers = [['73', 'bài học'], [LAB_COUNT, 'phòng lab'], ['15', 'nghề để thử'], ['3', 'khối lớp']]
+const numbers = [['73', 'bài học'], [LAB_COUNT, 'phòng lab'], [MODEL_LESSON_IDS.length, 'mô hình 3D'], ['3', 'khối lớp']]
 
 export default function Landing() {
   return (
