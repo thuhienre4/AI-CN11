@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ai_tutor import (
+    ANSWER_FORMAT,
     LESSON_CONTEXT_FIELDS,
     PROGRESS_CONTEXT_FIELDS,
     USER_CONTEXT_FIELDS,
@@ -169,6 +170,7 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
         # A first practice request asks for questions, which has no answer to hold back
         if data.task != "practice" or earlier:
             instruction = tutor_instruction(instruction, help_level)
+        instruction = f"{instruction}\n\n{ANSWER_FORMAT}"
     several_titles = ", ".join(item.title.split(".")[0] for item in several)
     several_have_content = any(item.content or item.description for item in several)
     lesson_context = detached_copy(lesson, *LESSON_CONTEXT_FIELDS)
