@@ -64,7 +64,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Be Vietnam Pro"', ...defaultTheme.fontFamily.sans],
-        mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
+        mono: ['"JetBrains Mono Variable"', ...defaultTheme.fontFamily.mono],
       },
       fontWeight: {
         // Heavy weights read as shouting on a drawing sheet; keep the hierarchy, lower the volume.

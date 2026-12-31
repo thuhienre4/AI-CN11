@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { CAREER_LESSONS, INTEREST_OPTIONS, JOBS_WITH_3D, QUALITY_POINTS, allCareerJobs, maxJobPoints } from '../data/careerGames'
 import { useAuthStore } from '../store'
 import { careerAdvice, careerSummary, readCareerProfile, saveCareerResult } from '../utils/careerProfile'
-import { recordLocalLearningEvent } from '../utils/learningProgress'
+import { recordLocalLearningEvent } from '../utils/learningEvents'
 
 const QUALITY_STYLE = {
   best: ['Lựa chọn tốt nhất', 'border-emerald-500 bg-emerald-50 text-emerald-950'],

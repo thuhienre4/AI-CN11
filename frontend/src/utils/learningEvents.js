@@ -70,6 +70,21 @@ export const recordLocalLearningEvent = (userId, event) => {
   return storedEvent
 }
 
+const toPayload = (event) => ({
+  lesson_id: event.lesson_id,
+  client_event_id: event.client_event_id,
+  event_type: event.event_type,
+  duration_seconds: Math.max(0, Number(event.duration_seconds || 0)),
+  score: event.score == null ? null : Number(event.score),
+  payload: event.payload,
+  occurred_at: event.created_at,
+})
+
+// The server names an event it can never store: a lesson that does not exist, or data it does not accept
+const isRefused = (error) =>
+  error?.response?.status === 422 ||
+  (error?.response?.status === 404 && error.response.data?.detail === 'Lesson not found')
+
 export const syncPendingLearningEvents = async (userId) => {
   const token = localStorage.getItem('token')
   if (!userId || !token || token.startsWith('local-token-')) return { synced: 0 }
@@ -91,26 +106,25 @@ export const syncPendingLearningEvents = async (userId) => {
     )
     let synced = 0
 
-    for (let index = 0; index < pending.length; index += 50) {
-      const batch = pending.slice(index, index + 50)
-      const payload = batch.map((event) => ({
-        lesson_id: event.lesson_id,
-        client_event_id: event.client_event_id,
-        event_type: event.event_type,
-        duration_seconds: Math.max(0, Number(event.duration_seconds || 0)),
-        score: event.score == null ? null : Number(event.score),
-        payload: event.payload,
-        occurred_at: event.created_at,
-      }))
-      await learningAPI.trackEventsBatch(userId, payload)
-      const completedIds = new Set(batch.map((event) => event.client_event_id))
-      const syncedAt = new Date().toISOString()
-      events = events.map((event) =>
-        completedIds.has(event.client_event_id) ? { ...event, synced_at: syncedAt } : event,
-      )
+    const update = (batch, change) => {
+      const ids = new Set(batch.map((event) => event.client_event_id))
+      events = events.map((event) => (ids.has(event.client_event_id) ? { ...event, ...change } : event))
       writeEvents(events)
-      synced += batch.length
     }
+    const send = async (batch) => {
+      try {
+        await learningAPI.trackEventsBatch(userId, batch.map(toPayload))
+        update(batch, { synced_at: new Date().toISOString() })
+        synced += batch.length
+      } catch (error) {
+        if (!isRefused(error)) throw error
+        // One event the server refuses must not hold back the others for ever: it stays on this device
+        if (batch.length === 1) update(batch, { local_only: true })
+        else for (const event of batch) await send([event])
+      }
+    }
+
+    for (let index = 0; index < pending.length; index += 50) await send(pending.slice(index, index + 50))
     return { synced }
   })()
 

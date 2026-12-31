@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '../store'
-import { recordLocalLearningEvent } from '../utils/learningProgress'
+import { recordLocalLearningEvent } from '../utils/learningEvents'
 
 const STORAGE_KEY = 'engine_lab_mechanics_progress_v1'
 const activities = [

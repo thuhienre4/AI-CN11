@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { recordLocalLearningEvent } from '../utils/learningProgress'
+import { recordLocalLearningEvent } from '../utils/learningEvents'
 
 
 export const useLearningSession = ({ userId, lessonId, eventType = 'lesson_session', payload = null }) => {

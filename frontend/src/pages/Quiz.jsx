@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { questionsAPI, quizAPI } from '../services/api'
 import { useAuthStore } from '../store'
 import { getSampleLesson, getSampleQuestionsByLesson } from '../data/courseCatalog'
-import { recordLocalLearningEvent, syncPendingLearningEvents } from '../utils/learningProgress'
+import { recordLocalLearningEvent, syncPendingLearningEvents } from '../utils/learningEvents'
 
 export default function Quiz() {
   const { lessonId } = useParams()

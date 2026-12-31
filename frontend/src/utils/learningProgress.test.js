@@ -59,6 +59,25 @@ describe('local-first learning event queue', () => {
     expect(secondPayload[0].client_event_id).toBe(firstPayload[0].client_event_id)
   })
 
+  it('delivers the other events when the server refuses one of them', async () => {
+    recordLocalLearningEvent(USER_ID, offlineEvent(1))
+    recordLocalLearningEvent(USER_ID, offlineEvent(999))
+    recordLocalLearningEvent(USER_ID, offlineEvent(2))
+    learningAPI.trackEventsBatch.mockImplementation(async (_, batch) => {
+      if (batch.some((event) => event.lesson_id === 999)) {
+        throw Object.assign(new Error('404'), { response: { status: 404, data: { detail: 'Lesson not found' } } })
+      }
+      return { data: [] }
+    })
+
+    expect(await syncPendingLearningEvents(USER_ID)).toEqual({ synced: 2 })
+    expect(storedEvents().map((event) => Boolean(event.synced_at))).toEqual([true, false, true])
+
+    learningAPI.trackEventsBatch.mockClear()
+    await syncPendingLearningEvents(USER_ID)
+    expect(learningAPI.trackEventsBatch).not.toHaveBeenCalled()
+  })
+
   it('does not resend events that are already synced', async () => {
     recordLocalLearningEvent(USER_ID, offlineEvent(1))
     learningAPI.trackEventsBatch.mockResolvedValue({ data: [] })

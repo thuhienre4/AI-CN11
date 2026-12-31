@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getSampleLesson } from '../data/courseCatalog'
 import { chatAPI } from '../services/api'
 import { useAuthStore } from '../store'
-import { recordLocalLearningEvent } from '../utils/learningProgress'
+import { recordLocalLearningEvent } from '../utils/learningEvents'
 
 const normalizeVietnamese = (value = '') =>
   value

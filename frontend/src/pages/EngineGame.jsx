@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { getSampleCourse, getSampleLesson } from '../data/courseCatalog'
 import { learningAPI } from '../services/api'
 import { useAuthStore } from '../store'
-import { recordLocalLearningEvent } from '../utils/learningProgress'
+import { recordLocalLearningEvent } from '../utils/learningEvents'
 
 const chapterGames = {
   1: {

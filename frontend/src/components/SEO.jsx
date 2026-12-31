@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useAuthStore } from '../store'
 
 const SITE_NAME = 'EngineLab Công nghệ'
 const DEFAULT_DESCRIPTION =
@@ -7,6 +8,24 @@ const DEFAULT_DESCRIPTION =
 const DEFAULT_TITLE = `${SITE_NAME} - Công cụ học tập Công nghệ THPT`
 
 const publicPageSeo = {
+  // Search engines are never signed in, so they always get this entry and not the dashboard's
+  '/': { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, robots: 'index,follow' },
+  '/guide': {
+    title: 'Hướng dẫn sử dụng EngineLab Công nghệ',
+    description:
+      'Hướng dẫn học sinh và giáo viên dùng EngineLab: học bài, phòng lab, mô hình 3D, luyện đề, tạo lớp, giao nhiệm vụ và soạn bài cùng trợ lý AI.',
+    robots: 'index,follow',
+  },
+  '/chinh-sach-bao-mat': {
+    title: 'Chính sách bảo mật - EngineLab Công nghệ',
+    description: 'EngineLab thu thập dữ liệu nào, dùng vào việc gì, và cách xem, tải hoặc xóa dữ liệu của bạn.',
+    robots: 'index,follow',
+  },
+  '/dieu-khoan': {
+    title: 'Điều khoản sử dụng - EngineLab Công nghệ',
+    description: 'Điều khoản sử dụng EngineLab Công nghệ dành cho học sinh, giáo viên và nhà trường.',
+    robots: 'index,follow',
+  },
   '/login': {
     title: 'Đăng nhập EngineLab Công nghệ',
     description:
@@ -101,7 +120,8 @@ const privatePageSeo = {
   },
 }
 
-const getRouteSeo = (pathname) => {
+const getRouteSeo = (pathname, signedIn) => {
+  if (pathname === '/' && signedIn) return { robots: 'noindex,nofollow', ...privatePageSeo['/'] }
   if (publicPageSeo[pathname]) return publicPageSeo[pathname]
   if (privatePageSeo[pathname]) return { robots: 'noindex,nofollow', ...privatePageSeo[pathname] }
 
@@ -155,7 +175,8 @@ const setLink = (rel, href) => {
 
 export default function SEO() {
   const { pathname } = useLocation()
-  const seo = useMemo(() => getRouteSeo(pathname), [pathname])
+  const signedIn = useAuthStore((state) => state.isAuthenticated)
+  const seo = useMemo(() => getRouteSeo(pathname, signedIn), [pathname, signedIn])
 
   useEffect(() => {
     const origin = window.location.origin
@@ -172,10 +193,10 @@ export default function SEO() {
     setMeta('meta[property="og:title"]', { property: 'og:title', content: title })
     setMeta('meta[property="og:description"]', { property: 'og:description', content: description })
     setMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl })
-    setMeta('meta[property="og:image"]', { property: 'og:image', content: `${origin}/seo-preview.svg` })
+    setMeta('meta[property="og:image"]', { property: 'og:image', content: `${origin}/seo-preview.png` })
     setMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title })
     setMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description })
-    setMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: `${origin}/seo-preview.svg` })
+    setMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: `${origin}/seo-preview.png` })
     setLink('canonical', canonicalUrl)
   }, [pathname, seo])
 

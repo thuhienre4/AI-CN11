@@ -3,6 +3,7 @@ import { ArrowRight, Bot, Box, BriefcaseBusiness, ClipboardList, GraduationCap, 
 import DemoButtons from '../components/DemoButtons'
 
 const asset = (name) => `${import.meta.env.BASE_URL}landing/${name}`
+const pictureSet = (name) => `${asset(name.replace('.webp', '-800.webp'))} 800w, ${asset(name)} 1200w`
 
 const features = [
   {
@@ -62,7 +63,8 @@ export default function Landing() {
           </div>
         </div>
         <figure className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-          <img src={asset('mo-hinh-3d.webp')} alt="Ảnh giao diện EngineLab AI: mô hình 3D động cơ bốn kì" width="1200" height="675" className="block h-auto w-full" />
+          {/* index.html preloads this picture: keep srcSet and sizes the same in both */}
+          <img src={asset('mo-hinh-3d.webp')} srcSet={pictureSet('mo-hinh-3d.webp')} sizes="(min-width: 1024px) 560px, calc(100vw - 32px)" fetchpriority="high" alt="Ảnh giao diện EngineLab AI: mô hình 3D động cơ bốn kì" width="1200" height="675" className="block h-auto w-full" />
         </figure>
       </section>
 
@@ -71,7 +73,7 @@ export default function Landing() {
         <div className="mt-5 grid gap-6 md:grid-cols-2">
           {features.map(({ icon: Icon, title, text, image, alt }) => (
             <article key={title} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <img src={asset(image)} alt={alt} width="1200" height="675" loading="lazy" className="block h-auto w-full border-b border-slate-100" />
+              <img src={asset(image)} srcSet={pictureSet(image)} sizes="(min-width: 768px) 560px, calc(100vw - 32px)" alt={alt} width="1200" height="675" loading="lazy" className="block h-auto w-full border-b border-slate-100" />
               <div className="p-5">
                 <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950"><Icon size={20} className="text-orange-600" aria-hidden="true" />{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>

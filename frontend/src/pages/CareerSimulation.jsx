@@ -6,7 +6,7 @@ import { allCareerJobs } from '../data/careerGames'
 import { CAREER_SIMULATIONS } from '../simulations/careers'
 import { clickPart, procedureStars, startProcedure } from '../simulations/careers/procedure'
 import { useAuthStore } from '../store'
-import { recordLocalLearningEvent } from '../utils/learningProgress'
+import { recordLocalLearningEvent } from '../utils/learningEvents'
 
 const TONE = {
   ok: 'border-emerald-300 bg-emerald-50 text-emerald-950',

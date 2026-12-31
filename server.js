@@ -4,6 +4,8 @@ const path = require('path')
 const zlib = require('zlib')
 
 const root = path.join(__dirname, 'dist')
+// Only these files carry a hash in their name; robots.txt, the sitemap or a picture may change under one name
+const assets = path.join(root, 'assets') + path.sep
 const port = Number(process.env.PORT || 8080)
 
 const types = {
@@ -13,16 +15,20 @@ const types = {
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
+  '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
 }
 
 // Text files are sent compressed. Built assets never change under one name, so each is compressed once
 // and kept; index.html is small and compressed on every request because it must never be stale.
-const compressible = new Set(['.css', '.html', '.js', '.json', '.map', '.svg', '.txt', '.webmanifest'])
+const compressible = new Set(['.css', '.html', '.js', '.json', '.map', '.svg', '.txt', '.webmanifest', '.xml'])
 const compressed = new Map()
 
 const pickEncoding = (req) => {
@@ -44,8 +50,12 @@ const sendFile = (req, res, filePath, statusCode = 200) => {
     'Content-Type': types[ext] || 'application/octet-stream',
     'Cache-Control': isHtml
       ? 'no-store, no-cache, must-revalidate, proxy-revalidate'
-      : 'public, max-age=31536000, immutable',
+      : filePath.startsWith(assets)
+        ? 'public, max-age=31536000, immutable'
+        : 'public, max-age=3600',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
   }
   const encoding = compressible.has(ext) ? pickEncoding(req) : null
   if (!encoding) {

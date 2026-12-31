@@ -5,7 +5,7 @@
   --bp-paper:#f2f5f8;--bp-sheet:#fff;--bp-ink:#0f2438;--bp-navy:#12304d;--bp-blue:#1f4e79;--bp-blue-deep:#183f63;
   --bp-muted:#566778;--bp-line:#cfd9e3;--bp-line-soft:#e3e9ef;--bp-tint:#eaf0f6;--bp-accent:#e2661f;--bp-accent-soft:#fff1e7;
   --bp-grid:rgb(31 78 121/.055);--bp-grid-major:rgb(31 78 121/.09);
-  --bp-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bp-mono:"JetBrains Mono Variable",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   /* Old names still used by some pages */
   --studio-ink:var(--bp-ink);--studio-muted:var(--bp-muted);--studio-accent:var(--bp-blue);--studio-border:var(--bp-line);--studio-paper:var(--bp-paper);
 }

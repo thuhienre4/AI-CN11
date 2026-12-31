@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getChapterAssessmentsByCourse, getSampleCourse } from '../data/courseCatalog'
 import { useAuthStore } from '../store'
-import { recordLocalLearningEvent } from '../utils/learningProgress'
+import { recordLocalLearningEvent } from '../utils/learningEvents'
 
 const getQuestionType = (question) => question.question_type || 'multiple_choice'
 
