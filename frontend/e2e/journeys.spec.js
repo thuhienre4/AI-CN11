@@ -339,7 +339,7 @@ test('a student does a 3D workplace procedure: a skipped safety step is caught, 
   await login(page, username)
 
   await page.goto('/lessons/100107/career')
-  await page.getByRole('article').filter({ hasText: 'Kĩ thuật viên bảo trì thiết bị' }).getByRole('link', { name: /Thực hành trong xưởng 3D/ }).click()
+  await page.getByRole('region', { name: 'Xưởng 3D' }).getByRole('link', { name: /Kĩ thuật viên bảo trì thiết bị/ }).click()
   await expect(page.getByRole('heading', { name: 'Thay ổ bi băng tải' })).toBeVisible()
   await expect(page.getByText('Bước 1/8')).toBeVisible()
 
@@ -392,7 +392,7 @@ test('a teacher locks the AI during a test, and reviews an answer a student flag
   await login(studentPage, studentName)
   await studentPage.goto('/lessons/110601/chat')
   await expect(studentPage.getByText(/đang làm bài kiểm tra/).first()).toBeVisible()
-  await studentPage.getByPlaceholder(/Hỏi AI/).fill('Kì nén diễn ra thế nào?')
+  await studentPage.getByLabel('Câu hỏi cho AI').fill('Kì nén diễn ra thế nào?')
   await studentPage.getByRole('button', { name: 'Gửi' }).click()
   await expect(studentPage.getByText(/trợ lý AI tạm khóa khoảng/)).toBeVisible()
 
@@ -400,7 +400,7 @@ test('a teacher locks the AI during a test, and reviews an answer a student flag
   await page.getByRole('button', { name: 'Mở lại AI' }).click()
   await expect(page.getByText('AI đang mở')).toBeVisible()
   await studentPage.reload()
-  await studentPage.getByPlaceholder(/Hỏi AI/).fill('Kì nén diễn ra thế nào?')
+  await studentPage.getByLabel('Câu hỏi cho AI').fill('Kì nén diễn ra thế nào?')
   await studentPage.getByRole('button', { name: 'Gửi' }).click()
   studentPage.once('dialog', (dialog) => dialog.accept('Thiếu vị trí xu páp'))
   await studentPage.getByRole('button', { name: 'Báo sai kiến thức' }).last().click()

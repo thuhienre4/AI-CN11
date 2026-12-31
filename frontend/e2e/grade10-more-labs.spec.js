@@ -76,7 +76,7 @@ test('threads: line conventions and matching nuts', async ({ page }) => {
   for (const [index, names] of [['Liền mảnh', 'Liền mảnh', 'Liền đậm', 'Liền đậm', 'Vòng hở'], ['Liền đậm', 'Liền mảnh', 'Liền đậm', 'Liền đậm', 'Vòng hở'], ['Đứt mảnh', 'Đứt mảnh', 'Đứt mảnh']].entries()) {
     for (const name of names) await lines.getByRole('button', { name: new RegExp(name) }).click()
     await page.getByRole('button', { name: 'Kiểm tra' }).click()
-    await expect(page.getByRole('status')).toContainText('Ren')
+    await expect(page.getByRole('status').filter({ hasText: 'Ren' }).first()).toBeVisible()
     await shot(page, `l-thread-${index + 1}`)
     await page.getByRole('button', { name: 'Tiếp theo' }).click()
   }

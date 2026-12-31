@@ -145,11 +145,9 @@ export default function DailyChallenge() {
   return (
     <div className="page-container max-w-4xl">
       <header className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-blue-800">Thử thách kiến thức · {state.day.split('-').reverse().join('/')}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-blue-800">{state.day.split('-').reverse().join('/')}</p>
         <h1 className="mt-1 text-2xl font-bold text-slate-950 sm:text-3xl">Thử thách hôm nay</h1>
-        <p className="mt-1 max-w-3xl text-base leading-7 text-slate-600">
-          {SIZE} câu chọn riêng cho em, ưu tiên những câu em từng sai và bài em cần ôn. Mỗi ngày làm một lần, đúng cả {SIZE} câu được {XP.challengeMax} điểm kinh nghiệm.
-        </p>
+        <p className="mt-1 text-slate-600">{SIZE} câu dành riêng cho em · đúng hết <strong className="text-orange-700">+{XP.challengeMax} điểm</strong></p>
         {state.mode === 'device' && (
           <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">Chưa kết nối máy chủ: thử thách được chấm trên máy này và chỉ tính điểm trên máy này.</p>
         )}

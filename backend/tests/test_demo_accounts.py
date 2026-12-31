@@ -95,3 +95,37 @@ def test_old_try_it_accounts_are_removed_and_their_tokens_stop_working(api):
         assert db.get(User, teacher["id"]).is_active is False
     assert client.get("/api/auth/me", headers=student_headers).status_code == 401
     assert client.get("/api/auth/me", headers=teacher_headers).status_code == 401
+
+
+def test_the_sample_class_has_records_to_report_and_they_go_with_it(api):
+    from models import Course, LearningEvent, Lesson, LessonProgress, Question, QuestionOption, QuizResult
+
+    client, Session, *_ = api
+    with Session() as db:
+        db.add(Course(id=1002, title="Chương II"))
+        for lesson_id in (100101, 100102, 100201, 100202, 100203):
+            db.add(Lesson(id=lesson_id, course_id=1002, title=f"Bài {lesson_id}", order=lesson_id))
+            for number in (1, 2):
+                question_id = lesson_id * 10 + number
+                db.add(Question(id=question_id, lesson_id=lesson_id, text=f"Câu {question_id}", question_type="multiple_choice", points=1))
+                db.add(QuestionOption(question_id=question_id, text="Đúng", is_correct=True))
+                db.add(QuestionOption(question_id=question_id, text="Sai", is_correct=False))
+        db.commit()
+    teacher, headers = start(client, "teacher")
+    report = client.get("/api/learning/teacher/report", headers=headers).json()
+    assert report["summary"]["active_students"] == 3
+    assert report["hard_questions"][0]["wrong_percent"] == 67
+    assert report["hard_questions"][0]["common_wrong_answer"] == "Sai"
+    assert len(report["self_assessment_flags"]) == 2
+    analytics = client.get("/api/learning/teacher/analytics", headers=headers).json()
+    assert analytics["summary"]["not_started_students"] == 0
+    assert {row["risk_level"] for row in analytics["at_risk_students"]} >= {"high"}
+    with Session() as db:
+        db.query(User).filter(User.email.like(f"%{DEMO_EMAIL_DOMAIN}")).update(
+            {"created_at": datetime.utcnow() - timedelta(hours=7)}, synchronize_session=False
+        )
+        db.commit()
+    start(client)
+    with Session() as db:
+        for table in (LessonProgress, LearningEvent, QuizResult):
+            assert db.query(table).count() == 0

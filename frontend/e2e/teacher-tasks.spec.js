@@ -35,7 +35,7 @@ test('a teacher drafts a year plan and marks an observed lesson', async ({ page,
   await expect(page.locator('form button[aria-pressed]').filter({ hasText: /Soạn bài|Phiếu học tập|STEM|Tạo đề|Tiêu chí|Kế hoạch năm|Họp tổ|Nhận xét|Phụ đạo/ })).toHaveCount(9)
   // Every task takes several lessons, a lesson plan too
   await page.getByRole('button', { name: '2 tiết', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Tạo bản nháp' })).toBeDisabled()
+  await expect(page.getByText('Còn thiếu: chọn bài học ở trên.')).toBeVisible()
   await page.getByRole('checkbox', { name: /^Bài 1\./ }).check()
   await page.getByRole('checkbox', { name: /^Bài 2\./ }).check()
   await page.getByRole('button', { name: 'Tạo bản nháp' }).click()
@@ -56,7 +56,7 @@ test('a teacher drafts a year plan and marks an observed lesson', async ({ page,
   // A test covers every ticked lesson; a chapter box ticks all of its lessons
   await page.getByRole('button', { name: 'Tạo đề' }).click()
   await page.getByRole('button', { name: '15 phút', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Tạo bản nháp' })).toBeDisabled()
+  await expect(page.getByText('Còn thiếu: chọn bài học ở trên.')).toBeVisible()
   await page.getByRole('checkbox', { name: /^Chương III\./ }).check()
   await page.getByRole('checkbox', { name: /^Bài 9\./ }).check()
   await page.getByRole('checkbox', { name: /^Bài 17\./ }).uncheck()

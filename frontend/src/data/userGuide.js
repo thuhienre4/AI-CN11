@@ -9,14 +9,14 @@ export const GUIDE_ROLES = [
 
 export const QUICK_START = {
   student: [
-    'Đăng kí với vai trò Học sinh, nhập lớp hoặc mã lớp giáo viên cấp.',
-    'Mở Trang chủ, chọn khối, chương rồi bài cần học.',
-    'Học trên mô hình, làm Kiểm tra nhanh, xem Tiến độ để biết việc tiếp theo.',
+    'Đăng kí, nhập mã lớp.',
+    'Chọn khối, chương, bài.',
+    'Học, làm Kiểm tra nhanh, xem Tiến độ.',
   ],
   teacher: [
-    'Đăng kí với vai trò Giáo viên bằng Mã trường (hoặc mã mời) hoặc bằng Gmail do trường cấp (nút Google), và ghi các lớp mình dạy.',
-    'Tạo mã lớp ở trang Xác minh, gửi mã cho học sinh.',
-    'Soạn bài, tạo đề trong Không gian AI; dùng Lớp học, Phòng quiz và Tiến độ để dạy và theo dõi.',
+    'Đăng kí bằng Mã trường, mã mời hoặc Gmail trường cấp.',
+    'Tạo mã lớp ở trang Xác minh, gửi học sinh.',
+    'Soạn bài bằng AI, giao bài, mở Phòng quiz.',
   ],
 }
 
@@ -106,7 +106,7 @@ export const GUIDE_TASKS = {
       to: '/ai-workspace',
       linkLabel: 'Mở Không gian AI',
       steps: [
-        'Mở bài học rồi bấm hỏi trợ lí, để AI biết em đang học bài nào.',
+        'Mở bài học rồi bấm “Hỏi AI”, hoặc vào Không gian AI rồi chọn bài. AI nhớ các câu trước, em cứ hỏi tiếp; bấm “Cuộc mới” để bắt đầu lại.',
         'Chọn mức hỗ trợ: “Gợi ý”, “Gợi ý thêm”, “Xem lời giải”. Lời giải đầy đủ mở sau khi em đã tự thử ít nhất 2 lượt.',
         'Mỗi ngày có số lượt hỏi giới hạn (hiện ở góc khung chat). Khi lớp đang kiểm tra, giáo viên có thể khóa AI.',
         'Thấy câu trả lời sai, bấm “Báo sai kiến thức”: giáo viên sẽ rà soát và ghi lại kiến thức đúng.',
@@ -145,9 +145,9 @@ export const GUIDE_TASKS = {
       to: '/classroom',
       linkLabel: 'Mở Lớp học',
       steps: [
-        'Bảng tin lớp: chọn lớp, viết rồi bấm “Đăng thông báo”.',
+        'Thông báo: viết rồi bấm “Đăng thông báo”.',
         ...(SHOW_MATERIALS ? ['Học liệu: chia sẻ tài liệu cho lớp, có thể gắn với một bài.'] : []),
-        'Nhiệm vụ: bấm “Tạo nhiệm vụ nộp bài”, chọn lớp và hạn nộp; theo dõi ở “Bài đã nộp”.',
+        'Nhiệm vụ: bấm “Giao bài”, chọn lớp và hạn nộp; theo dõi ở “Bài đã nộp”.',
       ],
     },
     {
@@ -168,7 +168,7 @@ export const GUIDE_TASKS = {
       to: '/classroom',
       linkLabel: 'Xem tín hiệu',
       steps: [
-        'Ô “Tín hiệu học tập của lớp” liệt kê từng tín hiệu của mỗi học sinh kèm tên bài, ví dụ điểm kiểm tra dưới 60 hoặc bài đang học chưa mở lại trong 7 ngày.',
+        'Ô “Học sinh cần chú ý” liệt kê từng tín hiệu của mỗi học sinh kèm tên bài, ví dụ điểm kiểm tra dưới 60 hoặc bài đang học chưa mở lại trong 7 ngày.',
         'Đây là gợi ý để thầy cô xem xét, không phải kết luận về năng lực; học sinh chưa bắt đầu học có mức riêng “Chưa bắt đầu học”.',
       ],
     },

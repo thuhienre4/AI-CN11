@@ -4,10 +4,13 @@
 export const XP = { lessonCompleted: 40, quizMax: 40, modelOpened: 10, activeDay: 5, dailyTasks: 15, challengeMax: 20 }
 export const CHALLENGE_EVENT = 'challenge_completed'
 
+// From this day on, opening a lesson is not enough for "study"; earlier days keep the rule they were earned under
+const FINISH_RULE_SINCE = '2026-12-31'
+
 const DAILY_TASKS = [
-  ['study', 'Học một bài', ['lesson_viewed', 'lesson_completed']],
+  ['study', 'Học xong một bài', ['lesson_completed']],
   ['quiz', 'Làm một bài kiểm tra nhanh', ['quiz_submitted']],
-  ['model', 'Mở mô hình 3D hoặc làm phòng lab', ['simulation_opened', 'simulation_completed']],
+  ['model', 'Mở mô hình 3D hoặc phòng lab', ['simulation_opened', 'simulation_completed']],
 ]
 
 const BADGES = [
@@ -79,8 +82,11 @@ export const buildJourney = (lessons, events, today) => {
     if (!typesByDay.has(day)) typesByDay.set(day, new Set())
     typesByDay.get(day).add(type)
   }
-  const done = (types, wanted) => wanted.some((type) => types.has(type))
-  const fullDays = [...typesByDay.values()].filter((types) => DAILY_TASKS.every(([, , wanted]) => done(types, wanted))).length
+  const done = (day, id, wanted) => {
+    const types = typesByDay.get(day) || new Set()
+    return wanted.some((type) => types.has(type)) || (id === 'study' && day < FINISH_RULE_SINCE && types.has('lesson_viewed'))
+  }
+  const fullDays = [...typesByDay.keys()].filter((day) => DAILY_TASKS.every(([id, , wanted]) => done(day, id, wanted))).length
   const [current, best] = streaks([...typesByDay.keys()], today)
 
   const breakdown = {
@@ -103,7 +109,6 @@ export const buildJourney = (lessons, events, today) => {
     challenges: challenges.length,
     challenge_perfect: challenges.filter((score) => score >= 100).length,
   }
-  const todayTypes = typesByDay.get(today) || new Set()
   return {
     xp,
     level,
@@ -113,7 +118,7 @@ export const buildJourney = (lessons, events, today) => {
     streak: { current, best },
     active_days: typesByDay.size,
     challenge_today: todayChallenge ? clampScore(todayChallenge[2]) : null,
-    daily_tasks: DAILY_TASKS.map(([id, title, wanted]) => ({ id, title, done: done(todayTypes, wanted) })),
+    daily_tasks: DAILY_TASKS.map(([id, title, wanted]) => ({ id, title, done: done(today, id, wanted) })),
     badges: BADGES.map(([id, title, description, counter, target]) => ({
       id,
       title,

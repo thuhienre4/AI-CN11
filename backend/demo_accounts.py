@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from auth import ACCOUNT_VERIFIED, hash_password
+from demo_class import fill_sample_class
 from models import School, User
 
 # RFC 2606 reserves .example: an address there can never belong to a real person
@@ -89,8 +90,10 @@ def create_demo_account(db: Session, role: str) -> User:
     class_name = f"DT-{secrets.token_hex(3).upper()}"
     if role == "teacher":
         teacher = _new_account(db, role="teacher", full_name="Giáo viên dùng thử", student_class=class_name, school_id=school.id)
-        for name in SAMPLE_STUDENTS:
-            _new_account(db, role="student", full_name=name, student_class=class_name, school_id=school.id)
+        students = [
+            _new_account(db, role="student", full_name=name, student_class=class_name, school_id=school.id) for name in SAMPLE_STUDENTS
+        ]
+        fill_sample_class(db, students)
         return teacher
     return _new_account(db, role="student", full_name="Học sinh dùng thử", student_class=class_name, school_id=school.id)
 

@@ -17,9 +17,9 @@ export default function DemoNotice() {
   }
 
   return (
-    <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
-      Bạn đang dùng <strong>tài khoản dùng thử</strong>: tiến độ sẽ bị xoá sau vài giờ, không tải tệp lên được và chỉ có 5 lượt hỏi AI mỗi ngày.{' '}
-      <button type="button" onClick={signUp} className="font-semibold underline hover:text-amber-950">Đăng kí tài khoản thật</button>
+    <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900 sm:text-sm">
+      <strong>Tài khoản dùng thử</strong> · tự xoá sau vài giờ{user.role === 'teacher' && ' · số liệu lớp là mẫu'}<span className="hidden sm:inline"> · 5 lượt AI/ngày</span> ·{' '}
+      <button type="button" onClick={signUp} className="font-semibold underline hover:text-amber-950">Đăng kí thật</button>
     </div>
   )
 }

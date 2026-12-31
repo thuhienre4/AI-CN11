@@ -50,7 +50,6 @@ export default function ClassReportPanel() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 id="class-report" className="text-xl font-bold text-slate-950">Báo cáo kết quả của lớp</h2>
-          <p className="mt-1 text-sm text-slate-600">Kết quả từng học sinh, tỉ lệ hoàn thành theo bài và những câu học sinh hay trả lời sai.</p>
         </div>
         {report && (
           <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +111,7 @@ export default function ClassReportPanel() {
                 <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Chưa đủ dữ liệu: cần ít nhất 3 học sinh trả lời cùng một câu.</p>
               )}
 
-              <h3 className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">Học sinh tự đánh giá chưa vững</h3>
+              <h3 className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">Tự đánh giá chưa vững</h3>
               {report.self_assessment_flags?.length ? (
                 <ul className="space-y-2">
                   {report.self_assessment_flags.map((flag) => (
@@ -124,7 +123,7 @@ export default function ClassReportPanel() {
                   ))}
                 </ul>
               ) : (
-                <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Chưa có học sinh nào tự đánh giá một ý chính là “chưa vững”.</p>
+                <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Chưa có.</p>
               )}
 
               <h3 className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">Hoàn thành theo bài</h3>
@@ -148,7 +147,7 @@ export default function ClassReportPanel() {
                   </table>
                 </div>
               ) : (
-                <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Chưa có học sinh nào bắt đầu bài học.</p>
+                <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Chưa có.</p>
               )}
 
               <h3 className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">Từng học sinh</h3>

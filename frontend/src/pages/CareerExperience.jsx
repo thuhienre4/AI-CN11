@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Box } from 'lucide-react'
 
 import { CAREER_LESSONS, INTEREST_OPTIONS, JOBS_WITH_3D, QUALITY_POINTS, allCareerJobs, maxJobPoints } from '../data/careerGames'
 import { useAuthStore } from '../store'
@@ -21,26 +22,16 @@ const TONE = {
 
 function JobCard({ entry, result, onPlay }) {
   return (
-    <article className="flex flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="text-base font-bold text-slate-950">{entry.title}</h3>
-      <p className="mt-1 text-sm leading-6 text-slate-600">{entry.summary}</p>
-      <p className="mt-2 text-xs text-slate-500">Nơi làm việc: {entry.place}</p>
-      <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-        {result ? (
-          <span className="text-xs font-semibold text-emerald-800">Đã thử · {result.best}/{maxJobPoints(entry)} điểm</span>
-        ) : (
-          <span className="text-xs text-slate-500">{entry.steps.length} tình huống</span>
-        )}
-        <button type="button" onClick={onPlay} className="rounded-md bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800">
-          {result ? 'Làm lại' : 'Vào ca làm việc'}
-        </button>
+    <article className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="min-w-0">
+        <h3 className="text-base font-bold leading-6 text-slate-950">{entry.title}</h3>
+        {result
+          ? <span className="text-xs font-semibold text-emerald-800">Đã thử · {result.best}/{maxJobPoints(entry)} điểm</span>
+          : <p className="line-clamp-2 text-sm leading-5 text-slate-600">{entry.summary}</p>}
       </div>
-      {JOBS_WITH_3D.includes(entry.id) && (
-        <Link to={`/career/${entry.id}/3d`} className="mt-2 flex items-center justify-between rounded-md border border-blue-700 px-3 py-1.5 text-sm font-semibold text-blue-800 hover:bg-blue-50">
-          <span><span className="mr-1.5 rounded bg-blue-700 px-1.5 py-0.5 text-[10px] font-black text-white">3D</span>Thực hành trong xưởng 3D</span>
-          <span aria-hidden="true">→</span>
-        </Link>
-      )}
+      <button type="button" onClick={onPlay} aria-label={result ? undefined : 'Vào ca làm việc'} className={`shrink-0 rounded-md px-3 py-2 text-sm font-semibold ${result ? 'border border-blue-700 text-blue-800 hover:bg-blue-50' : 'bg-blue-700 text-white hover:bg-blue-800'}`}>
+        {result ? 'Làm lại' : 'Vào ca'}
+      </button>
     </article>
   )
 }
@@ -144,6 +135,7 @@ export default function CareerExperience() {
   const [playing, setPlaying] = useState(null)
   const lesson = lessonId ? CAREER_LESSONS[Number(lessonId)] : null
   const jobs = useMemo(() => (lesson ? allCareerJobs().filter((entry) => entry.lessonId === Number(lessonId)) : allCareerJobs()), [lesson, lessonId])
+  const workshops = jobs.filter((entry) => JOBS_WITH_3D.includes(entry.id))
   const summary = useMemo(() => careerSummary(profile), [profile])
 
   if (lessonId && !lesson) {
@@ -171,21 +163,32 @@ export default function CareerExperience() {
     <div className="page-container max-w-5xl">
       {lesson && <Link to={`/lessons/${lessonId}`} className="mb-4 inline-flex text-sm font-semibold text-blue-700">← Về {lesson.lesson}</Link>}
       <header className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-blue-800">Trải nghiệm hướng nghiệp</p>
         <h1 className="mt-1 text-2xl font-bold text-slate-950 sm:text-3xl">Một ngày làm nghề</h1>
-        <p className="mt-1 max-w-3xl text-base leading-7 text-slate-600">
-          {lesson ? lesson.intro : 'Nhập vai người làm nghề kĩ thuật, công nghệ và xử lí các tình huống thật ở nơi làm việc.'} Sau mỗi ca, em tự đánh giá mình có thích nghề đó không.
-        </p>
+        <p className="mt-1 text-slate-600">Nhập vai, xử lí tình huống, xem mình hợp nghề nào.</p>
       </header>
 
       {playing ? (
         <PlayJob key={playing.id} entry={playing} onDone={finish} onQuit={() => setPlaying(null)} />
       ) : (
         <>
+          {workshops.length > 0 && (
+            <section aria-labelledby="workshops" className="mb-7">
+              <h2 id="workshops" className="mb-2 text-lg font-bold text-slate-950">Xưởng 3D</h2>
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
+                {workshops.map((entry) => (
+                  <Link key={entry.id} to={`/career/${entry.id}/3d`} className="flex flex-col justify-between gap-4 rounded-xl bg-slate-900 p-4 text-white transition hover:bg-blue-800">
+                    <span className="flex items-center justify-between"><Box size={28} strokeWidth={1.6} className="text-orange-300" aria-hidden="true" /><span aria-hidden="true">→</span></span>
+                    <strong className="text-sm font-bold leading-5">{entry.title}</strong>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section aria-labelledby="jobs">
             <h2 id="jobs" className="sr-only">Chọn nghề</h2>
             {lesson ? (
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3 sm:gap-3">
                 {jobs.map((entry) => <JobCard key={entry.id} entry={entry} result={profile[entry.id]} onPlay={() => setPlaying(entry)} />)}
               </div>
             ) : (
@@ -194,7 +197,7 @@ export default function CareerExperience() {
                   <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">
                     <Link to={`/lessons/${id}`} className="hover:text-blue-800">{item.lesson}</Link>
                   </h3>
-                  <div className="grid gap-4 md:grid-cols-3">
+                  <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3 sm:gap-3">
                     {jobs.filter((entry) => entry.lessonId === Number(id)).map((entry) => (
                       <JobCard key={entry.id} entry={entry} result={profile[entry.id]} onPlay={() => setPlaying(entry)} />
                     ))}
@@ -222,12 +225,9 @@ export default function CareerExperience() {
                 ))}
               </ol>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">Chưa có nghề nào. Chọn một nghề ở trên để bắt đầu ca làm việc đầu tiên.</p>
+              <p className="mt-2 text-sm text-slate-600">Chưa thử nghề nào.</p>
             )}
-            <p className="mt-4 text-xs leading-5 text-slate-500">
-              Đây là hoạt động trải nghiệm để em suy nghĩ về nghề, không phải bài trắc nghiệm hướng nghiệp chuẩn hóa. Hồ sơ chỉ lưu trên máy này.
-              Hãy trao đổi thêm với thầy cô, gia đình và người đang làm nghề trước khi chọn ngành.
-            </p>
+            <p className="mt-4 text-xs leading-5 text-slate-500">Để suy nghĩ về nghề, không phải trắc nghiệm hướng nghiệp chuẩn hóa. Chỉ lưu trên máy này.</p>
           </section>
         </>
       )}

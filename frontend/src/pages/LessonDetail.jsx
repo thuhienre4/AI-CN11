@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { CAREER_LESSONS } from '../data/careerGames'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Bot, BriefcaseBusiness, ClipboardCheck, Cuboid, FlaskConical, Gamepad2 } from 'lucide-react'
@@ -16,6 +16,11 @@ import LessonSelfAssessment from '../components/assessment/LessonSelfAssessment'
 import { DeepNotes, DrawingTasks, LessonQuestions } from '../components/DeepLesson'
 import { hasModel } from '../data/modelLessons'
 import { labsForLesson } from '../data/vrLabs'
+
+const LessonFigure = lazy(() => import('../components/LessonFigure'))
+// Lessons with a dedicated model keep the steps written for them; everywhere else the chapter-wide steps gave way
+// to the diagram of the lesson itself
+const OWN_STEPS = ['11-12', '11-17', '11-18', '11-19', '11-21', '12-21', '12-23']
 
 const TABS = [['learn', 'Học'], ['practice', 'Luyện'], ['check', 'Tự kiểm tra']]
 
@@ -229,6 +234,7 @@ export default function LessonDetail() {
   const usesEngineLabels = lesson?.flow === 'engine'
   const lessonFiles = SHOW_MATERIALS ? materialsForLesson(lesson) : []
   const reading = lessonReading(lesson)
+  const stageKey = `${lesson?.grade_level || Math.floor(Number(lessonId) / 10000)}-${lessonNumber}`
   const tools = [
     ...(hasModel(lessonId) ? [[`/lessons/${lessonId}/3d`, Cuboid, 'Mô hình 3D']] : []),
     ...labsForLesson(lessonId).map((lab) => [lab.to, FlaskConical, 'Phòng lab', lab.title]),
@@ -254,6 +260,9 @@ export default function LessonDetail() {
 
       <div className="mt-5">
         <div id="part-learn" role="tabpanel" aria-labelledby="tab-learn" hidden={tab !== 'learn'} className="space-y-4">
+          <Suspense fallback={<div className="h-72 animate-pulse rounded-lg bg-slate-100" aria-hidden="true" />}>
+            <LessonFigure lesson={lesson} lessonId={lessonId} stageKey={stageKey} />
+          </Suspense>
           <section className="panel p-6">
             {!reading.paragraph && lesson?.description && <p className="text-base leading-8 text-slate-700">{lesson.description}</p>}
             {reading.paragraph && <p className="text-base leading-8 text-slate-700">{reading.paragraph}</p>}
@@ -275,7 +284,7 @@ export default function LessonDetail() {
 
           <DeepNotes lesson={lesson} />
 
-          {lesson?.visual_steps && (
+          {lesson?.visual_steps && OWN_STEPS.includes(stageKey) && (
             <details className="fold">
               <summary>Sơ đồ từng bước</summary>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

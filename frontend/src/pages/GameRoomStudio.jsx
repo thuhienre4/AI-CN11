@@ -227,7 +227,7 @@ function DesignEditor({ design, onChange, onSave, onPlayLive, onPlayProjector, o
             <button type="button" className="secondary-button" onClick={onSave} disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu thiết kế'}</button>
           </div>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Phòng trực tuyến: học sinh vào bằng mã phòng trên máy của mình, điểm tính theo đúng và nhanh. Trình chiếu: không cần máy chủ, cả lớp chia đội, giáo viên ghi đáp án của từng đội.
+            Trực tuyến: mỗi em một máy. Trình chiếu: cả lớp chia đội.
           </p>
         </section>
         <label className="block rounded-lg border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-600">
@@ -575,7 +575,7 @@ export default function GameRoomStudio() {
         <div>
           <p className="muted-label">Dành cho giáo viên</p>
           <h1 className="text-3xl font-black text-slate-950">Phòng quiz trò chơi</h1>
-          <p className="mt-1 text-sm text-slate-600">Thiết kế bộ câu hỏi, mở phòng có mã cho học sinh vào thi đua, hoặc trình chiếu chia đội ngay trên lớp.</p>
+          <p className="mt-1 text-sm text-slate-600">Chọn câu hỏi → mở phòng → học sinh nhập mã.</p>
         </div>
         {mode === 'design' && (
           <button type="button" className="secondary-button" onClick={() => setDesign(emptyDesign())}>+ Trò chơi mới</button>
@@ -591,7 +591,7 @@ export default function GameRoomStudio() {
             </div>
             {loadingDesigns && <p className="mt-2 text-sm text-slate-500">Đang tải…</p>}
             {!loadingDesigns && !designs.length && (
-              <p className="mt-2 text-sm text-slate-600">Chưa có trò chơi nào. Đặt tên, thêm câu hỏi bên dưới rồi bấm “Lưu thiết kế”.</p>
+              <p className="mt-2 text-sm text-slate-600">Chưa có trò chơi nào.</p>
             )}
             <ul className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {designs.map((item) => (

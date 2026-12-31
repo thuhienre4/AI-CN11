@@ -10,13 +10,24 @@ import { canActAsTeacher } from '../utils/roles'
 
 const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
 
+// The tools that set EngineLab apart come first and large; the others stay one tap away
+const STUDENT_FEATURES = [
+  ['/vr-lab', FlaskConical, 'Phòng lab', 'Tự tay làm thí nghiệm', 'bg-blue-800'],
+  ['/ai-workspace', Bot, 'Hỏi AI', 'Gợi ý từng bước', 'bg-orange-600'],
+  ['/career', BriefcaseBusiness, 'Thử nghề', 'Một ngày làm nghề', 'bg-emerald-700'],
+]
+const TEACHER_FEATURES = [
+  ['/ai-workspace', Bot, 'Soạn bằng AI', 'Giáo án, đề, phiếu', 'bg-orange-600'],
+  ['/game-rooms', Gamepad2, 'Phòng quiz', 'Thi đua cả lớp', 'bg-blue-800'],
+  ['/practice-bank', ClipboardCheck, 'Kho đề', 'Tạo và in đề', 'bg-emerald-700'],
+]
 const STUDENT_TILES = [
-  ['/vr-lab', FlaskConical, 'Phòng lab'], ['/practice-bank', ClipboardCheck, 'Luyện tập'], ['/drawing-practice', DraftingCompass, 'Bản vẽ'], ['/ai-workspace', Bot, 'Hỏi AI'],
-  ['/classroom', GraduationCap, 'Lớp học'], ['/mechanical-workshop', Wrench, 'Xưởng cơ khí'], ['/game-demo', Sparkles, 'Ôn nhanh'], ['/career', BriefcaseBusiness, 'Thử nghề'],
+  ['/practice-bank', ClipboardCheck, 'Luyện tập'], ['/drawing-practice', DraftingCompass, 'Bản vẽ'], ['/classroom', GraduationCap, 'Lớp học'],
+  ['/mechanical-workshop', Wrench, 'Xưởng cơ khí'], ['/game-demo', Sparkles, 'Ôn nhanh'],
 ]
 const TEACHER_TILES = [
-  ['/classroom', GraduationCap, 'Lớp học'], ['/ai-workspace', Bot, 'Soạn bằng AI'], ['/practice-bank', ClipboardCheck, 'Kho đề'], ['/game-rooms', Gamepad2, 'Phòng quiz'],
-  ['/vr-lab', FlaskConical, 'Phòng lab'], ['/drawing-practice', DraftingCompass, 'Bản vẽ'], ['/mechanical-workshop', Wrench, 'Xưởng cơ khí'], ['/career', BriefcaseBusiness, 'Thử nghề'],
+  ['/classroom', GraduationCap, 'Lớp học'], ['/vr-lab', FlaskConical, 'Phòng lab'], ['/drawing-practice', DraftingCompass, 'Bản vẽ'],
+  ['/mechanical-workshop', Wrench, 'Xưởng cơ khí'], ['/career', BriefcaseBusiness, 'Thử nghề'],
 ]
 
 export default function Dashboard() {
@@ -30,10 +41,18 @@ export default function Dashboard() {
   return (
     <main className="studio-page">
       <h1 className="text-2xl font-bold sm:text-3xl">Xin chào, {user?.full_name || user?.username || 'bạn'}</h1>
-      <nav aria-label="Lối tắt" className="mt-5 grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
+      <nav aria-label="Tính năng nổi bật" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        {(teacher ? TEACHER_FEATURES : STUDENT_FEATURES).map(([to, Icon, title, line, colour], index) => (
+          <Link to={to} key={to} className={`flex min-w-0 items-center gap-3 rounded-xl p-4 text-white transition hover:brightness-110 sm:p-5 ${colour} ${index === 0 ? 'col-span-2 sm:col-span-1' : ''}`}>
+            <Icon size={index === 0 ? 40 : 30} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0"><strong className="block text-lg font-bold leading-6">{title}</strong><span className="block text-sm leading-5 text-white/90">{line}</span></span>
+          </Link>
+        ))}
+      </nav>
+      <nav aria-label="Lối tắt" className="mt-2 grid grid-cols-5 gap-2 sm:mt-3 sm:gap-3">
         {(teacher ? TEACHER_TILES : STUDENT_TILES).map(([to, Icon, title]) => (
-          <Link to={to} key={to} className="group grid min-w-0 place-items-center gap-2 rounded-xl border border-slate-200 bg-white px-1 py-4 text-center hover:border-blue-700">
-            <Icon size={28} strokeWidth={1.7} className="text-blue-800" />
+          <Link to={to} key={to} className="group grid min-w-0 place-items-center content-start gap-1.5 rounded-xl border border-slate-200 bg-white px-0.5 py-3 text-center hover:border-blue-700">
+            <Icon size={24} strokeWidth={1.7} className="text-blue-800" />
             <span className="text-xs font-semibold leading-4 text-slate-900 sm:text-sm">{title}</span>
           </Link>
         ))}

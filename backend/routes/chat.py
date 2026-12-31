@@ -46,9 +46,9 @@ def build_tutor_reply(message: str, lesson: Lesson | None = None) -> str:
         return "Em hãy nhập câu hỏi về bài học, mô phỏng, bài kiểm tra hoặc quy trình thiết kế."
     if any(keyword in text for keyword in ["4 kỳ", "bốn kỳ", "4 stroke", "piston", "trục khuỷu", "xupap", "động cơ"]):
         return (
-            "Động cơ bốn kỳ làm việc theo thứ tự: nạp, nén, cháy–giãn nở và thải. "
-            "Em hãy quan sát hướng chuyển động của piston, trạng thái các xupap và kỳ sinh công. "
-            "Ở kỳ cháy–giãn nở, khí cháy đẩy piston đi xuống và làm quay trục khuỷu."
+            "Gợi ý: động cơ bốn kì làm việc theo thứ tự nạp, nén, cháy–giãn nở, thải. "
+            "Với mỗi kì, em hãy tự hỏi: pít tông đi lên hay đi xuống, xu páp nào mở, khí trong xi lanh đang làm gì? "
+            "Mở mô hình 3D của bài để kiểm tra câu trả lời của mình."
         )
     if any(keyword in text for keyword in ["quiz", "kiểm tra", "ôn tập", "sai", "điểm"]):
         return (

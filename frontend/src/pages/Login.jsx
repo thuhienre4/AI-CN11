@@ -70,7 +70,7 @@ export default function Login() {
         <div className="studio-auth-card">
           <div className="studio-auth-mobile-brand"><Brand /></div>
           <h2>Chào mừng trở lại</h2>
-          <p>{HAS_SERVER ? 'Học sinh, giáo viên và quản trị viên đăng nhập cùng một nơi.' : 'Bản dùng thử: tài khoản được lưu trên máy này.'}</p>
+          <p>{HAS_SERVER ? 'Một chỗ đăng nhập cho học sinh và giáo viên.' : 'Bản dùng thử: tài khoản được lưu trên máy này.'}</p>
           {!HAS_SERVER && (
             <div className="studio-tabs" role="group" aria-label="Vai trò dùng thử">
               {['student', 'teacher'].map((value) => (

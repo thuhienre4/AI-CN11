@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
+import { useLabOpened } from '../hooks/useLabOpened'
 import { useAuthStore } from '../store'
 import { recordLocalLearningEvent } from '../utils/learningEvents'
 import { isImmersiveVrSupported, requestVrSession, wrapText } from '../simulations/vrSupport'
@@ -110,6 +111,7 @@ function WireForm({ onWire }) {
 }
 
 export default function ElectricLab() {
+  useLabOpened(LESSON_ID)
   const user = useAuthStore((state) => state.user)
   const [lab, setLab] = useState(() => initialLab('guided'))
   const [vrSupported, setVrSupported] = useState(false)

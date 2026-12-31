@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Printer, RotateCcw } from 'lucide-react'
 import { useAuthStore } from '../../store'
 import { printLabSlip } from '../../utils/drawingPaper'
+import { useLabOpened } from '../../hooks/useLabOpened'
 import { recordLocalLearningEvent } from '../../utils/learningEvents'
 
 export const clock = (seconds) => `${Math.floor(seconds / 60)} phút ${seconds % 60} giây`
 export const PASS_POINTS = 70
 
 export function LabHeader({ title, lesson, lessonId, task, children }) {
+  useLabOpened(lessonId)
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">

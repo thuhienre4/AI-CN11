@@ -14,20 +14,20 @@ from ai_tutor import (
     generate_reply_from_thread,
 )
 from notifications import notify_support_needed
-from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, personal_key, record_usage
+from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, help_level_for, personal_key, record_usage, tutor_instruction
 from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
 from config import settings
 from database import get_db
-from models import Course, Lesson, LessonProgress, User
+from models import ChatHistory, Course, Lesson, LessonProgress, User
 from teaching_rules import RULES_VERSION, teacher_rules
 from responsible_ai import CRISIS_REPLY, disclosure_payload, needs_human_support, redact_personal_data
 
 router = APIRouter(prefix="/api/ai-workspace", tags=["AI Workspace"])
 
 TASKS = {
-    "explain": "Giải thích theo từng bước, ví dụ gần gũi, kết thúc bằng một câu hỏi kiểm tra hiểu bài.",
-    "review": "Phân tích bài làm người học cung cấp, chỉ ra lỗi và gợi ý sửa. Nếu chưa có bài làm, yêu cầu cung cấp; không tự bịa lỗi.",
-    "practice": "Tạo 3 câu luyện tập từ dễ đến khó theo bài học và kết quả hiện có. Chưa đưa đáp án; yêu cầu học sinh thử trả lời.",
+    "explain": "Dẫn dắt học sinh hiểu bài từng bước một, dùng ví dụ gần gũi, theo đúng MỨC HỖ TRỢ bên dưới; kết thúc bằng một câu hỏi để em tự nghĩ bước tiếp theo.",
+    "review": "Phân tích bài làm người học cung cấp, chỉ ra chỗ sai và gợi ý để học sinh tự sửa. Nếu chưa có bài làm, yêu cầu cung cấp; không tự bịa lỗi.",
+    "practice": "Tạo 3 câu luyện tập từ dễ đến khó theo bài học và kết quả hiện có. Chưa đưa đáp án; yêu cầu học sinh thử trả lời. Nếu trong cuộc trò chuyện học sinh đã trả lời câu luyện tập trước, nhận xét câu trả lời đó trước, chưa tạo bộ câu mới.",
     # Lesson plans and tests follow the Ministry's formats in teaching_rules.py
     "lesson_plan": "Soạn bản nháp kế hoạch bài dạy theo đúng BỘ QUY TẮC bên dưới (Phụ lục IV, Công văn 5512). Nếu chưa nêu số tiết, dùng 1 tiết (45 phút) và ghi rõ giả định.",
     "assessment": "Soạn bản nháp đề theo đúng BỘ QUY TẮC bên dưới (Công văn 7991; đề ôn thi tốt nghiệp theo Quyết định 764 khi được yêu cầu). Phạm vi mặc định là bài học đang chọn; giáo viên có thể nêu phạm vi nhiều bài. Tách phần đề học sinh khỏi đáp án, hướng dẫn chấm.",
@@ -100,6 +100,9 @@ class WorkspaceRequest(BaseModel):
     request: str = Field(min_length=1, max_length=6000)
     # Every task but the year plan may cover several lessons; lesson_id alone means one lesson
     lesson_ids: list[int] = Field(default_factory=list, max_length=MAX_LESSONS)
+    # A student's follow-up questions: the server keeps the conversation, so the tutor remembers it
+    session_id: str | None = Field(default=None, pattern=r"^workspace-[A-Za-z0-9-]{8,50}$")
+    help_level: Literal["hint", "more_hint", "solution"] | None = None
 
 
 @router.get("/lessons")
@@ -150,6 +153,22 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
         if len(several) != len(wanted):
             raise HTTPException(404, "Có bài học không còn trên máy chủ. Tải lại trang rồi chọn lại.")
         instruction = f"{instruction}\n\n{scope_of_lessons(data.task, several)}"
+    is_draft = data.task in TEACHER_TASKS
+    history, help_level = [], None
+    if not is_draft:
+        earlier = []
+        if data.session_id:
+            earlier = (
+                db.query(ChatHistory)
+                .filter(ChatHistory.user_id == user.id, ChatHistory.session_id == data.session_id)
+                .order_by(ChatHistory.id)
+                .all()
+            )
+        history = [detached_copy(item, "user_message", "ai_response") for item in earlier[-6:]]
+        help_level = help_level_for(user, data.help_level, len(earlier))
+        # A first practice request asks for questions, which has no answer to hold back
+        if data.task != "practice" or earlier:
+            instruction = tutor_instruction(instruction, help_level)
     several_titles = ", ".join(item.title.split(".")[0] for item in several)
     several_have_content = any(item.content or item.description for item in several)
     lesson_context = detached_copy(lesson, *LESSON_CONTEXT_FIELDS)
@@ -157,7 +176,6 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
     progress_context = detached_copy(progress, *PROGRESS_CONTEXT_FIELDS)
     db.rollback()  # the provider can take seconds; do not hold a connection for it
     redaction = redact_personal_data(data.request)
-    is_draft = data.task in TEACHER_TASKS
     context = {
         "lesson_id": None if whole_grade else lesson_context.id,
         "title": grade_name if whole_grade else lesson_context.title,
@@ -165,8 +183,21 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
     }
     if several:
         context = {"lesson_id": None, "title": several_titles, "has_content": several_have_content, "lesson_count": len(several)}
+
+    def remember(answer: str, mode: str) -> int | None:
+        if is_draft or not data.session_id:
+            return None
+        row = ChatHistory(
+            user_id=user_id, lesson_id=context["lesson_id"], session_id=data.session_id, user_message=redaction.text,
+            ai_response=answer, response_mode=mode, help_level=None if mode == "safety" else help_level,
+        )
+        db.add(row)
+        db.flush()
+        return row.id
+
     if not is_draft and needs_human_support(redaction.text):
         record_usage(db, user_id, feature, "safety")
+        message_id = remember(CRISIS_REPLY, "safety")
         student = db.query(User).filter(User.id == user_id).first()
         if student and student.role == "student":
             notify_support_needed(db, student)
@@ -175,6 +206,8 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
             "answer": CRISIS_REPLY,
             "is_draft": False,
             "safety_referral": True,
+            "message_id": message_id,
+            "help_level": None,
             "privacy_redacted": redaction.redacted,
             "disclosure": disclosure_payload(),
             "context": context,
@@ -187,6 +220,7 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
             user=user_context,
             # Progress belongs to one lesson, so it says nothing about several
             progress=None if several else progress_context,
+            history=history,
             instruction=instruction,
             # A lesson plan or a test with its matrix is long, and the model also spends tokens thinking
             max_output_tokens=16384 if is_draft else 4096,
@@ -200,11 +234,14 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
             raise HTTPException(502, own_key_problem(exc)) from exc
         raise HTTPException(503, "AI hiện chưa sẵn sàng. Vui lòng kiểm tra cấu hình hoặc thử lại sau.") from exc
     record_usage(db, user_id, feature, "own_key" if own_key else "answered")
+    message_id = remember(answer, "gemini")
     db.commit()
     return {
         "answer": answer,
         "is_draft": is_draft,
         "safety_referral": False,
+        "message_id": message_id,
+        "help_level": help_level,
         "privacy_redacted": redaction.redacted,
         "disclosure": disclosure_payload(teacher_draft=is_draft),
         "context": context,

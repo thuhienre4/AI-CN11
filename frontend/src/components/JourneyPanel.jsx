@@ -173,7 +173,7 @@ export default function JourneyPanel({ userId, showLeaderboard = true }) {
 
       <div className="mt-5"><LevelBar journey={journey} /></div>
       {/* one column: the panel sits in half the page, too narrow for names beside the tasks */}
-      <div className="mt-6 grid gap-6">
+      <div className="mt-6 grid grid-cols-1 gap-6">
         <section aria-labelledby="journey-today">
           <h3 id="journey-today" className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">Nhiệm vụ hôm nay</h3>
           <DailyTasks tasks={journey.daily_tasks} />

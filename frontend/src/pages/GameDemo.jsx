@@ -200,14 +200,13 @@ export default function GameDemo() {
   return (
     <div className="page-container">
       <PageHeader
-        eyebrow="Trò chơi demo"
-        title="Quiz nhanh Công nghệ THPT"
-        description="Chọn chương để làm bộ câu hỏi phù hợp với một chủ đề Công nghệ THPT cụ thể."
-        action={<Link to="/practice-bank" className="primary-button">Về kho đề</Link>}
+        eyebrow="Ôn nhanh"
+        title="Quiz nhanh"
+        action={<Link to="/practice-bank" className="secondary-button">Kho đề</Link>}
       />
 
-      <section className="mb-6 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-lg">
-        <div className="flex flex-wrap items-center gap-3">
+      <section className="mb-4">
+        <div className="flex flex-wrap items-center gap-2">
           {gameChapters.map((chapter) => (
             <button
               key={chapter.id}
@@ -223,20 +222,18 @@ export default function GameDemo() {
             </button>
           ))}
         </div>
-        <p className="mt-4 text-sm leading-6 text-slate-600">{activeChapter.description}</p>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mx-auto max-w-3xl">
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-lg">
           <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">{activeChapter.label}</p>
               <h2 className="mt-2 text-2xl font-black text-slate-950">{currentQuestion.text}</h2>
             </div>
-            <div className="rounded-2xl bg-slate-100 px-4 py-3 text-sm font-black text-slate-700">Tiến độ {currentIndex + 1}/{totalQuestions}</div>
+            <div className="w-fit shrink-0 rounded-full bg-orange-600 px-3 py-1 text-sm font-black text-white">{currentIndex + 1}/{totalQuestions}</div>
           </div>
 
-          <div className="space-y-3">
+          <div className="grid gap-3">
             {currentQuestion.options.map((option, optionIndex) => (
               <button
                 key={option}
@@ -258,7 +255,7 @@ export default function GameDemo() {
           )}
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-slate-600">Điểm hiện tại: <strong className="text-slate-950">{score}</strong></span>
+            <span className="text-sm font-semibold text-slate-600">Điểm: <strong className="text-slate-950">{score}</strong></span>
             <button
               type="button"
               onClick={finished ? handleRestart : handleNext}
@@ -269,47 +266,6 @@ export default function GameDemo() {
           </div>
         </section>
 
-        <aside className="space-y-4">
-          <div className="rounded-3xl border border-slate-200 bp-sheet-dark p-5 text-white shadow-lg">
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-cyan-200">Tổng quan game</p>
-            <h3 className="mt-3 text-2xl font-black">Hướng dẫn nhanh</h3>
-            <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-200">
-              <li>Chọn chương trước khi bắt đầu làm câu hỏi.</li>
-              <li>Chọn đáp án đúng cho mỗi câu.</li>
-              <li>Xem lời giải sau khi trả lời.</li>
-              <li>Hoàn thành vòng và thử lại để tăng điểm.</li>
-            </ul>
-          </div>
-
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg">
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">Kết quả dự kiến</p>
-            <div className="mt-4 space-y-3">
-              <div className="rounded-2xl bg-sky-50 p-4 text-slate-900">
-                <p className="text-sm font-bold">Hoàn thành</p>
-                <p className="text-sm">Củng cố kiến thức theo chủ đề lựa chọn.</p>
-              </div>
-              <div className="rounded-2xl bg-emerald-50 p-4 text-slate-900">
-                <p className="text-sm font-bold">Phát triển</p>
-                <p className="text-sm">Nắm được kiến thức thiết kế, vật liệu và an toàn điện.</p>
-              </div>
-              <div className="rounded-2xl bg-amber-50 p-4 text-slate-900">
-                <p className="text-sm font-bold">Thử thách</p>
-                <p className="text-sm">Hoàn thành đủ 5 câu để xem kết quả và học thêm.</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg">
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">Bảng xếp hạng cá nhân</p>
-            <p className="mt-3 text-sm leading-6 text-slate-700">Điểm tối đa: {totalQuestions} điểm. Hãy cố gắng đạt điểm cao nhất theo chương.</p>
-            {finished && (
-              <div className="mt-4 rounded-3xl border border-slate-100 bg-slate-50 p-4 text-slate-900">
-                <p className="font-black text-slate-950">{summary}</p>
-                <p className="mt-2 text-sm">Số câu đúng: <strong>{score}/{totalQuestions}</strong></p>
-              </div>
-            )}
-          </div>
-        </aside>
       </div>
 
       {finished && (

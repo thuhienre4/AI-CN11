@@ -131,7 +131,7 @@ export default function PersonalProgress() {
   return (
     <div className="nova-content-page nova-profile-page page-container space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-slate-950 sm:text-3xl">Tiến độ của {user?.full_name || user?.username}</h1>
+        <h1 className="text-2xl font-bold text-slate-950 sm:text-3xl">Tiến độ của em</h1>
         <button type="button" onClick={() => loadDashboard()} aria-label="Cập nhật dữ liệu" title="Cập nhật dữ liệu" className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"><RefreshCw size={18} /></button>
       </div>
       {source !== 'backend' && <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{source === 'local' ? 'Mất kết nối máy chủ: đang hiện dữ liệu trên máy này.' : 'Còn hoạt động chưa gửi lên máy chủ: đang hiện dữ liệu trên máy này.'}</p>}
@@ -145,7 +145,7 @@ export default function PersonalProgress() {
         ].map(([name, value, colour]) => <div key={name} className="panel p-4"><dt className="text-sm text-slate-600">{name}</dt><dd className={`mt-1 text-2xl font-bold ${colour}`}>{value}</dd></div>)}
       </dl>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         <JourneyPanel userId={user?.id} showLeaderboard={user?.role === 'student'} />
         <section className="panel self-start p-6">
           <h2 className="text-xl font-bold text-slate-950">Học tiếp</h2>

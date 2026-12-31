@@ -27,10 +27,12 @@ export default function TeacherAnalyticsPanel() {
   if (!analytics) return null
 
   const { summary, at_risk_students: students, needs_class_assignment: needsClass, score_note: note } = analytics
+  // Those who have not started are counted above and listed in the class report
+  const flagged = students.filter((student) => student.risk_level !== 'none')
 
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-bold text-slate-950">Tín hiệu học tập của lớp</h2>
+      <h2 className="text-xl font-bold text-slate-950">Học sinh cần chú ý</h2>
       {needsClass ? (
         <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">
           Tài khoản chưa được gán lớp nên chưa hiển thị dữ liệu học sinh. Hãy nhờ quản trị viên gán lớp phụ trách.
@@ -39,10 +41,10 @@ export default function TeacherAnalyticsPanel() {
         <>
           <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              ['Học sinh lớp phụ trách', summary.total_students],
-              ['Đã có hoạt động', summary.active_students],
+              ['Học sinh', summary.total_students],
+              ['Đang học', summary.active_students],
               ['Cần xem sớm', summary.high_risk_students],
-              ['Chưa bắt đầu học', summary.not_started_students ?? 0],
+              ['Chưa học', summary.not_started_students ?? 0],
             ].map(([label, value]) => (
               <div key={label} className="rounded-lg bg-slate-50 p-3">
                 <dt className="text-sm text-slate-600">{label}</dt>
@@ -50,9 +52,9 @@ export default function TeacherAnalyticsPanel() {
               </div>
             ))}
           </dl>
-          {students.length > 0 ? (
+          {flagged.length > 0 ? (
             <ul className="mt-4 divide-y divide-slate-100">
-              {students.map((student) => (
+              {flagged.map((student) => (
                 <li key={student.student_id} className="py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-slate-900">{student.name}</span>
@@ -60,21 +62,20 @@ export default function TeacherAnalyticsPanel() {
                     <SignalBadge level={student.risk_level} />
                   </div>
                   <div className="mt-1.5">
-                    {student.risk_level === 'none'
-                      ? <p className="text-sm text-slate-600">Chưa mở bài học nào trên hệ thống.</p>
-                      : <SignalList signals={student.signals} />}
+                    <SignalList signals={student.signals} />
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-4 text-sm text-slate-600">Không học sinh nào có tín hiệu cần xem.</p>
+            <p className="mt-4 text-sm text-slate-600">Chưa có em nào cần chú ý.</p>
           )}
         </>
       )}
-      <p className="mt-4 text-xs leading-5 text-slate-500">
-        {note} Mỗi tín hiệu là một sự việc ghi nhận được (điểm kiểm tra, mức hoàn thành, mô phỏng, lần quay lại bài), không phải nhận xét về học sinh.
-      </p>
+      <details className="mt-3 text-xs leading-5 text-slate-500">
+        <summary className="cursor-pointer font-semibold">Cách tính</summary>
+        <p className="mt-1">{note} Mỗi tín hiệu là một sự việc ghi nhận được (điểm kiểm tra, mức hoàn thành, mô phỏng, lần quay lại bài), không phải nhận xét về học sinh.</p>
+      </details>
     </section>
   )
 }

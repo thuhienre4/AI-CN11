@@ -22,10 +22,14 @@ CHALLENGE_EVENT = "challenge_completed"
 
 LOCAL_OFFSET = timedelta(hours=7)  # days are counted in Vietnam time
 
+# From this day on, opening a lesson is not enough for "study": it has to be marked finished. Earlier days keep
+# the rule they were earned under, so nobody loses points.
+FINISH_RULE_SINCE = "2026-12-31"
+
 DAILY_TASKS = [
-    ("study", "Học một bài", {"lesson_viewed", "lesson_completed"}),
+    ("study", "Học xong một bài", {"lesson_completed"}),
     ("quiz", "Làm một bài kiểm tra nhanh", {"quiz_submitted"}),
-    ("model", "Mở mô hình 3D hoặc làm phòng lab", {"simulation_opened", "simulation_completed"}),
+    ("model", "Mở mô hình 3D hoặc phòng lab", {"simulation_opened", "simulation_completed"}),
 ]
 
 BADGES = [
@@ -95,8 +99,12 @@ def build_journey(lessons: Iterable[dict], events: Iterable[tuple], today: str) 
     types_by_day: dict[str, set[str]] = {}
     for event_type, day, _ in events:
         types_by_day.setdefault(day, set()).add(event_type)
-    task_done = lambda types, wanted: bool(types & wanted)  # noqa: E731
-    full_days = sum(1 for types in types_by_day.values() if all(task_done(types, wanted) for _, _, wanted in DAILY_TASKS))
+
+    def task_done(day: str, task_id: str, wanted: set[str]) -> bool:
+        types = types_by_day.get(day, set())
+        return bool(types & wanted) or (task_id == "study" and day < FINISH_RULE_SINCE and "lesson_viewed" in types)
+
+    full_days = sum(1 for day in types_by_day if all(task_done(day, task_id, wanted) for task_id, _, wanted in DAILY_TASKS))
     current_streak, best_streak = _streaks(set(types_by_day), today)
 
     breakdown = {
@@ -120,7 +128,6 @@ def build_journey(lessons: Iterable[dict], events: Iterable[tuple], today: str) 
         "challenges": len(challenges),
         "challenge_perfect": sum(1 for score in challenges if score >= 100),
     }
-    today_types = types_by_day.get(today, set())
     return {
         "xp": xp,
         "level": level,
@@ -131,7 +138,7 @@ def build_journey(lessons: Iterable[dict], events: Iterable[tuple], today: str) 
         "active_days": len(types_by_day),
         "challenge_today": challenge_today,
         "daily_tasks": [
-            {"id": task_id, "title": title, "done": task_done(today_types, wanted)} for task_id, title, wanted in DAILY_TASKS
+            {"id": task_id, "title": title, "done": task_done(today, task_id, wanted)} for task_id, title, wanted in DAILY_TASKS
         ],
         "badges": [
             {

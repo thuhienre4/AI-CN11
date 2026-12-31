@@ -6,6 +6,7 @@ import { DRAWING_OBJECTS, findDrawingObject } from '../data/drawingPractice'
 import {
   BOX_VIEWS, LINE_POINTS, PLACE_POINTS, SLOTS, VIEW_IDS, boxScore, finishObject, placeCard, sheetLines, startBox, submitLines, submitPlacement, toLines, toggleLine,
 } from '../simulations/projectionBox'
+import { useLabOpened } from '../hooks/useLabOpened'
 import { useAuthStore } from '../store'
 import { joinLines } from '../utils/drawingGeometry'
 import { printLabSlip } from '../utils/drawingPaper'
@@ -61,6 +62,7 @@ function LineSheet({ object, lines, hidden, check, onToggle }) {
 const Notice = ({ good, children }) => <div role="status" className={`rounded-xl border p-3 text-sm leading-6 ${good ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>{children}</div>
 
 export default function ProjectionBoxLab() {
+  useLabOpened(LESSON_ID)
   const user = useAuthStore((state) => state.user)
   const [lab, setLab] = useState(() => startBox('guided', 'gia-do'))
   const [projected, setProjected] = useState([])
@@ -127,7 +129,7 @@ export default function ProjectionBoxLab() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Phòng lab 3D · Công nghệ 10 · Bài 9</p>
           <h1 className="text-2xl font-bold text-slate-950">Hộp chiếu 3D</h1>
-          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">Chiếu vật thể lên ba mặt phẳng, mở hộp thành bản vẽ theo phương pháp chiếu góc thứ nhất, rồi tự xếp hình và chọn nét khuất.</p>
+          <p className="mt-1 text-sm text-slate-600">Chiếu → mở hộp → xếp hình → chọn nét khuất.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="flex rounded-lg border border-slate-300 bg-white p-1" role="group" aria-label="Chế độ">

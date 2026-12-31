@@ -1,5 +1,6 @@
 import { markdownToHtml } from '../utils/markdown'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { HELP_LABELS, HELP_LEVELS } from '../utils/helpLevels'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getSampleLesson } from '../data/courseCatalog'
 import { chatAPI } from '../services/api'
@@ -92,12 +93,13 @@ const buildMaterialAndManufacturingReply = (text, lesson) => {
   return null
 }
 
-const suggestedQuestions = [
+// The stand-in answers know grade 10 basics; with the real AI the questions fit whichever lesson is open
+const offlineQuestions = [
   'Công nghệ khác kĩ thuật ở điểm nào?',
   'Hệ thống kĩ thuật gồm những phần nào?',
-  'Khi nào cần dùng hình cắt trong bản vẽ kĩ thuật?',
   'Quy trình thiết kế kĩ thuật gồm những bước nào?',
 ]
+const lessonQuestions = ['Tóm tắt bài này trong 3 ý', 'Cho em một ví dụ thực tế', 'Chỗ nào hay nhầm nhất?', 'Hỏi em 3 câu để ôn bài']
 
 const buildTutorReply = (message, lesson) => {
   const text = normalizeVietnamese(message)
@@ -219,13 +221,6 @@ const buildTutorReply = (message, lesson) => {
 }
 
 // How much help the tutor gives. The server grants the full solution only after the student has tried.
-const HELP_LEVELS = [
-  ['hint', 'Gợi ý', 'Một gợi ý để em tự nghĩ tiếp.'],
-  ['more_hint', 'Gợi ý thêm', 'Chỉ rõ bước tiếp theo, vẫn để em tự làm.'],
-  ['solution', 'Xem lời giải', 'Lời giải đầy đủ, mở sau khi em đã thử ít nhất 2 lượt.'],
-]
-const HELP_LABELS = Object.fromEntries(HELP_LEVELS.map(([value, label]) => [value, label]))
-
 const formatTime = (value) => new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
 export default function ChatBot() {
@@ -240,14 +235,7 @@ export default function ChatBot() {
   const isStudent = user?.role === 'student'
   const lesson = getSampleLesson(lessonId)
   const messagesEndRef = useRef(null)
-
-  const welcomeMessage = useMemo(
-    () =>
-      lesson
-        ? `Trợ lý đang hỗ trợ bài "${lesson.title}". Em có thể hỏi về nguyên lý, cấu tạo, hệ thống hoặc cách ghi nhớ.`
-        : 'Em có thể hỏi trợ lý về động cơ đốt trong và các hệ thống liên quan.',
-    [lesson],
-  )
+  const aiReady = aiStatus.configured && aiStatus.available
 
   useEffect(() => {
     // An empty chat stays at the top; only new messages scroll into view
@@ -365,66 +353,39 @@ export default function ChatBot() {
   return (
     <div className="nova-ai-page min-h-screen bg-slate-50">
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-6">
-        <div className="nova-ai-hero mb-4 rounded-lg border border-violet-200 bg-violet-50 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="muted-label">EngineLab AI Assistant</p>
-            <span className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-bold ${
-              aiStatus.configured && aiStatus.available
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-amber-100 text-amber-800'
-            }`}>
-              {aiStatus.configured && aiStatus.available
-                ? `AI thật: ${aiStatus.provider} ${aiStatus.model}`
-                : 'Chế độ dự phòng an toàn'}
+        <header className="nova-ai-hero mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 sm:p-5">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold">Gia sư AI</h1>
+            <p className="mt-0.5 text-sm">{lesson?.title || 'Công nghệ THPT'}</p>
+            <span className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${aiReady ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+              {aiReady ? `AI thật: ${aiStatus.provider}` : 'Gợi ý soạn sẵn'}
             </span>
-            <h1 className="text-3xl font-bold text-violet-950">AI gia sư Công nghệ 10</h1>
-            <p className="mt-2 max-w-2xl text-base leading-7 text-violet-900">{welcomeMessage}</p>
           </div>
-          <div className="flex gap-2">
-            {lessonId && (
-              <Link to={`/lessons/${lessonId}`} className="secondary-button">
-                Quay lại bài học
-              </Link>
-            )}
-            {lessonId && (
-              <Link to={`/lessons/${lessonId}/quiz`} className="primary-button">
-                Kiểm tra nhanh
-              </Link>
-            )}
-          </div>
-          </div>
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            <div className="rounded-lg bg-white px-4 py-3 text-sm font-bold text-violet-900 shadow-sm">Hỏi AI về công nghệ</div>
-            <div className="rounded-lg bg-white px-4 py-3 text-sm font-bold text-violet-900 shadow-sm">AI gợi ý lỗi sai</div>
-            <div className="rounded-lg bg-white px-4 py-3 text-sm font-bold text-violet-900 shadow-sm">AI giải thích quy trình</div>
-          </div>
-        </div>
-
-        <div className="grid flex-1 gap-4 lg:grid-cols-[1fr_320px]">
-          <section className="nova-chat-panel panel flex min-h-[620px] flex-col overflow-hidden p-0">
-            <div
-              role="note"
-              className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm leading-6 text-amber-900"
-            >
-              <strong>Em đang trò chuyện với AI, không phải giáo viên.</strong> Câu trả lời có thể sai — hãy đối
-              chiếu với sách giáo khoa và hỏi thầy cô. Đừng nhập họ tên đầy đủ, số điện thoại, địa chỉ hay mật khẩu;
-              hệ thống sẽ tự che các thông tin này trước khi gửi cho AI.
+          {lessonId && (
+            <div className="flex gap-2">
+              <Link to={`/lessons/${lessonId}`} className="secondary-button">Về bài học</Link>
+              <Link to={`/lessons/${lessonId}/quiz`} className="primary-button">Kiểm tra</Link>
             </div>
-            <div className="border-b border-slate-200 bg-white px-5 py-4">
-              <h2 className="text-lg font-semibold text-slate-950">Phiên hỏi đáp</h2>
-              <p className="text-base leading-7 text-slate-600">
-                Trợ lý trả lời theo nội dung Công nghệ 10, ưu tiên giải thích ngắn gọn và đúng trọng tâm.
-              </p>
-            </div>
+          )}
+        </header>
 
-            <div className="flex-1 overflow-y-auto bg-slate-50 p-5">
+        <div className="flex-1">
+          <section className="nova-chat-panel panel flex min-h-[460px] flex-col overflow-hidden p-0">
+            <p role="note" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs leading-5 text-amber-900 sm:text-sm">
+              <strong>Đây là AI, có thể sai.</strong> Đối chiếu sách giáo khoa, đừng nhập thông tin cá nhân.
+            </p>
+
+            <div className="flex-1 overflow-y-auto bg-slate-50 p-4">
               {messages.length === 0 && (
-                <div className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center">
-                  <p className="text-lg font-semibold text-slate-900">Bắt đầu bằng một câu hỏi</p>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Ví dụ: hỏi về hệ thống kĩ thuật, hình chiếu, hình cắt, CAD, tiêu chí đánh giá hoặc quy trình thiết kế.
-                  </p>
+                <div className="py-4 text-center">
+                  <p className="text-lg font-semibold text-slate-900">Em muốn hỏi gì?</p>
+                  <div className="mx-auto mt-3 grid max-w-xl gap-2 sm:grid-cols-2">
+                    {(aiReady ? lessonQuestions : offlineQuestions).map((question) => (
+                      <button key={question} type="button" onClick={() => sendMessage(question)} className="rounded-lg border border-blue-200 bg-white px-3 py-3 text-sm font-semibold text-blue-900 transition hover:border-blue-600 hover:bg-blue-50">
+                        {question}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -538,7 +499,8 @@ export default function ChatBot() {
                   type="text"
                   value={inputValue}
                   onChange={(event) => setInputValue(event.target.value)}
-                  placeholder="Hỏi AI về công nghệ, bản vẽ, CAD, quy trình thiết kế hoặc tiêu chí đánh giá..."
+                  placeholder="Nhập câu hỏi…"
+                  aria-label="Câu hỏi cho AI"
                   className="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   disabled={isLoading}
                 />
@@ -549,51 +511,13 @@ export default function ChatBot() {
             </form>
           </section>
 
-          <aside className="nova-ai-sidebar space-y-4">
-            <div className="rounded-lg border border-violet-200 bg-violet-50 p-4 shadow-sm">
-              <h2 className="font-semibold text-violet-950">Câu hỏi gợi ý</h2>
-              <div className="mt-3 space-y-2">
-                {suggestedQuestions.map((question) => (
-                  <button
-                    key={question}
-                    type="button"
-                    onClick={() => sendMessage(question)}
-                    className="w-full rounded-lg border border-violet-100 bg-white px-3 py-2 text-left text-sm text-slate-700 transition hover:border-violet-400 hover:bg-violet-100"
-                  >
-                    {question}
-                  </button>
-                ))}
-              </div>
+          <details className="fold mt-4">
+            <summary>Dữ liệu của em</summary>
+            <div className="text-sm leading-6 text-slate-600">
+              <p>AI chỉ nhận bài đang học, lớp và điểm quiz, không nhận họ tên hay email. Họ tên, số điện thoại lỡ nhập sẽ được che trước khi gửi.</p>
+              <button type="button" onClick={clearHistory} className="mt-3 font-semibold text-red-700 underline">Xoá lịch sử trò chuyện</button>
             </div>
-
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-              <h2 className="font-semibold text-blue-950">Mẹo hỏi để được trả lời đúng</h2>
-              <ul className="mt-3 space-y-2 text-sm text-blue-900">
-                <li>Hỏi rõ khái niệm: công nghệ, kĩ thuật, hệ thống kĩ thuật.</li>
-                <li>Hỏi rõ biểu diễn: hình chiếu, hình cắt, mặt cắt, CAD.</li>
-                <li>Hỏi theo quy trình: xác định vấn đề, chọn phương án, thử nghiệm, cải tiến.</li>
-              </ul>
-            </div>
-
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="font-semibold text-slate-950">Dữ liệu của em</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                AI chỉ nhận bài đang học, lớp và điểm quiz để điều chỉnh độ khó — không nhận họ tên hay email.
-                Em có quyền xoá lịch sử trò chuyện bất cứ lúc nào.
-              </p>
-              <button type="button" onClick={clearHistory} className="mt-3 text-sm font-semibold text-red-700 underline">
-                Xoá lịch sử trò chuyện
-              </button>
-            </div>
-
-            <div className="panel">
-              <h2 className="font-semibold text-slate-950">Bài đang học</h2>
-              <p className="mt-2 text-sm font-medium text-slate-800">{lesson?.title || 'Động cơ đốt trong'}</p>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Trợ lý ưu tiên trả lời đúng trọng tâm bài học, sau đó liên hệ sang mô hình 3D và bài kiểm tra nhanh.
-              </p>
-            </div>
-          </aside>
+          </details>
         </div>
       </div>
     </div>

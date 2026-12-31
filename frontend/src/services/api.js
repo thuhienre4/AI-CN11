@@ -183,6 +183,7 @@ export const chatAPI = {
   message: (userId, data) => api.post(`/api/chat/message?user_id=${userId}`, data),
   status: () => api.get('/api/chat/status'),
   feedback: (messageId, data) => api.post(`/api/chat/message/${messageId}/feedback`, data),
+  conversation: (userId, sessionId) => api.get(`/api/chat/history/${userId}`, { params: { session_id: sessionId, limit: 50 } }),
   clearHistory: (userId) => api.delete(`/api/chat/history/${userId}`),
   history: (userId, lessonId = null, skip = 0, limit = 50) =>
     api.get(`/api/chat/history/${userId}`, {

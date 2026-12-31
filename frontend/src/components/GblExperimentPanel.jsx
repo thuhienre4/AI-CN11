@@ -68,11 +68,12 @@ export default function GblExperimentPanel() {
 
   const comparison = report?.comparison
   return (
-    <section className="rounded-lg border border-violet-200 bg-white p-6 shadow-sm" aria-labelledby="gbl-trial">
+    <details className="fold">
+      <summary>Thử nghiệm sư phạm: học qua trò chơi</summary>
+      <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-wide text-violet-700">Thử nghiệm sư phạm</p>
-          <h2 id="gbl-trial" className="text-xl font-bold text-slate-950">Học qua trò chơi: kiểm tra trước và sau</h2>
+          <h2 className="text-lg font-bold text-slate-950">Học qua trò chơi: kiểm tra trước và sau</h2>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
             Chọn chương, gán lớp vào nhóm thực nghiệm (làm bài đầu vào, chơi game, làm bài kiểm tra sau) hoặc nhóm đối chứng
             (hai bài kiểm tra, không chơi game). Hai bài kiểm tra dùng cùng bộ câu hỏi và do máy chủ chấm.
@@ -165,6 +166,7 @@ export default function GblExperimentPanel() {
           )}
         </>
       )}
-    </section>
+      </div>
+    </details>
   )
 }

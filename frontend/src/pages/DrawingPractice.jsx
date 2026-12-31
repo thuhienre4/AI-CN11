@@ -7,12 +7,12 @@ import { breakViews, compareDrawing, fullSection, segmentsBetween, threeViews } 
 import { PAPER_STYLES, printPaper } from '../utils/drawingPaper'
 
 const TABS = [
-  { id: 'draw', label: 'Vẽ ba hình chiếu', lessons: 'Bài 9', intro: 'Nhìn vật thể, kẻ đủ cạnh thấy và cạnh khuất trên ba hình chiếu theo phương pháp chiếu góc thứ nhất.' },
-  { id: 'fix', label: 'Sửa bản vẽ sai', lessons: 'Bài 8, 9', intro: 'Mỗi bản vẽ có ba lỗi: thiếu một đường, sai loại nét một đường và thừa một nét. Tìm và sửa lại cho đúng.' },
+  { id: 'draw', label: 'Vẽ ba hình chiếu', lessons: 'Bài 9', intro: 'Kẻ đủ cạnh thấy và cạnh khuất trên ba hình chiếu (chiếu góc thứ nhất).' },
+  { id: 'fix', label: 'Sửa bản vẽ sai', lessons: 'Bài 8, 9', intro: 'Mỗi bản vẽ có ba lỗi: thiếu, sai nét, thừa. Tìm và sửa.' },
   { id: 'section', label: 'Vẽ hình cắt', lessons: 'Bài 10', intro: 'Mặt phẳng cắt song song với mặt trước và đi giữa chiều rộng. Kẻ cạnh thấy sau khi cắt, rồi gạch phần vật liệu bị cắt. Hình cắt ở đây không vẽ nét khuất.' },
   { id: 'read', label: 'Đọc bản vẽ', lessons: 'Bài 9, 11', intro: 'Từ ba hình chiếu, chọn đúng vật thể. Cả bốn hình đều nhìn từ phía trước, bên trái và phía trên.' },
   { id: 'calc', label: 'Tính toán bản vẽ', lessons: 'Bài 8 – 16', intro: 'Bài tính nhanh với số liệu đổi mới liên tục.' },
-  { id: 'paper', label: 'Bài vẽ trên giấy', lessons: 'Bài 8 – 16', intro: 'Bài tập vẽ tay và vẽ máy có các bước làm, tiêu chí chấm 10 điểm. In giấy A4 có sẵn khung để vẽ.' },
+  { id: 'paper', label: 'Bài vẽ trên giấy', lessons: 'Bài 8 – 16', intro: 'Có các bước, tiêu chí chấm và giấy A4 để in.' },
 ]
 
 const loadDone = (key) => {
@@ -317,7 +317,6 @@ export default function DrawingPractice() {
     <div className="page-container">
       <Link to="/" className="text-sm font-semibold text-blue-700 hover:underline">← Về tổng quan</Link>
       <h1 className="mt-2 text-2xl font-bold text-slate-950">Xưởng thực hành bản vẽ kĩ thuật</h1>
-      <p className="mt-1 max-w-3xl text-slate-600">Công nghệ 10, Chương II (Bài 8 – 16). Phần luyện tập được chấm ngay trên máy; dấu ✓ lưu trên thiết bị này.</p>
       <nav className="mt-4 flex flex-wrap gap-2" aria-label="Loại bài thực hành">
         {TABS.map((item) => <button key={item.id} type="button" aria-current={item.id === tab.id ? 'page' : undefined} onClick={() => open(item.id)} className={chip(item.id === tab.id)}>{item.label}</button>)}
       </nav>

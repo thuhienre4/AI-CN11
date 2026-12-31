@@ -663,14 +663,12 @@ export default function ProjectionPractice() {
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.24em] text-blue-200">Công nghệ 10 · Vẽ kĩ thuật</p>
-            <h1 className="mt-3 text-4xl font-black leading-tight">Khu vực vẽ hình chiếu vật thể</h1>
-            <p className="mt-4 max-w-3xl text-sm font-bold leading-7 text-slate-200">
-              Quan sát vật thể 3D, chọn đúng loại nét vẽ, xoay hướng ngang/dọc/chéo và di chuyển nét để dựng hình chiếu đứng, hình chiếu bằng, hình chiếu cạnh trong khung bản vẽ. Bấm kiểm tra để phát hiện phần đúng, phần thừa và phần còn thiếu.
-            </p>
+            <h1 className="mt-2 text-3xl font-black leading-tight">Vẽ hình chiếu</h1>
+            <p className="mt-2 text-sm font-semibold text-slate-200">Nhìn vật thể → vẽ nét → bấm Kiểm tra.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/practice-bank" className="secondary-button bg-white text-slate-950 hover:bg-slate-100">
-              Về cuộc thi
+              Luyện tập
             </Link>
             <button type="button" onClick={checkDrawing} className="primary-button">
               Kiểm tra
@@ -683,7 +681,7 @@ export default function ProjectionPractice() {
         <aside className="min-w-0 space-y-5">
           <section className="panel p-5">
             <h2 className="font-black text-slate-950">Chọn vật thể</h2>
-            <div className="mt-4 grid gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               {objects.map((object) => (
                 <button
                   key={object.id}
@@ -696,7 +694,6 @@ export default function ProjectionPractice() {
                   }`}
                 >
                   <p className="font-black">{object.title}</p>
-                  <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">{object.goal}</p>
                 </button>
               ))}
             </div>
@@ -740,8 +737,8 @@ export default function ProjectionPractice() {
                 {selectedMark ? 'Đã chọn nét. Bấm vào ô mới để chuyển vị trí.' : 'Bấm vào nét cần di chuyển, sau đó bấm ô đích.'}
               </div>
             )}
-            <div className="mt-4 space-y-2">
-              <p className="text-xs font-black uppercase tracking-wide text-slate-500">Loại đường nét</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <p className="col-span-2 text-xs font-black uppercase tracking-wide text-slate-500">Loại đường nét</p>
               {lineTypes.map((lineType) => (
                 <button
                   key={lineType.id}
@@ -759,16 +756,14 @@ export default function ProjectionPractice() {
                 >
                   <span className={`mb-2 block w-24 ${lineType.sampleClass}`} />
                   <span className="block text-sm font-black">{lineType.label}</span>
-                  <span className="mt-1 block text-xs font-semibold leading-5 text-slate-500">{lineType.use}</span>
+                  {activeLineType === lineType.id && tool === 'draw' && <span className="mt-1 block text-xs font-semibold leading-5 text-slate-600">{lineType.use}</span>}
                 </button>
               ))}
             </div>
             <div className="mt-4">
               <p className="text-xs font-black uppercase tracking-wide text-slate-500">Hướng nét</p>
-              <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
-                Với nét ngang/dọc, bấm gần cạnh của ô để đặt nét sát đường kẻ; bấm gần góc để ghép nét đứng và nét ngang.
-              </p>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <p className="mt-1 text-xs text-slate-500">Bấm gần cạnh ô để đặt nét.</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
                 {lineDirections.map((direction) => (
                   <button
                     key={direction.id}
@@ -807,17 +802,11 @@ export default function ProjectionPractice() {
         </aside>
 
         <main className="min-w-0 space-y-5">
-          <section className="grid gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold leading-6 text-emerald-950">
-              Sau khi kiểm tra: viền xanh là nét đúng.
-            </div>
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold leading-6 text-amber-950">
-              Nền vàng là vị trí còn thiếu nét trong hình chiếu.
-            </div>
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold leading-6 text-red-950">
-              Nền đỏ là nét thừa cần xóa.
-            </div>
-          </section>
+          <ul className="flex flex-wrap gap-2 text-sm font-semibold" aria-label="Màu sau khi kiểm tra">
+            <li className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-emerald-900">Xanh: đúng</li>
+            <li className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-amber-900">Vàng: thiếu</li>
+            <li className="rounded-full border border-red-300 bg-red-50 px-3 py-1 text-red-900">Đỏ: thừa</li>
+          </ul>
 
           <TechnicalDrawingSheet
             object={activeObject}
@@ -832,16 +821,10 @@ export default function ProjectionPractice() {
             titleBlock={titleBlock}
           />
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
-              <div>
-                <p className="muted-label text-indigo-600">Nhiệm vụ bản vẽ kĩ thuật</p>
-                <h2 className="mt-1 text-2xl font-black text-slate-950">Chuẩn hóa bước ghi kích thước, yêu cầu kĩ thuật và khung tên</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                  Sau khi dựng hình chiếu, học sinh hoàn thiện bản vẽ chi tiết theo đúng trình tự: ghi kích thước bao, kích thước từng phần,
-                  kích thước lỗ/cung tròn nếu có, yêu cầu kĩ thuật và nội dung khung tên.
-                </p>
-              </div>
+          <details className="fold">
+            <summary>Hoàn thiện bản vẽ: kích thước, khung tên</summary>
+            <div>
+            <div className="flex justify-end">
               <div className={`rounded-xl px-4 py-3 text-sm font-black ${
                 missionComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
               }`}>
@@ -918,16 +901,8 @@ export default function ProjectionPractice() {
                 </div>
               </div>
             </div>
-          </section>
-
-          <section className="rounded-2xl border border-blue-200 bg-blue-50 p-5 text-blue-950">
-            <h2 className="font-black">Mục tiêu luyện tập</h2>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              <p className="rounded-xl bg-white p-4 text-sm font-semibold leading-6">Xác định đúng hướng nhìn của từng hình chiếu.</p>
-              <p className="rounded-xl bg-white p-4 text-sm font-semibold leading-6">Giữ đúng quan hệ kích thước giữa hình chiếu đứng, bằng và cạnh.</p>
-              <p className="rounded-xl bg-white p-4 text-sm font-semibold leading-6">Chọn đúng nét liền đậm, nét liền mảnh, nét đứt mảnh và nét gạch chấm mảnh theo yêu cầu bản vẽ.</p>
             </div>
-          </section>
+          </details>
         </main>
       </div>
     </div>

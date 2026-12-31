@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { ChartNoAxesCombined, ClipboardList, Gamepad2, Megaphone } from 'lucide-react'
 import { sampleCourses, sampleLessons } from '../data/courseCatalog'
 import { SHOW_MATERIALS } from '../data/features'
 import ClassReportPanel from '../components/ClassReportPanel'
@@ -605,82 +606,47 @@ export default function Classroom() {
 
   return (
     <div className="page-container">
-      <section className="motion-shimmer mb-6 overflow-hidden rounded-lg border border-indigo-200 bg-classroom-hero p-6 text-white shadow-lg">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.24em] text-cyan-100">Không gian lớp học</p>
-            <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-5xl">{SHOW_MATERIALS ? 'Lớp học, học liệu và bài nộp' : 'Lớp học, nhiệm vụ và bài nộp'}</h1>
-            <p className="mt-3 max-w-3xl text-base leading-7 text-indigo-50">
-              Giáo viên đăng thông báo, giao nhiệm vụ và theo dõi học sinh đã nộp hoặc chưa nộp theo từng lớp.
-            </p>
-          </div>
-          <div className={`grid gap-3 text-center ${SHOW_MATERIALS ? 'grid-cols-3' : 'grid-cols-2'}`}>
-            <div className="motion-pop rounded-lg bg-white/15 px-4 py-3 backdrop-blur">
-              <p className="text-3xl font-black">{assignments.length}</p>
-              <p className="text-xs font-bold uppercase text-indigo-100">Nhiệm vụ</p>
-            </div>
-            {SHOW_MATERIALS && (
-            <div className="motion-pop rounded-lg bg-white/15 px-4 py-3 backdrop-blur">
-              <p className="text-3xl font-black">{materials.length}</p>
-              <p className="text-xs font-bold uppercase text-indigo-100">Học liệu</p>
-            </div>
-            )}
-            <div className="motion-pop rounded-lg bg-white/15 px-4 py-3 backdrop-blur">
-              <p className="text-3xl font-black">{posts.length}</p>
-              <p className="text-xs font-bold uppercase text-indigo-100">Thông báo</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mb-6 grid gap-4 md:grid-cols-3">
-        <div className="motion-card rounded-lg border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-100 p-4 text-amber-950 shadow-sm">
-          <p className="text-sm font-black uppercase">Bước 1</p>
-          <p className="mt-1 text-base font-bold">{SHOW_MATERIALS ? 'Đọc thông báo và tài liệu mới của giáo viên.' : 'Đọc thông báo mới của giáo viên.'}</p>
-        </div>
-        <div className="motion-card rounded-lg border border-sky-200 bg-gradient-to-br from-sky-50 to-cyan-100 p-4 text-sky-950 shadow-sm">
-          <p className="text-sm font-black uppercase">Bước 2</p>
-          <p className="mt-1 text-base font-bold">Chọn nhiệm vụ, xem hạn nộp và yêu cầu.</p>
-        </div>
-        <div className="motion-card rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50 to-lime-100 p-4 text-emerald-950 shadow-sm">
-          <p className="text-sm font-black uppercase">Giáo viên</p>
-          <p className="mt-1 text-base font-bold">Quản lý nộp bài riêng cho từng lớp.</p>
-        </div>
-      </section>
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-slate-950 sm:text-3xl">Lớp học</h1>
+        <ul className="flex gap-2 text-sm font-semibold" aria-label="Tổng số">
+          <li className="rounded-full bg-orange-100 px-3 py-1 text-orange-900">{assignments.length} nhiệm vụ</li>
+          <li className="rounded-full bg-blue-100 px-3 py-1 text-blue-900">{posts.length} thông báo</li>
+          {SHOW_MATERIALS && <li className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-900">{materials.length} học liệu</li>}
+        </ul>
+      </header>
 
       {isTeacher && (
-        <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-blue-200 bg-blue-50 p-5">
-          <div className="min-w-0 flex-1 basis-72">
-            <h2 className="text-lg font-bold text-slate-950">Phòng quiz trò chơi</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-700">
-              Thiết kế bộ câu hỏi từ ngân hàng theo bài hoặc tự soạn, lưu với tài khoản, rồi mở phòng có mã cho học sinh thi đua trên máy của mình, hoặc trình chiếu chia đội trên lớp.
-            </p>
-          </div>
-          <Link to="/game-rooms" className="primary-button shrink-0">Thiết kế và mở phòng quiz</Link>
-        </section>
+        <nav aria-label="Việc của giáo viên" className="mb-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+          {[
+            ['giao-nhiem-vu', ClipboardList, 'Giao bài', 'bg-orange-600'],
+            ['dang-thong-bao', Megaphone, 'Thông báo', 'bg-blue-800'],
+            ['bao-cao-lop', ChartNoAxesCombined, 'Báo cáo lớp', 'bg-emerald-700'],
+          ].map(([id, Icon, title, colour]) => (
+            <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })} className={`flex items-center gap-3 rounded-xl p-4 text-left text-base font-bold text-white hover:brightness-110 ${colour}`}>
+              <Icon size={26} strokeWidth={1.7} aria-hidden="true" />{title}
+            </button>
+          ))}
+          <Link to="/game-rooms" className="flex items-center gap-3 rounded-xl bg-slate-900 p-4 text-base font-bold text-white hover:brightness-125"><Gamepad2 size={26} strokeWidth={1.7} aria-hidden="true" />Phòng quiz</Link>
+        </nav>
       )}
 
-      {isTeacher && !isLocalSession() && <TeacherAnalyticsPanel />}
-      {isTeacher && !isLocalSession() && <ClassReportPanel />}
-      {isTeacher && !isLocalSession() && <GblExperimentPanel />}
-
-      <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
-        <aside className="min-w-0 space-y-6">
+      <div className={`grid grid-cols-1 gap-6 ${isTeacher ? 'xl:grid-cols-[420px_1fr]' : ''}`}>
+        <aside className={isTeacher ? 'min-w-0 space-y-6' : 'hidden'}>
           {isTeacher ? (
-            <section className="rounded-lg border border-amber-200 bg-amber-50 p-6 shadow-sm">
-              <h2 className="text-xl font-bold text-slate-950">Đăng thông báo lớp</h2>
+            <section id="dang-thong-bao" className="scroll-mt-20 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-xl font-bold text-slate-950">Đăng thông báo</h2>
               <form onSubmit={createPost} className="mt-4 space-y-4">
               <input
                 value={postForm.title}
                 onChange={(event) => setPostForm((prev) => ({ ...prev, title: event.target.value }))}
-                placeholder="Tiêu đề thông báo"
+                placeholder="Tiêu đề"
                 className="w-full rounded-md border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
                 required
               />
               <textarea
                 value={postForm.body}
                 onChange={(event) => setPostForm((prev) => ({ ...prev, body: event.target.value }))}
-                placeholder="Nội dung thông báo, nhắc lịch học hoặc hướng dẫn chuẩn bị bài"
+                placeholder="Nội dung"
                 rows="4"
                 className="w-full rounded-md border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
                 required
@@ -698,15 +664,11 @@ export default function Classroom() {
                 <button type="submit" className="primary-button w-full">Đăng thông báo</button>
               </form>
             </section>
-          ) : (
-            <section className="rounded-lg border border-blue-200 bg-blue-50 p-5 text-sm leading-6 text-blue-950">
-              Giáo viên sẽ đăng thông báo và nhiệm vụ học tập tại đây. Học sinh có thể đọc bảng tin và nộp bài theo nhiệm vụ được giao.
-            </section>
-          )}
+          ) : null}
 
           {isTeacher && (
-            <section className="rounded-lg border border-sky-200 bg-sky-50 p-6 shadow-sm">
-              <h2 className="text-xl font-bold text-slate-950">Tạo nhiệm vụ nộp bài</h2>
+            <section id="giao-nhiem-vu" className="scroll-mt-20 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-xl font-bold text-slate-950">Giao bài</h2>
               <form onSubmit={createAssignment} className="mt-4 space-y-4">
               <input
                 value={assignmentForm.title}
@@ -718,7 +680,7 @@ export default function Classroom() {
               <textarea
                 value={assignmentForm.description}
                 onChange={(event) => setAssignmentForm((prev) => ({ ...prev, description: event.target.value }))}
-                placeholder="Yêu cầu bài làm, tiêu chí chấm, định dạng file cần nộp"
+                placeholder="Yêu cầu bài làm"
                 rows="4"
                 className="w-full rounded-md border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
                 required
@@ -738,7 +700,7 @@ export default function Classroom() {
                 type="text"
                 value={assignmentForm.targetClass}
                 onChange={(event) => setAssignmentForm((prev) => ({ ...prev, targetClass: event.target.value }))}
-                placeholder="Lớp nhận nhiệm vụ, VD: 11A1. Bỏ trống = tất cả lớp"
+                placeholder="Lớp, VD: 11A1. Bỏ trống = tất cả"
                 className="w-full rounded-md border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
               />
               <RubricEditor
@@ -816,9 +778,9 @@ export default function Classroom() {
         </aside>
 
         <main className="min-w-0 space-y-6">
-          <section className="rounded-lg border border-amber-200 bg-white p-6 shadow-sm">
+          <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-amber-950">Bảng tin lớp</h2>
+              <h2 className="text-xl font-bold text-slate-950">Bảng tin</h2>
               {isLoading && <span className="text-sm text-slate-500">Đang tải...</span>}
             </div>
             {posts.length === 0 ? (
@@ -917,8 +879,8 @@ export default function Classroom() {
           </section>
           )}
 
-          <section className="rounded-lg border border-sky-200 bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-bold text-sky-950">Nhiệm vụ nộp bài</h2>
+          <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-xl font-bold text-slate-950">Nhiệm vụ</h2>
             {assignmentRows.length === 0 ? (
               <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">{isTeacher ? 'Chưa có nhiệm vụ nào cho lớp đang chọn.' : 'Chưa có nhiệm vụ nào cho lớp của em.'}</p>
             ) : (
@@ -1114,6 +1076,14 @@ export default function Classroom() {
           </section>
         </main>
       </div>
+
+      {isTeacher && !isLocalSession() && (
+        <div id="bao-cao-lop" className="mt-6 scroll-mt-20 space-y-6">
+          <TeacherAnalyticsPanel />
+          <ClassReportPanel />
+          <GblExperimentPanel />
+        </div>
+      )}
     </div>
   )
 }

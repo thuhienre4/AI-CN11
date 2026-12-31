@@ -20,9 +20,9 @@ export default function DemoButtons({ className = '', compact = false }) {
   }
 
   const base = 'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition disabled:cursor-wait disabled:opacity-60'
-  const size = compact ? 'px-3 py-2 text-sm' : 'px-4 py-2.5 text-sm sm:text-base'
+  const size = compact ? 'px-3 py-2 text-sm' : 'px-3 py-3 text-sm sm:px-4 sm:text-base'
   return (
-    <div className={`flex flex-wrap gap-2 ${className}`}>
+    <div className={`grid grid-cols-2 gap-2 sm:flex sm:flex-wrap ${className}`}>
       <button
         type="button"
         disabled={isLoading}
@@ -30,7 +30,7 @@ export default function DemoButtons({ className = '', compact = false }) {
         aria-label="Dùng thử với vai trò học sinh, không cần đăng kí"
         className={`${base} ${size} bg-orange-600 text-white hover:bg-orange-700`}
       >
-        <GraduationCap size={18} aria-hidden="true" /> Dùng thử: Học sinh
+        <GraduationCap size={18} aria-hidden="true" /><span><span className="hidden sm:inline">Dùng thử: </span>Học sinh</span>
       </button>
       <button
         type="button"
@@ -39,7 +39,7 @@ export default function DemoButtons({ className = '', compact = false }) {
         aria-label="Dùng thử với vai trò giáo viên, không cần đăng kí"
         className={`${base} ${size} border border-slate-300 bg-white text-slate-900 hover:bg-slate-50`}
       >
-        <UsersRound size={18} aria-hidden="true" /> Dùng thử: Giáo viên
+        <UsersRound size={18} aria-hidden="true" /><span><span className="hidden sm:inline">Dùng thử: </span>Giáo viên</span>
       </button>
     </div>
   )
