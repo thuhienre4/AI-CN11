@@ -4,8 +4,8 @@ import { useAuthStore } from '../store'
 
 const SITE_NAME = 'EngineLab Công nghệ'
 const DEFAULT_DESCRIPTION =
-  'Công cụ học tập môn Công nghệ THPT với bài học tương tác, quiz, mô phỏng 3D, học liệu và quản lý lớp học cho học sinh, giáo viên.'
-const DEFAULT_TITLE = `${SITE_NAME} - Công cụ học tập Công nghệ THPT`
+  'Công cụ học tập môn Công nghệ THCS, THPT với bài học tương tác, quiz, mô phỏng 3D, học liệu và quản lý lớp học cho học sinh, giáo viên.'
+const DEFAULT_TITLE = `${SITE_NAME} - Công cụ học tập Công nghệ THCS, THPT`
 
 const publicPageSeo = {
   // Search engines are never signed in, so they always get this entry and not the dashboard's
@@ -29,13 +29,13 @@ const publicPageSeo = {
   '/login': {
     title: 'Đăng nhập EngineLab Công nghệ',
     description:
-      'Đăng nhập EngineLab Công nghệ để học bài, làm quiz, xem mô phỏng 3D, tham gia lớp học và theo dõi tiến độ môn Công nghệ THPT.',
+      'Đăng nhập EngineLab Công nghệ để học bài, làm quiz, xem mô phỏng 3D, tham gia lớp học và theo dõi tiến độ môn Công nghệ THCS, THPT.',
     robots: 'index,follow',
   },
   '/register': {
     title: 'Tạo tài khoản EngineLab Công nghệ',
     description:
-      'Tạo tài khoản học sinh hoặc giáo viên trên EngineLab Công nghệ để sử dụng bài học, học liệu, quiz, mô phỏng và lớp học THPT.',
+      'Tạo tài khoản học sinh hoặc giáo viên trên EngineLab Công nghệ để sử dụng bài học, học liệu, quiz, mô phỏng và lớp học THCS, THPT.',
     robots: 'index,follow',
   },
 }
@@ -47,8 +47,8 @@ const privatePageSeo = {
       'Bảng điều khiển EngineLab Công nghệ cho học sinh và giáo viên theo dõi bài học, nhiệm vụ, quiz và hoạt động luyện tập.',
   },
   '/classroom': {
-    title: 'Lớp học Công nghệ THPT - EngineLab',
-    description: 'Quản lý thông báo, nhiệm vụ, bài nộp và phản hồi trong lớp học Công nghệ THPT.',
+    title: 'Lớp học Công nghệ THCS, THPT - EngineLab',
+    description: 'Quản lý thông báo, nhiệm vụ, bài nộp và phản hồi trong lớp học Công nghệ THCS, THPT.',
   },
   '/du-gio': {
     title: 'Phiếu dự giờ - EngineLab',
@@ -56,7 +56,7 @@ const privatePageSeo = {
   },
   '/lesson-test': {
     title: 'Tạo đề theo bài tự chọn - EngineLab',
-    description: 'Tích một hoặc nhiều bài Công nghệ 10, 11, 12, chọn số câu rồi làm trực tuyến hoặc in đề.',
+    description: 'Tích một hoặc nhiều bài Công nghệ lớp 6 đến 12, chọn số câu rồi làm trực tuyến hoặc in đề.',
   },
   '/drawing-practice': {
     title: 'Xưởng thực hành bản vẽ kĩ thuật - EngineLab',
@@ -89,6 +89,38 @@ const privatePageSeo = {
   '/vr-lab/nha-thong-minh': {
     title: 'Phòng lab Ghép hệ thống kĩ thuật - EngineLab',
     description: 'Phòng lab Ghép hệ thống kĩ thuật, thực hành môn Công nghệ 10.',
+  },
+  '/vr-lab/bua-an': {
+    title: 'Phòng lab Bữa ăn cân bằng - EngineLab',
+    description: 'Phòng lab Bữa ăn cân bằng, thực hành môn Công nghệ 6.',
+  },
+  '/vr-lab/tien-dien': {
+    title: 'Phòng lab Ngôi nhà tiết kiệm điện - EngineLab',
+    description: 'Phòng lab Ngôi nhà tiết kiệm điện, thực hành môn Công nghệ 6.',
+  },
+  '/vr-lab/vuon-rau': {
+    title: 'Phòng lab Vườn rau an toàn - EngineLab',
+    description: 'Phòng lab Vườn rau an toàn, thực hành môn Công nghệ 7.',
+  },
+  '/vr-lab/um-ga': {
+    title: 'Phòng lab Úm gà con - EngineLab',
+    description: 'Phòng lab Úm gà con, thực hành môn Công nghệ 7.',
+  },
+  '/vr-lab/ao-ca': {
+    title: 'Phòng lab Chăm ao cá - EngineLab',
+    description: 'Phòng lab Chăm ao cá, thực hành môn Công nghệ 7.',
+  },
+  '/vr-lab/truyen-dong': {
+    title: 'Phòng lab Bánh răng, dây đai, xích - EngineLab',
+    description: 'Phòng lab Bánh răng, dây đai, xích, thực hành môn Công nghệ 8.',
+  },
+  '/vr-lab/tuoi-cay': {
+    title: 'Phòng lab Tưới cây tự động - EngineLab',
+    description: 'Phòng lab Tưới cây tự động, thực hành môn Công nghệ 8.',
+  },
+  '/vr-lab/do-dien': {
+    title: 'Phòng lab Đo điện bằng đồng hồ - EngineLab',
+    description: 'Phòng lab Đo điện bằng đồng hồ, thực hành môn Công nghệ 9.',
   },
   '/vr-lab/hop-chieu': {
     title: 'Phòng lab Hộp chiếu 3D - EngineLab',
@@ -127,16 +159,16 @@ const getRouteSeo = (pathname, signedIn) => {
 
   if (pathname.startsWith('/courses/')) {
     return {
-      title: 'Chương học Công nghệ THPT - EngineLab',
-      description: 'Nội dung bài học, học liệu, câu hỏi và hoạt động luyện tập theo chương Công nghệ THPT.',
+      title: 'Chương học Công nghệ THCS, THPT - EngineLab',
+      description: 'Nội dung bài học, học liệu, câu hỏi và hoạt động luyện tập theo chương Công nghệ THCS, THPT.',
       robots: 'noindex,nofollow',
     }
   }
 
   if (pathname.startsWith('/lessons/')) {
     return {
-      title: 'Bài học Công nghệ THPT - EngineLab',
-      description: 'Bài học Công nghệ THPT với nội dung tương tác, quiz, trợ lý AI và mô phỏng 3D.',
+      title: 'Bài học Công nghệ THCS, THPT - EngineLab',
+      description: 'Bài học Công nghệ THCS, THPT với nội dung tương tác, quiz, trợ lý AI và mô phỏng 3D.',
       robots: 'noindex,nofollow',
     }
   }

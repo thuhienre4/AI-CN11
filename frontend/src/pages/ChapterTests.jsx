@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getChapterAssessmentsByCourse, getSampleCourse } from '../data/courseCatalog'
+import { getChapterAssessmentsByCourse } from '../data/catalogQuestions'
+import { getSampleCourse } from '../data/courseCatalog'
 import { useAuthStore } from '../store'
 import { recordLocalLearningEvent } from '../utils/learningEvents'
 

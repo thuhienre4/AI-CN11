@@ -372,3 +372,22 @@ Kiểm thử: 14 ca giao diện, 1 hành trình đầu – cuối làm trọn m�
 - Hiệu năng 3D trên máy học sinh chưa đo.
 - Chế độ VR chưa thử trên kính thật.
 - Phòng quiz trực tuyến chưa thử với cả lớp thật trên mạng trường.
+
+## Lý thuyết, luyện tập, kiểm tra nhanh và cách tính tiến độ (31/12/2026)
+
+- Lý thuyết: thêm bài giảng chuyên sâu cho 51 bài lớp 11 và 12 (`grade11DeepLessons.js`, `grade12DeepLessons.js`), gồm công thức, bảng so sánh, ví dụ có lời giải, lỗi hay gặp. Biên soạn với sự hỗ trợ của AI theo đúng tên bài và thứ tự chương; **chưa đối chiếu từng trang với SGK lớp 11, 12**, cần giáo viên rà soát.
+- Câu hỏi: từ 146 lên 482 câu trong kiểm tra nhanh, mỗi bài ít nhất 6 câu, câu nào cũng có giải thích. Hai câu đầu của mỗi bài giữ nguyên mã.
+- Luyện: thẻ ghi nhớ, ghép cặp, tình huống lấy từ bảng, sơ đồ và câu hỏi của chính bài đó; `lessonActivity.test.js` kiểm tra 73 bài không bài nào giống bài nào.
+- Kiểm tra nhanh: 5 câu, hiện đáp án và giải thích sau mỗi câu, xem lại câu sai, làm lại thì ưu tiên câu chưa gặp. Máy chủ tính câu bỏ trống là sai.
+- Tiến độ: bài hoàn thành khi kiểm tra nhanh đạt từ 70% (4/5 câu); nút tự đánh dấu hoàn thành đã bỏ. Chỉ mở trang không được điểm ngày học. Luật mới áp dụng từ 31/12/2026, điểm trước đó giữ nguyên. Báo cáo lớp có thêm điểm kiểm tra lần đầu.
+- Phòng lab lớp 11: nhận biết vật liệu, tiện trục bậc, chạy động cơ 4 kì, chọn số cho xe. Số liệu là giá trị dạy học làm tròn.
+- Giới hạn khi dùng cho nghiên cứu: học sinh làm bài không có người giám sát; nên dùng điểm lần đầu, không dùng điểm cao nhất, và không coi điểm kinh nghiệm là thước đo năng lực.
+
+## Thêm THCS (lớp 6–9)
+
+- Nội dung: 15 chương, 62 bài, 372 câu hỏi theo tên bài của sách Kết nối tri thức; lớp 9 gồm Định hướng nghề nghiệp và mô đun Lắp đặt mạng điện trong nhà. Lời giảng do nhóm tự viết; **chưa có giáo viên THCS thẩm định**.
+- Phòng lab: 8 lab mới (`frontend/src/simulations/thcsLabs.js`), 4 lab dùng lại của THPT qua `?bai=`. Kiểm thử chứng minh nhiệm vụ nào cũng giải được.
+- Trợ lý AI: `backend/grades.py` thêm hướng dẫn riêng khi bài thuộc lớp 6–9. Chưa đo chất lượng câu trả lời của mô hình thật với các bài này.
+- Máy chủ đang chạy: `add_new_grades` thêm khối còn thiếu một lần, không sửa chương, bài giáo viên đã đổi hoặc đã xóa.
+- Tiến độ: học sinh có lớp chỉ tính bài của khối mình; không rõ khối thì tính lớp 10–12 như trước.
+- Kiểm thử: 508 vitest, 473 pytest, 42 Playwright đạt.

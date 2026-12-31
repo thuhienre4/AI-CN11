@@ -28,7 +28,7 @@ def audit(catalog: dict) -> dict:
         "by_type": dict(Counter(q["question_type"] for q in questions)),
         "options_per_question": dict(Counter(len(q["options"]) for q in questions)),
         "by_difficulty": dict(Counter(q["difficulty"] for q in questions)),
-        "by_grade": dict(Counter(f"Lớp {str(chapter(q)['id'])[:2]}" for q in questions)),
+        "by_grade": dict(Counter(f"Lớp {chapter(q)['id'] // 100}" for q in questions)),
         "by_chapter": dict(Counter(f"{chapter(q)['id']} {chapter(q)['title']}" for q in questions)),
         "distinct_stem_patterns": len({re.sub(r'"[^"]*"', '"…"', q["text"]) for q in questions}),
         "distinct_distractors": len(distractors),

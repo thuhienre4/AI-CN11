@@ -60,7 +60,7 @@ export default function PersonalProgress() {
     if (!user?.id) return
 
     if (!quiet) setIsLoading(true)
-    const localDashboard = buildLocalLearningDashboard(user.id)
+    const localDashboard = buildLocalLearningDashboard(user.id, user.student_class)
     try {
       const response = await learningAPI.getDashboard(user.id)
       const backendDashboard = response.data
@@ -108,7 +108,7 @@ export default function PersonalProgress() {
     return { quizAttempts, simulationViews, assistantQuestions }
   }, [dashboard])
   const smartAnalytics = useMemo(() => {
-    const localDashboard = user?.id ? buildLocalLearningDashboard(user.id) : null
+    const localDashboard = user?.id ? buildLocalLearningDashboard(user.id, user.student_class) : null
     return {
       mastery_score: dashboard?.mastery_score ?? localDashboard?.mastery_score ?? 0,
       engagement_score: dashboard?.engagement_score ?? localDashboard?.engagement_score ?? 0,

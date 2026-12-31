@@ -3,8 +3,8 @@ import { sampleCourses } from './courseCatalog'
 import { CHAPTER_GAMES, MAX_MATCH_PAIRS, MAX_SEQUENCE_ITEMS, SEQUENCE_LESSONS, getChapterGame, shuffled, starsFor } from './chapterGames'
 
 describe('chapter games', () => {
-  it('gives every chapter of grades 10, 11 and 12 a game of two or three rounds', () => {
-    expect(sampleCourses).toHaveLength(19)
+  it('gives every chapter of grades 6 to 12 a game of two or three rounds', () => {
+    expect(sampleCourses).toHaveLength(34)
     for (const course of sampleCourses) {
       const game = getChapterGame(course.id)
       expect(game.rounds.length, course.title).toBeGreaterThanOrEqual(2)

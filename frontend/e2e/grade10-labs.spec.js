@@ -106,8 +106,8 @@ test('water filter: fine layers on top clog, coarse on top passes', async ({ pag
 test('a lesson without a device model has no 3D page', async ({ page }) => {
   await page.goto('/lessons/100202/3d')
   await expect(page).toHaveURL(/\/lessons\/100202$/)
-  await expect(page.getByRole('link', { name: 'Mô hình 3D' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Mô hình 3D', exact: true })).toHaveCount(0)
   await page.goto('/lessons/110602')
-  await page.getByRole('link', { name: 'Mô hình 3D' }).click()
+  await page.getByRole('link', { name: 'Mô hình 3D', exact: true }).click()
   await expect(page.locator('canvas').first()).toBeVisible()
 })

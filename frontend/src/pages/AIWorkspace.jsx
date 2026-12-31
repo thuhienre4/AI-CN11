@@ -8,6 +8,7 @@ import { chatAPI } from '../services/api'
 import { useAuthStore } from '../store'
 import { HELP_LABELS, HELP_LEVELS } from '../utils/helpLevels'
 import { rememberGrade, startingGrade } from '../utils/gradeChoice'
+import { gradeOfLessonId } from '../utils/grades'
 import { markdownToHtml, wordDocument } from '../utils/markdown'
 import { canDraftAsTeacher } from '../utils/roles'
 
@@ -17,7 +18,7 @@ const studentTasks = [
   { id: 'practice', label: 'Luyện tập', icon: PencilLine },
 ]
 // Lesson ids start with their grade (100203 is grade 10); lessons added by hand show in every grade
-const gradeOf = (lesson) => { const grade = Math.floor(lesson.id / 10000); return [10, 11, 12].includes(grade) ? grade : null }
+const gradeOf = (lesson) => gradeOfLessonId(lesson.id)
 
 // A student's conversation: its id stays in this tab, the turns are kept by the server
 const newSession = () => `workspace-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`}`

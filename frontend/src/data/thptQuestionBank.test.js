@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { sampleLessons, sampleQuestions } from './courseCatalog'
+import { sampleQuestions } from './catalogQuestions'
+import { sampleLessons } from './courseCatalog'
 import {
   COMPETENCIES,
   LEVELS,
@@ -15,12 +16,12 @@ import {
 const questions = allThptQuestions()
 const clusters = allThptClusters()
 
-describe('THPT question bank', () => {
-  it('gives every lesson two questions with four different options', () => {
-    expect(sampleQuestions).toHaveLength(146)
+describe('question bank', () => {
+  it('gives every lesson at least six questions with four different options', () => {
+    expect(sampleQuestions).toHaveLength(854)
     sampleLessons.forEach((lesson) => {
       const own = sampleQuestions.filter((question) => question.lesson_id === lesson.id)
-      expect(own, lesson.title).toHaveLength(2)
+      expect(own.length, lesson.title).toBeGreaterThanOrEqual(6)
       own.forEach((question) => {
         expect(question.options).toHaveLength(4)
         expect(new Set(question.options.map((option) => option.text)).size).toBe(4)
@@ -33,7 +34,7 @@ describe('THPT question bank', () => {
     sampleQuestions.forEach((question) => {
       expect(question.text).not.toMatch(/Nhận định nào đúng nhất|Sản phẩm học tập nào/)
     })
-    expect(new Set(sampleQuestions.map((question) => question.text)).size).toBe(146)
+    expect(new Set(sampleQuestions.map((question) => question.text)).size).toBe(854)
   })
 
   it('keeps option ids unique across the bank', () => {
@@ -48,6 +49,19 @@ describe('THPT question bank', () => {
       expect(COMPETENCIES[question.competency], question.text).toBeTruthy()
       expect(question.explanation, question.text).toBeTruthy()
     })
+  })
+
+  it('keeps grades 6 to 9 out of the graduation exam', () => {
+    const exam = buildThptExam(7)
+    expect(exam.multipleChoice.every((item) => item.grade >= 10)).toBe(true)
+  })
+
+  it.each([6, 7, 8, 9])('grade %i has the three levels in every lesson and does not give the answer away by length', (grade) => {
+    const own = questions.filter((item) => item.grade === grade)
+    const lessons = [...new Set(own.map((item) => item.lesson))]
+    lessons.forEach((lesson) => expect(new Set(own.filter((item) => item.lesson === lesson).map((item) => item.level)).size, `${grade}-${lesson}`).toBe(3))
+    const longest = own.filter((item) => item.correct.length > Math.max(...item.distractors.map((option) => option.length)))
+    expect(longest.length / own.length).toBeLessThan(0.35)
   })
 
   it('stays close to the planned share of levels', () => {

@@ -1,6 +1,7 @@
 // End-to-end journeys through the real interface and the real API.
 import { expect, test } from '@playwright/test'
 import { API, E2E_ADMIN } from '../playwright.config.js'
+import { allThptQuestions } from '../src/data/thptQuestionBank.js'
 import { SHOW_CAREERS } from '../src/data/features.js'
 
 const run = Date.now().toString(36)
@@ -70,6 +71,17 @@ test('a career link leads home while the feature is hidden', async ({ page }) =>
   await expect(page.getByText('Trải nghiệm nghề')).toHaveCount(0)
 })
 
+// Five questions; each answer is explained before the next question
+async function takeQuickTest(page) {
+  for (let question = 0; question < 5; question += 1) {
+    const stem = await page.locator('.nova-quiz-card').getByRole('heading', { level: 1 }).innerText()
+    const answer = allThptQuestions().find((item) => item.text === stem).correct
+    await page.locator('.nova-quiz-card button').filter({ has: page.getByText(answer, { exact: true }) }).click()
+    await expect(page.getByText('Chính xác.')).toBeVisible()
+    await page.getByRole('button', { name: /Câu tiếp theo|Xem kết quả/ }).click()
+  }
+}
+
 test('a guest is sent to the login page', async ({ page }) => {
   await page.goto('/classroom')
   await expect(page).toHaveURL(/\/login/)
@@ -84,20 +96,15 @@ test('a student registers, studies Bài 18 and the server scores the quiz', asyn
   await expect(page.getByRole('heading', { name: /Bài 18/ }).first()).toBeVisible()
 
   await page.goto('/lessons/110602/quiz')
-  const options = page.locator('main button, .nova-quiz-card button').filter({ hasText: /^[A-D]/ })
-  for (let question = 0; question < 10; question += 1) {
-    if (await page.getByText('Hoàn thành kiểm tra nhanh').isVisible()) break
-    await options.first().click()
-    await page.waitForTimeout(300)
-  }
+  await takeQuickTest(page)
   await expect(page.getByText('Hoàn thành kiểm tra nhanh')).toBeVisible()
 
   const me = await (await request.get(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).json()
   const attempts = await (await request.get(`${API}/api/quiz/attempts/user/${me.id}`, { headers: { Authorization: `Bearer ${token}` } })).json()
   const attempt = attempts.find((item) => item.lesson_id === 110602)
   expect(attempt, 'the attempt was recorded by the server').toBeTruthy()
-  expect(attempt.total_questions).toBe(2)
-  expect(attempt.results).toHaveLength(2)
+  expect(attempt.total_questions).toBe(5)
+  expect(attempt.results).toHaveLength(5)
 })
 
 test('teacher sign-up asks only for the school invite code and refuses an account without one', async ({ page }) => {
@@ -256,12 +263,7 @@ test('a student earns points by finishing a quick test, and the teacher sees and
   await page.goto('/lessons/110602/3d')
   await expect(page.locator('canvas').first()).toBeVisible()
   await page.goto('/lessons/110602/quiz')
-  const options = page.locator('main button, .nova-quiz-card button').filter({ hasText: /^[A-D]/ })
-  for (let question = 0; question < 10; question += 1) {
-    if (await page.getByText('Hoàn thành kiểm tra nhanh').isVisible()) break
-    await options.first().click()
-    await page.waitForTimeout(300)
-  }
+  await takeQuickTest(page)
   await expect(page.getByText('Hoàn thành kiểm tra nhanh')).toBeVisible()
 
   // The server computed the journey from that work

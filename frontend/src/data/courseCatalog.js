@@ -2,25 +2,22 @@ import {
   canhDieuActivities as grade11Activities,
   canhDieuCourses as grade11Courses,
   canhDieuLessons as grade11Lessons,
-  canhDieuQuestions as grade11Questions,
   chapterAssessments as grade11Assessments,
 } from './knttMechanical11SpecializedData'
 import {
   canhDieuActivities as grade10Activities,
   canhDieuCourses as grade10Courses,
   canhDieuLessons as grade10Lessons,
-  canhDieuQuestions as grade10Questions,
   chapterAssessments as grade10Assessments,
 } from './knttTechnology10Data'
 import {
   canhDieuActivities as grade12Activities,
   canhDieuCourses as grade12Courses,
   canhDieuLessons as grade12Lessons,
-  canhDieuQuestions as grade12Questions,
   chapterAssessments as grade12Assessments,
 } from './knttIndustrial12Data'
 
-import { withThptBank } from './thptQuestionBank'
+import { thcsPaths } from './thcsCourses'
 
 const gradeConfigs = {
   10: {
@@ -70,18 +67,6 @@ const mapLesson = (lesson, config) => ({
   grade_level: config.gradeLevel,
   grade_label: config.gradeLabel,
   source_name: config.sourceName,
-})
-
-const mapQuestion = (question, config) => ({
-  ...question,
-  id: config.questionOffset + question.id,
-  lesson_id: config.lessonOffset + question.lesson_id,
-  source_id: question.id,
-  grade_level: config.gradeLevel,
-  options: question.options.map((option) => ({
-    ...option,
-    id: config.optionOffset + option.id,
-  })),
 })
 
 const diversifyAssessmentQuestions = (questions) => {
@@ -155,9 +140,11 @@ export const learningPaths = [
     first_course_id: grade12MappedCourses[0]?.id,
     courses: grade12MappedCourses,
   },
+  ...thcsPaths,
 ]
 
-export const chapterAssessments = [
+// The written chapter tests of grades 10 to 12; catalogQuestions.js adds those of grades 6 to 9
+export const thptAssessments = [
   ...grade10Assessments.map((assessment) => mapAssessment(assessment, grade10Config)),
   ...grade11Assessments.map((assessment) => mapAssessment(assessment, grade11Config)),
   ...grade12Assessments.map((assessment) => mapAssessment(assessment, grade12Config)),
@@ -194,23 +181,8 @@ export const engineCycleSteps = [
   },
 ]
 
-export const sampleCourses = [...grade10MappedCourses, ...grade11MappedCourses, ...grade12MappedCourses]
-export const sampleLessons = [...grade10MappedLessons, ...grade11MappedLessons, ...grade12MappedLessons]
-const mappedQuestions = [
-  ...grade10Questions.map((question) => mapQuestion(question, grade10Config)),
-  ...grade11Questions.map((question) => mapQuestion(question, grade11Config)),
-  ...grade12Questions.map((question) => mapQuestion(question, grade12Config)),
-]
-
-const lessonsById = new Map(sampleLessons.map((lesson) => [lesson.id, lesson]))
-const questionIndex = new Map()
-
-// Lesson questions come from the bank written for the exam format; ids stay as they were.
-export const sampleQuestions = mappedQuestions.map((question) => {
-  const index = questionIndex.get(question.lesson_id) || 0
-  questionIndex.set(question.lesson_id, index + 1)
-  return withThptBank(question, lessonsById.get(question.lesson_id), question.grade_level, index)
-})
+export const sampleCourses = [...grade10MappedCourses, ...grade11MappedCourses, ...grade12MappedCourses, ...thcsPaths.flatMap((path) => path.courses)]
+export const sampleLessons = [...grade10MappedLessons, ...grade11MappedLessons, ...grade12MappedLessons, ...thcsPaths.flatMap((path) => path.lessons)]
 
 const interactiveActivities = {
   ...mapActivities(grade10Activities, grade10Lessons, grade10Config),
@@ -255,14 +227,5 @@ export const getSampleLessonsByCourse = (courseId) =>
 export const getSampleLesson = (lessonId) =>
   sampleLessons.find((lesson) => lesson.id === Number(lessonId))
 
-export const getSampleQuestionsByLesson = (lessonId) =>
-  sampleQuestions.filter((question) => question.lesson_id === Number(lessonId))
-
 export const getInteractiveActivity = (lessonId) =>
   interactiveActivities[Number(lessonId)] || defaultActivity
-
-export const getChapterAssessmentsByCourse = (courseId) =>
-  chapterAssessments.filter((assessment) => assessment.course_id === Number(courseId))
-
-export const getChapterAssessment = (assessmentId) =>
-  chapterAssessments.find((assessment) => assessment.id === assessmentId)

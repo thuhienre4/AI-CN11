@@ -13,7 +13,7 @@ import { PASSWORD_HINT, passwordProblem } from '../utils/passwordRules'
 const roles = [
   {
     value: 'student',
-    title: 'Học sinh THPT',
+    title: 'Học sinh THCS, THPT',
     shortTitle: 'Học sinh',
     subtitle: 'Học tập và phát triển năng lực',
     note: 'Tham gia bài học, làm quiz, nộp nhiệm vụ và theo dõi tiến độ cá nhân.',
@@ -38,7 +38,7 @@ const highlights = [
 const Brand = () => (
   <Link to="/" className="register-brand" aria-label="EngineLab AI - Trang chủ">
     <span><Cog aria-hidden="true" /></span>
-    <div><strong>EngineLab</strong><em>AI</em><small>Công nghệ THPT</small></div>
+    <div><strong>EngineLab</strong><em>AI</em><small>Công nghệ lớp 6–12</small></div>
   </Link>
 )
 
@@ -189,7 +189,7 @@ export default function Register() {
           <div className="register-intro">
             <span className="register-kicker"><i /> Nền tảng học tập ứng dụng AI</span>
             <h1>Khởi đầu hành trình<br /><em>môn Công nghệ.</em></h1>
-            <p>Một không gian học tập dành riêng cho môn Công nghệ THPT — trực quan, chủ động và phù hợp với từng người học.</p>
+            <p>Một không gian học tập dành riêng cho môn Công nghệ lớp 6 đến 12 — trực quan, chủ động và phù hợp với từng người học.</p>
           </div>
 
           <div className="register-highlights">
@@ -269,7 +269,7 @@ export default function Register() {
                         name="student_class"
                         value={formData.student_class}
                         onChange={handleChange}
-                        placeholder="VD: 11A1"
+                        placeholder="VD: 8A1, 11A1"
                         autoComplete="organization"
                         required
                       />

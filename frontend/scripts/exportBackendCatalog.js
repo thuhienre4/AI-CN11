@@ -2,7 +2,15 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { sampleCourses, sampleLessons, sampleQuestions } from '../src/data/courseCatalog'
+import { grade6DeepLessons } from '../src/data/grade6DeepLessons'
+import { grade7DeepLessons } from '../src/data/grade7DeepLessons'
+import { grade8DeepLessons } from '../src/data/grade8DeepLessons'
+import { grade9DeepLessons } from '../src/data/grade9DeepLessons'
+import { grade10DeepLessons } from '../src/data/grade10DeepLessons'
+import { grade11DeepLessons } from '../src/data/grade11DeepLessons'
+import { grade12DeepLessons } from '../src/data/grade12DeepLessons'
+import { sampleQuestions } from '../src/data/catalogQuestions'
+import { sampleCourses, sampleLessons } from '../src/data/courseCatalog'
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const defaultOutput = resolve(scriptDirectory, '../../backend/data/course_catalog.json')
@@ -29,6 +37,16 @@ const rotateOptions = (options, questionId) => {
     .sort((a, b) => a.order - b.order)
 }
 
+// The tutor answers from the lesson content, so it gets the in-depth notes the student reads
+const DEEP = { 6: grade6DeepLessons, 7: grade7DeepLessons, 8: grade8DeepLessons, 9: grade9DeepLessons, 10: grade10DeepLessons, 11: grade11DeepLessons, 12: grade12DeepLessons }
+const withNotes = (lesson) => {
+  const deep = DEEP[lesson.grade_level]?.[Number(/^Bài\s+(\d+)/.exec(lesson.title)?.[1])]
+  const content = asText(lesson.content)
+  if (!deep) return content
+  return [content, 'KIẾN THỨC CHI TIẾT:', ...deep.sections.map(({ title, points }) => `${title}\n${points.map((point) => `- ${point}`).join('\n')}`),
+    `Lỗi hay gặp:\n${deep.mistakes.map((item) => `- ${item}`).join('\n')}`].join('\n')
+}
+
 const catalog = {
   generated_at: new Date().toISOString(),
   courses: sampleCourses.map((course) => ({
@@ -43,7 +61,7 @@ const catalog = {
     course_id: Number(lesson.course_id),
     title: asText(lesson.title, `Bài học ${lesson.id}`),
     description: asText(lesson.description),
-    content: asText(lesson.content),
+    content: withNotes(lesson),
     model_3d_url: lesson.model_3d_url || null,
     order: Number(lesson.order ?? lesson.lesson_order ?? index + 1),
   })),

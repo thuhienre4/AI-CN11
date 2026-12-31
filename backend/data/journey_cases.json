@@ -31,7 +31,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
@@ -188,7 +188,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": true
     },
     {
@@ -565,7 +565,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": true
     },
     {
@@ -728,7 +728,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
@@ -874,7 +874,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
@@ -1095,7 +1095,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
@@ -1254,7 +1254,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
@@ -1426,7 +1426,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
@@ -1595,7 +1595,7 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
@@ -1697,7 +1697,7 @@
   }
  },
  {
-  "name": "from 2026-12-31 opening a lesson is not finishing it, and opening a lab counts",
+  "name": "from 2026-12-31 opening pages earns nothing by itself",
   "lessons": [],
   "events": [
    [
@@ -1707,6 +1707,149 @@
    [
     "simulation_opened",
     "2027-01-04"
+   ]
+  ],
+  "today": "2027-01-04",
+  "expected": {
+   "xp": 0,
+   "level": 1,
+   "level_floor": 0,
+   "next_level_xp": 100,
+   "breakdown": {
+    "lessons": 0,
+    "quizzes": 0,
+    "models": 0,
+    "active_days": 0,
+    "daily_tasks": 0,
+    "challenges": 0
+   },
+   "streak": {
+    "current": 0,
+    "best": 0
+   },
+   "active_days": 0,
+   "challenge_today": null,
+   "daily_tasks": [
+    {
+     "id": "study",
+     "title": "Học xong một bài",
+     "done": false
+    },
+    {
+     "id": "quiz",
+     "title": "Đạt một bài kiểm tra nhanh",
+     "done": false
+    },
+    {
+     "id": "model",
+     "title": "Mở mô hình 3D hoặc phòng lab",
+     "done": true
+    }
+   ],
+   "badges": [
+    {
+     "id": "first_lesson",
+     "title": "Bước đầu tiên",
+     "description": "Hoàn thành bài học đầu tiên",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "five_lessons",
+     "title": "Chăm chỉ",
+     "description": "Hoàn thành 5 bài học",
+     "earned": false,
+     "current": 0,
+     "target": 5
+    },
+    {
+     "id": "twenty_lessons",
+     "title": "Bền bỉ",
+     "description": "Hoàn thành 20 bài học",
+     "earned": false,
+     "current": 0,
+     "target": 20
+    },
+    {
+     "id": "solid_three",
+     "title": "Nắm chắc",
+     "description": "Đạt từ 80 điểm kiểm tra nhanh ở 3 bài",
+     "earned": false,
+     "current": 0,
+     "target": 3
+    },
+    {
+     "id": "perfect",
+     "title": "Chính xác",
+     "description": "Đạt 100 điểm kiểm tra nhanh ở một bài",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "retry",
+     "title": "Kiên trì",
+     "description": "Làm lại bài kiểm tra và đạt từ 80 điểm",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "explorer",
+     "title": "Khám phá",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
+     "earned": false,
+     "current": 0,
+     "target": 5
+    },
+    {
+     "id": "streak_three",
+     "title": "Đều đặn",
+     "description": "Học 3 ngày liên tiếp",
+     "earned": false,
+     "current": 0,
+     "target": 3
+    },
+    {
+     "id": "streak_seven",
+     "title": "Thói quen tốt",
+     "description": "Học 7 ngày liên tiếp",
+     "earned": false,
+     "current": 0,
+     "target": 7
+    },
+    {
+     "id": "challenge_seven",
+     "title": "Bền chí",
+     "description": "Làm thử thách hằng ngày trong 7 ngày",
+     "earned": false,
+     "current": 0,
+     "target": 7
+    },
+    {
+     "id": "challenge_perfect",
+     "title": "Tinh thông",
+     "description": "Trả lời đúng cả 5 câu thử thách",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "a failed quick test is a day of work but no finished task",
+  "lessons": [],
+  "events": [
+   [
+    "lesson_viewed",
+    "2027-01-04"
+   ],
+   [
+    "quiz_submitted",
+    "2027-01-04",
+    0
    ]
   ],
   "today": "2027-01-04",
@@ -1737,13 +1880,299 @@
     },
     {
      "id": "quiz",
-     "title": "Làm một bài kiểm tra nhanh",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": false
     },
     {
      "id": "model",
      "title": "Mở mô hình 3D hoặc phòng lab",
+     "done": false
+    }
+   ],
+   "badges": [
+    {
+     "id": "first_lesson",
+     "title": "Bước đầu tiên",
+     "description": "Hoàn thành bài học đầu tiên",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "five_lessons",
+     "title": "Chăm chỉ",
+     "description": "Hoàn thành 5 bài học",
+     "earned": false,
+     "current": 0,
+     "target": 5
+    },
+    {
+     "id": "twenty_lessons",
+     "title": "Bền bỉ",
+     "description": "Hoàn thành 20 bài học",
+     "earned": false,
+     "current": 0,
+     "target": 20
+    },
+    {
+     "id": "solid_three",
+     "title": "Nắm chắc",
+     "description": "Đạt từ 80 điểm kiểm tra nhanh ở 3 bài",
+     "earned": false,
+     "current": 0,
+     "target": 3
+    },
+    {
+     "id": "perfect",
+     "title": "Chính xác",
+     "description": "Đạt 100 điểm kiểm tra nhanh ở một bài",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "retry",
+     "title": "Kiên trì",
+     "description": "Làm lại bài kiểm tra và đạt từ 80 điểm",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "explorer",
+     "title": "Khám phá",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
+     "earned": false,
+     "current": 0,
+     "target": 5
+    },
+    {
+     "id": "streak_three",
+     "title": "Đều đặn",
+     "description": "Học 3 ngày liên tiếp",
+     "earned": false,
+     "current": 1,
+     "target": 3
+    },
+    {
+     "id": "streak_seven",
+     "title": "Thói quen tốt",
+     "description": "Học 7 ngày liên tiếp",
+     "earned": false,
+     "current": 1,
+     "target": 7
+    },
+    {
+     "id": "challenge_seven",
+     "title": "Bền chí",
+     "description": "Làm thử thách hằng ngày trong 7 ngày",
+     "earned": false,
+     "current": 0,
+     "target": 7
+    },
+    {
+     "id": "challenge_perfect",
+     "title": "Tinh thông",
+     "description": "Trả lời đúng cả 5 câu thử thách",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "a passed test that does not finish the lesson",
+  "lessons": [],
+  "events": [
+   [
+    "lesson_viewed",
+    "2027-01-04"
+   ],
+   [
+    "quiz_submitted",
+    "2027-01-04",
+    60
+   ]
+  ],
+  "today": "2027-01-04",
+  "expected": {
+   "xp": 5,
+   "level": 1,
+   "level_floor": 0,
+   "next_level_xp": 100,
+   "breakdown": {
+    "lessons": 0,
+    "quizzes": 0,
+    "models": 0,
+    "active_days": 5,
+    "daily_tasks": 0,
+    "challenges": 0
+   },
+   "streak": {
+    "current": 1,
+    "best": 1
+   },
+   "active_days": 1,
+   "challenge_today": null,
+   "daily_tasks": [
+    {
+     "id": "study",
+     "title": "Học xong một bài",
+     "done": false
+    },
+    {
+     "id": "quiz",
+     "title": "Đạt một bài kiểm tra nhanh",
      "done": true
+    },
+    {
+     "id": "model",
+     "title": "Mở mô hình 3D hoặc phòng lab",
+     "done": false
+    }
+   ],
+   "badges": [
+    {
+     "id": "first_lesson",
+     "title": "Bước đầu tiên",
+     "description": "Hoàn thành bài học đầu tiên",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "five_lessons",
+     "title": "Chăm chỉ",
+     "description": "Hoàn thành 5 bài học",
+     "earned": false,
+     "current": 0,
+     "target": 5
+    },
+    {
+     "id": "twenty_lessons",
+     "title": "Bền bỉ",
+     "description": "Hoàn thành 20 bài học",
+     "earned": false,
+     "current": 0,
+     "target": 20
+    },
+    {
+     "id": "solid_three",
+     "title": "Nắm chắc",
+     "description": "Đạt từ 80 điểm kiểm tra nhanh ở 3 bài",
+     "earned": false,
+     "current": 0,
+     "target": 3
+    },
+    {
+     "id": "perfect",
+     "title": "Chính xác",
+     "description": "Đạt 100 điểm kiểm tra nhanh ở một bài",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "retry",
+     "title": "Kiên trì",
+     "description": "Làm lại bài kiểm tra và đạt từ 80 điểm",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    },
+    {
+     "id": "explorer",
+     "title": "Khám phá",
+     "description": "Mở mô hình 3D hoặc làm phòng lab ở 5 bài",
+     "earned": false,
+     "current": 0,
+     "target": 5
+    },
+    {
+     "id": "streak_three",
+     "title": "Đều đặn",
+     "description": "Học 3 ngày liên tiếp",
+     "earned": false,
+     "current": 1,
+     "target": 3
+    },
+    {
+     "id": "streak_seven",
+     "title": "Thói quen tốt",
+     "description": "Học 7 ngày liên tiếp",
+     "earned": false,
+     "current": 1,
+     "target": 7
+    },
+    {
+     "id": "challenge_seven",
+     "title": "Bền chí",
+     "description": "Làm thử thách hằng ngày trong 7 ngày",
+     "earned": false,
+     "current": 0,
+     "target": 7
+    },
+    {
+     "id": "challenge_perfect",
+     "title": "Tinh thông",
+     "description": "Trả lời đúng cả 5 câu thử thách",
+     "earned": false,
+     "current": 0,
+     "target": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "a test good enough finishes the lesson",
+  "lessons": [],
+  "events": [
+   [
+    "lesson_viewed",
+    "2027-01-04"
+   ],
+   [
+    "quiz_submitted",
+    "2027-01-04",
+    80
+   ]
+  ],
+  "today": "2027-01-04",
+  "expected": {
+   "xp": 5,
+   "level": 1,
+   "level_floor": 0,
+   "next_level_xp": 100,
+   "breakdown": {
+    "lessons": 0,
+    "quizzes": 0,
+    "models": 0,
+    "active_days": 5,
+    "daily_tasks": 0,
+    "challenges": 0
+   },
+   "streak": {
+    "current": 1,
+    "best": 1
+   },
+   "active_days": 1,
+   "challenge_today": null,
+   "daily_tasks": [
+    {
+     "id": "study",
+     "title": "Học xong một bài",
+     "done": true
+    },
+    {
+     "id": "quiz",
+     "title": "Đạt một bài kiểm tra nhanh",
+     "done": true
+    },
+    {
+     "id": "model",
+     "title": "Mở mô hình 3D hoặc phòng lab",
+     "done": false
     }
    ],
    "badges": [

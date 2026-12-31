@@ -20,7 +20,7 @@ from auth import (
 from database import get_db
 from assessment import NEEDS_SUPPORT, SELF_ASSESSMENT_EVENT
 from journey import build_journey, local_day
-from models import LearningEvent, Lesson, LessonProgress, Question, QuestionOption, QuizResult, User
+from models import LearningEvent, Lesson, LessonProgress, Question, QuestionOption, QuizAttempt, QuizResult, User
 
 router = APIRouter(prefix="/api/learning", tags=["Learning journey and class report"])
 
@@ -242,6 +242,23 @@ def _self_assessment_flags(db: Session, students: list) -> list[dict]:
     return sorted(flags, key=lambda flag: (flag["class_name"], flag["name"], flag["lesson_id"]))
 
 
+def _first_scores(db: Session, student_ids: list[int]) -> dict[int, float]:
+    """Average score of each student's first quick test of a lesson. Later tries follow the explanations, so the first
+    one says more about what was understood."""
+    first: dict[tuple[int, int], float] = {}
+    attempts = (
+        db.query(QuizAttempt.user_id, QuizAttempt.lesson_id, QuizAttempt.score_percent)
+        .filter(QuizAttempt.user_id.in_(student_ids), QuizAttempt.status == "submitted")
+        .order_by(QuizAttempt.submitted_at, QuizAttempt.id)
+    )
+    for user_id, lesson_id, score in attempts:
+        first.setdefault((user_id, lesson_id), score or 0)
+    by_student: dict[int, list[float]] = {}
+    for (user_id, _), score in first.items():
+        by_student.setdefault(user_id, []).append(score)
+    return {user_id: round(sum(scores) / len(scores), 1) for user_id, scores in by_student.items()}
+
+
 def build_class_report(db: Session, scope: Optional[set[str]], viewer: User) -> dict:
     students = _class_students(db, scope, viewer)
     student_ids = [student.id for student in students]
@@ -262,6 +279,7 @@ def build_class_report(db: Session, scope: Optional[set[str]], viewer: User) -> 
             if row.quiz_attempt_count > 0:
                 stat["scores"].append(row.best_quiz_score)
 
+    first_scores = _first_scores(db, student_ids) if student_ids else {}
     student_rows = []
     for student in students:
         rows = progress_by_student[student.id]
@@ -275,6 +293,7 @@ def build_class_report(db: Session, scope: Optional[set[str]], viewer: User) -> 
                 "lessons_started": len(rows),
                 "lessons_completed": sum(1 for row in rows if row.status == "completed"),
                 "average_best_quiz": round(sum(scores) / len(scores), 1) if scores else None,
+                "average_first_quiz": first_scores.get(student.id),
                 "quiz_attempts": sum(row.quiz_attempt_count for row in rows),
                 "minutes": round(sum(row.time_spent_seconds for row in rows) / 60),
                 "last_activity_at": last.isoformat() + "Z" if last else None,
@@ -351,6 +370,7 @@ def download_class_report(
     writer = csv.writer(buffer)
     writer.writerow(
         ["Họ tên", "Lớp", "Bài đã bắt đầu", "Bài đã hoàn thành", "Điểm kiểm tra nhanh cao nhất (trung bình)",
+         "Điểm kiểm tra nhanh lần đầu (trung bình)",
          "Số lượt kiểm tra", "Thời gian học (phút)", "Hoạt động gần nhất (UTC)", "Điểm kinh nghiệm", "Cấp độ",
          "Mục tiêu tự đánh giá chưa vững"]
     )
@@ -362,6 +382,7 @@ def download_class_report(
                 row["lessons_started"],
                 row["lessons_completed"],
                 "" if row["average_best_quiz"] is None else row["average_best_quiz"],
+                "" if row["average_first_quiz"] is None else row["average_first_quiz"],
                 row["quiz_attempts"],
                 row["minutes"],
                 (row["last_activity_at"] or "")[:16].replace("T", " "),

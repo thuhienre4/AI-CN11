@@ -87,11 +87,84 @@ def upgrade_template_questions(db: Session) -> int:
     return upgraded
 
 
+def add_new_questions(db: Session) -> int:
+    """Give lessons already on the server the questions added to the catalog later (the third and following of a
+    lesson). A lesson that has any of them, or no question at all, is left as its teacher made it."""
+    if not CATALOG_PATH.exists():
+        return 0
+    by_lesson: dict[int, list[dict]] = {}
+    for item in json.loads(CATALOG_PATH.read_text(encoding="utf-8")).get("questions", []):
+        by_lesson.setdefault(item["lesson_id"], []).append(item)
+    present: dict[int, set[int]] = {}
+    for question_id, lesson_id in db.query(Question.id, Question.lesson_id).all():
+        present.setdefault(lesson_id, set()).add(question_id)
+    added = 0
+    for lesson_id, items in by_lesson.items():
+        later = [item for item in items if item["id"] % 10 > 2]
+        known = present.get(lesson_id)
+        if not known or any(item["id"] in known for item in later):
+            continue
+        for item in later:
+            db.add(Question(**{key: value for key, value in item.items() if key != "options"}))
+            for option in item["options"]:
+                db.add(QuestionOption(question_id=item["id"], **option))
+            added += 1
+    db.commit()
+    if added:
+        logger.info("Added %s questions to existing lessons", added)
+    return added
+
+
+def extend_lesson_notes(db: Session) -> int:
+    """Lessons still holding the short text of an older catalog get the longer notes that start with it."""
+    if not CATALOG_PATH.exists():
+        return 0
+    catalog = {item["id"]: item["content"] for item in json.loads(CATALOG_PATH.read_text(encoding="utf-8")).get("lessons", [])}
+    changed = 0
+    for lesson in db.query(Lesson).filter(Lesson.id.in_(list(catalog))).all():
+        text, now = catalog[lesson.id] or "", (lesson.content or "").strip()
+        if now and text != now and text.startswith(now):
+            lesson.content = text
+            changed += 1
+    db.commit()
+    if changed:
+        logger.info("Extended the notes of %s lessons", changed)
+    return changed
+
+
+def add_new_grades(db: Session) -> int:
+    """Give a server seeded before a grade was written the whole of that grade. A grade with any course of its own is
+    left alone, so a chapter a teacher removed stays removed."""
+    if not CATALOG_PATH.exists() or not db.query(Course.id).first():
+        return 0
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    present = {course_id // 100 for (course_id,) in db.query(Course.id).all()}
+    courses = [item for item in catalog.get("courses", []) if item["id"] // 100 not in present]
+    course_ids = {item["id"] for item in courses}
+    lessons = [item for item in catalog.get("lessons", []) if item["course_id"] in course_ids]
+    lesson_ids = {item["id"] for item in lessons}
+    questions = [item for item in catalog.get("questions", []) if item["lesson_id"] in lesson_ids]
+    db.add_all(Course(**item) for item in courses)
+    db.flush()
+    db.add_all(Lesson(**item) for item in lessons)
+    db.flush()
+    db.add_all(Question(**{key: value for key, value in item.items() if key != "options"}) for item in questions)
+    db.flush()
+    db.add_all(QuestionOption(question_id=item["id"], **option) for item in questions for option in item["options"])
+    db.commit()
+    if courses:
+        logger.info("Added %s courses, %s lessons, %s questions of new grades", len(courses), len(lessons), len(questions))
+    return len(lessons)
+
+
 def seed_catalog_if_empty() -> dict[str, int | bool]:
     db = SessionLocal()
     try:
         result = seed_catalog(db)
+        add_new_grades(db)
         upgrade_template_questions(db)
+        add_new_questions(db)
+        extend_lesson_notes(db)
         return result
     except Exception:
         db.rollback()

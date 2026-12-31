@@ -6,6 +6,7 @@ import { DRAWING_OBJECTS, findDrawingObject } from '../data/drawingPractice'
 import {
   BOX_VIEWS, LINE_POINTS, PLACE_POINTS, SLOTS, VIEW_IDS, boxScore, finishObject, placeCard, sheetLines, startBox, submitLines, submitPlacement, toLines, toggleLine,
 } from '../simulations/projectionBox'
+import { useLabLesson } from '../hooks/useLabLesson'
 import { useLabOpened } from '../hooks/useLabOpened'
 import { useAuthStore } from '../store'
 import { joinLines } from '../utils/drawingGeometry'
@@ -62,7 +63,11 @@ function LineSheet({ object, lines, hidden, check, onToggle }) {
 const Notice = ({ good, children }) => <div role="status" className={`rounded-xl border p-3 text-sm leading-6 ${good ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>{children}</div>
 
 export default function ProjectionBoxLab() {
-  useLabOpened(LESSON_ID)
+  const { lessonId, title: lessonTitle } = useLabLesson(LESSON_ID)
+  // Figure numbers belong to the grade 10 book
+  const nameOf = (item) => (lessonId === LESSON_ID ? item.name : item.name.replace(/ \(theo Hình [^)]*\)/, ''))
+  const lessonLabel = `Công nghệ ${Math.floor(lessonId / 10000)} · ${lessonTitle}`
+  useLabOpened(lessonId)
   const user = useAuthStore((state) => state.user)
   const [lab, setLab] = useState(() => startBox('guided', 'gia-do'))
   const [projected, setProjected] = useState([])
@@ -106,28 +111,28 @@ export default function ProjectionBoxLab() {
     recorded.current = lab.finishedAt
     const { points, passed, seconds } = boxScore(lab)
     recordLocalLearningEvent(user?.id, {
-      lesson_id: LESSON_ID, event_type: 'simulation_completed', duration_seconds: seconds, score: points,
+      lesson_id: lessonId, event_type: 'simulation_completed', duration_seconds: seconds, score: points,
       payload: { lab: 'projection-box', mode: lab.mode, passed, objects: lab.results },
     })
-  }, [lab, user?.id])
+  }, [lab, lessonId, user?.id])
 
   const printSlip = () => printLabSlip({
     title: 'Phiếu kết quả: Hộp chiếu 3D',
-    subtitle: 'Công nghệ 10 · Bài 9. Hình chiếu vuông góc',
+    subtitle: lessonLabel,
     facts: [
       ['Học sinh', user?.full_name || user?.username || ''], ['Lớp', user?.student_class || ''],
       ['Chế độ', exam ? 'Kiểm tra' : 'Hướng dẫn'], ['Ngày làm', new Date(lab.finishedAt).toLocaleString('vi-VN')],
       ['Thời gian', clock(result.seconds)], ['Điểm', `${result.points}/100 (${result.passed ? 'Đạt' : 'Chưa đạt'})`],
     ],
     head: ['Vật thể', `Xếp hình (${PLACE_POINTS})`, `Nét khuất (${LINE_POINTS})`, 'Tổng'],
-    rows: lab.results.map((item) => [findDrawingObject(item.objectId).name, item.place, item.lines, item.points]),
+    rows: lab.results.map((item) => [nameOf(findDrawingObject(item.objectId)), item.place, item.lines, item.points]),
   })
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Phòng lab 3D · Công nghệ 10 · Bài 9</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Phòng lab 3D · {lessonLabel}</p>
           <h1 className="text-2xl font-bold text-slate-950">Hộp chiếu 3D</h1>
           <p className="mt-1 text-sm text-slate-600">Chiếu → mở hộp → xếp hình → chọn nét khuất.</p>
         </div>
@@ -138,7 +143,7 @@ export default function ProjectionBoxLab() {
             ))}
           </div>
           <Link to="/vr-lab" className="secondary-button">Các phòng lab</Link>
-          <Link to={`/lessons/${LESSON_ID}`} className="secondary-button">Về bài học</Link>
+          <Link to={`/lessons/${lessonId}`} className="secondary-button">Về bài học</Link>
         </div>
       </div>
 
@@ -153,15 +158,15 @@ export default function ProjectionBoxLab() {
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <section className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold text-slate-950">{exam ? `Vật thể ${lab.index + 1}/3: ` : ''}{object.name} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600">{object.level}</span></h2>
+              <h2 className="font-bold text-slate-950">{exam ? `Vật thể ${lab.index + 1}/3: ` : ''}{nameOf(object)} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600">{object.level}</span></h2>
               {!exam && (
                 <select aria-label="Chọn vật thể" value={lab.objectId} onChange={(event) => start('guided', event.target.value)} className="max-w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm">
-                  {DRAWING_OBJECTS.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.level})</option>)}
+                  {DRAWING_OBJECTS.map((item) => <option key={item.id} value={item.id}>{nameOf(item)} ({item.level})</option>)}
                 </select>
               )}
             </div>
             <div className="mt-2 h-[48vh] min-h-[320px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 lg:h-[58vh]">
-              <ProjectionBoxScene shape={object} box={box} projected={projected} active={active} fold={box ? fold : 0} look={look} label={`${object.name} trong hình 3D. ${object.note}`} />
+              <ProjectionBoxScene shape={object} box={box} projected={projected} active={active} fold={box ? fold : 0} look={look} label={`${nameOf(object)} trong hình 3D. ${object.note}`} />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Góc nhìn">
               <span className="text-sm font-semibold text-slate-700">Góc nhìn:</span>
@@ -255,7 +260,7 @@ export default function ProjectionBoxLab() {
           <p className="mt-1 text-sm text-slate-600">Thời gian {clock(result.seconds)}, chế độ {exam ? 'Kiểm tra' : 'Hướng dẫn'}. Điểm tính theo lần kiểm tra đầu tiên của mỗi phần; đạt từ 70 điểm.</p>
           <table className="mt-4 w-full text-left text-sm">
             <thead><tr className="border-b border-slate-300 text-slate-600"><th className="py-2">Vật thể</th><th>Xếp hình</th><th>Nét khuất</th><th>Tổng</th></tr></thead>
-            <tbody>{lab.results.map((item) => <tr key={item.objectId} className="border-b border-slate-100"><td className="py-2 font-semibold">{findDrawingObject(item.objectId).name}</td><td>{item.place}/{PLACE_POINTS}</td><td>{item.lines}/{LINE_POINTS}</td><td>{item.points}</td></tr>)}</tbody>
+            <tbody>{lab.results.map((item) => <tr key={item.objectId} className="border-b border-slate-100"><td className="py-2 font-semibold">{nameOf(findDrawingObject(item.objectId))}</td><td>{item.place}/{PLACE_POINTS}</td><td>{item.lines}/{LINE_POINTS}</td><td>{item.points}</td></tr>)}</tbody>
           </table>
           <div className="mt-5 flex flex-wrap gap-2">
             {exam

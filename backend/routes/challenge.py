@@ -6,7 +6,6 @@ Each question says why it was chosen. The choice is fixed for the day, and one s
 day: the result is stored as a learning event the browser cannot create (see ``SERVER_ONLY_EVENTS``).
 """
 import random
-import re
 from datetime import datetime
 from typing import Dict
 
@@ -17,6 +16,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from auth import get_authenticated_user
 from database import get_db
+from grades import grade_of_class, in_scope
 from journey import CHALLENGE_EVENT, local_day
 from models import LearningEvent, Lesson, LessonProgress, Question, QuizResult, User
 
@@ -39,11 +39,6 @@ def _event_id(day: str) -> str:
     return f"challenge-{day}"
 
 
-def _grade_of(user: User) -> int | None:
-    match = re.match(r"\s*(10|11|12)", user.student_class or "")
-    return int(match.group(1)) if match else None
-
-
 def _questions_for(db: Session, user: User, day: str) -> list[tuple[Question, str]]:
     """The day's questions with the reason each was chosen; the same list every time on that day."""
     questions = db.query(Question).options(joinedload(Question.options)).all()
@@ -56,7 +51,7 @@ def _questions_for(db: Session, user: User, day: str) -> list[tuple[Question, st
     ):
         answered[question_id] = answered.get(question_id, False) or bool(is_correct)
 
-    grade = _grade_of(user)
+    grade = grade_of_class(user.student_class)
     groups: dict[str, list[int]] = {reason: [] for reason in REASONS}
     for question_id, question in usable.items():
         row = progress.get(question.lesson_id)
@@ -66,7 +61,7 @@ def _questions_for(db: Session, user: User, day: str) -> list[tuple[Question, st
             groups["weak"].append(question_id)
         elif row is not None and row.progress_percent > 0:
             groups["started"].append(question_id)
-        elif grade is None or str(question.lesson_id).startswith(str(grade)):
+        elif in_scope(question.lesson_id, grade):
             groups["grade"].append(question_id)
 
     rng = random.Random(f"{user.id}:{day}")

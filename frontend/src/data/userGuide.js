@@ -39,10 +39,10 @@ export const GUIDE_TASKS = {
       to: '/',
       linkLabel: 'Mở Trang chủ',
       steps: [
-        'Ở Trang chủ, chọn khối 10, 11 hoặc 12, chọn chương rồi chọn bài.',
+        'Ở Trang chủ, chọn Cấp 2 hoặc Cấp 3, chọn khối, chọn chương rồi chọn bài.',
         SHOW_MATERIALS ? 'Đọc các ý chính và mục tiêu; bài giảng, tài liệu PDF nằm ở ô “Tài liệu của bài”.' : 'Đọc các ý chính và mục tiêu của bài.',
         'Dùng hàng nút dưới tên bài: mô hình 3D, phòng lab, hỏi AI, phòng quiz, kiểm tra nhanh. Ba thẻ Học, Luyện, Tự kiểm tra chia nội dung bài.',
-        'Học xong, bấm “Đánh dấu hoàn thành” để giáo viên và trang Tiến độ ghi nhận.',
+        'Học xong, làm Kiểm tra nhanh: đúng từ 4/5 câu thì bài được tính hoàn thành.',
       ],
     },
     {
@@ -63,7 +63,7 @@ export const GUIDE_TASKS = {
       to: '/practice-bank',
       linkLabel: 'Mở Luyện tập',
       steps: [
-        'Kiểm tra nhanh ở cuối mỗi bài: mỗi câu chỉ tính lần trả lời đầu tiên.',
+        'Kiểm tra nhanh ở cuối mỗi bài: 5 câu, trả lời xong có đáp án và giải thích ngay. Làm lại sẽ gặp câu khác.',
         'Trang Luyện tập có đề theo chương, đề kiểm tra cuối năm theo ma trận và đề luyện tốt nghiệp 50 phút.',
         'Bấm “Nộp bài” để xem điểm, đáp án, lời giải thích, mức độ và năng lực của từng câu.',
       ],

@@ -10,6 +10,7 @@ from auth import ensure_student_scope, get_authenticated_user
 from database import get_db
 from models import ChatHistory, LearningEvent, Lesson, LessonProgress, QuizResult, User
 from schemas import ChatMessageResponse, ChatMessageCreate
+from grades import student_note
 from notifications import notify_support_needed
 from ai_guard import FEATURE_CHAT, allowance as allowance_for, answer_reminder, ensure_ai_allowed, personal_key, help_level_for, record_usage, tutor_instruction
 from ai_tutor import (
@@ -184,7 +185,7 @@ def create_chat_message(
                 user=user_context,
                 progress=progress_context,
                 history=history_context,
-                instruction=tutor_instruction(SYSTEM_INSTRUCTION, help_level),
+                instruction=tutor_instruction(SYSTEM_INSTRUCTION + student_note(message_data.lesson_id), help_level),
                 reminder=answer_reminder(help_level),
                 api_key=own_key,
             )

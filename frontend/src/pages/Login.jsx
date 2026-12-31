@@ -60,7 +60,7 @@ export default function Login() {
       <section className="studio-auth-story">
         <Brand />
         <div>
-          <span className="studio-tag">CÔNG NGHỆ THPT · LỚP 10 — 12</span>
+          <span className="studio-tag">CÔNG NGHỆ · LỚP 6 — 12</span>
           <h1 className="mt-6">Hiểu sâu hơn.<br />Tiến xa hơn.</h1>
           <p>Không gian học tập và giảng dạy với trợ lý AI, bài học tương tác và thực hành kĩ thuật.</p>
         </div>

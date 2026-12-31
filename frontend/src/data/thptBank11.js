@@ -69,7 +69,7 @@ export const grade11Questions = {
     ['H', 'NT', 'Vì sao hệ thống đánh lửa chỉ có ở động cơ xăng mà không có ở động cơ Diesel?', 'Vì nhiên liệu Diesel tự cháy khi phun vào không khí nóng', ['Vì động cơ Diesel không có quá trình cháy trong xi lanh', 'Vì động cơ Diesel chỉ dùng điện từ ắc quy để sinh công', 'Vì động cơ Diesel không có kì nén trong chu trình'], 'Tỉ số nén cao làm hỗn hợp tự cháy.'],
   ],
   18: [
-    ['B', 'NT', 'Trong động cơ 4 kì, ở kì nổ trạng thái hai xu páp là', 'cả hai xu páp đều đóng', ['xu páp nạp mở, xu páp thải đóng', 'xu páp nạp đóng, xu páp thải mở', 'cả hai xu páp đều mở'], 'Hai xu páp đóng để khí cháy đẩy pít tông.'],
+    ['B', 'NT', 'Trong động cơ 4 kì, ở kì cháy – giãn nở trạng thái hai xu páp là', 'cả hai xu páp đều đóng', ['xu páp nạp mở, xu páp thải đóng', 'xu páp nạp đóng, xu páp thải mở', 'cả hai xu páp đều mở'], 'Hai xu páp đóng để khí cháy đẩy pít tông.'],
     ['V', 'SD', 'Động cơ 4 xi lanh có đường kính xi lanh 80 mm, bán kính quay trục khuỷu 75 mm. Thể tích công tác của động cơ xấp xỉ', '3,0 lít', ['1,5 lít', '0,75 lít', '6,0 lít'], 'S = 2R = 150 mm; Vs = πD²S/4 ≈ 0,75 lít; Vh = 4Vs ≈ 3 lít.'],
   ],
   19: [

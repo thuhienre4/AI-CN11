@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { sampleCourses } from '../data/courseCatalog'
+import { GRADES } from '../utils/grades'
 import { gblAPI } from '../services/api'
 
 const GROUP_OPTIONS = [
@@ -82,7 +83,7 @@ export default function GblExperimentPanel() {
         <div className="flex flex-wrap gap-2">
           <select aria-label="Chương thử nghiệm" value={courseId} onChange={(event) => setCourseId(Number(event.target.value))}
             className="rounded-md border-slate-300 text-sm">
-            {[10, 11, 12].map((grade) => (
+            {GRADES.map((grade) => (
               <optgroup key={grade} label={`Khối ${grade}`}>
                 {sampleCourses.filter((course) => course.grade_level === grade).map((course) => (
                   <option key={course.id} value={course.id}>{course.title}</option>

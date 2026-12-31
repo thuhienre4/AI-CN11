@@ -1,4 +1,10 @@
 import { grade10ExtraQuestions } from './grade10ExtraQuestions'
+import { grade11ExtraQuestions } from './grade11ExtraQuestions'
+import { grade12ExtraQuestions } from './grade12ExtraQuestions'
+import { grade6Questions } from './grade6Questions'
+import { grade7Questions } from './grade7Questions'
+import { grade8Questions } from './grade8Questions'
+import { grade9Questions } from './grade9Questions'
 import { grade10Questions, grade10TrueFalse } from './thptBank10'
 import { grade11Questions, grade11TrueFalse } from './thptBank11'
 import { grade12Questions, grade12TrueFalse } from './thptBank12'
@@ -16,10 +22,10 @@ const DIFFICULTY = { B: 'easy', H: 'medium', V: 'hard' }
 const OPTION_ID_BASE = 30000000
 
 // Extra questions go after the first two of a lesson: those two keep their place in saved quiz results
-const fullGrade10 = Object.fromEntries(Object.entries(grade10Questions).map(([lesson, questions]) =>
-  [lesson, [...questions, ...(grade10ExtraQuestions[lesson] || [])]]))
+const withExtra = (first, extra) => Object.fromEntries(Object.entries(first).map(([lesson, questions]) => [lesson, [...questions, ...(extra[lesson] || [])]]))
 
-const banks = { 10: fullGrade10, 11: grade11Questions, 12: grade12Questions }
+// Grades 6 to 9 have lesson questions only: the exam blueprint below draws from grades 10 to 12
+const banks = { 6: grade6Questions, 7: grade7Questions, 8: grade8Questions, 9: grade9Questions, 10: withExtra(grade10Questions, grade10ExtraQuestions), 11: withExtra(grade11Questions, grade11ExtraQuestions), 12: withExtra(grade12Questions, grade12ExtraQuestions) }
 const clusters = { 10: grade10TrueFalse, 11: grade11TrueFalse, 12: grade12TrueFalse }
 
 // The format of the graduation exam from 2025 (Quyết định 764/QĐ-BGDĐT): 50 minutes, 24 single-choice
@@ -76,6 +82,9 @@ export const arrangeOptions = ({ text, correct, distractors }) => {
   options.splice(position, 0, correct)
   return options
 }
+
+// How many questions the quick test of a lesson has
+export const bankSize = (gradeLevel, title) => banks[gradeLevel]?.[lessonNumber(title)]?.length || 0
 
 // Keeps ids of the lesson questions so that past results still point to the same question.
 export const withThptBank = (question, lesson, gradeLevel, index) => {

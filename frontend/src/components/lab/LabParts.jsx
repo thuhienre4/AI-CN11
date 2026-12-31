@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Printer, RotateCcw } from 'lucide-react'
 import { useAuthStore } from '../../store'
 import { printLabSlip } from '../../utils/drawingPaper'
+import { useLabLesson } from '../../hooks/useLabLesson'
 import { useLabOpened } from '../../hooks/useLabOpened'
 import { recordLocalLearningEvent } from '../../utils/learningEvents'
 
 export const clock = (seconds) => `${Math.floor(seconds / 60)} phút ${seconds % 60} giây`
 export const PASS_POINTS = 70
 
-export function LabHeader({ title, lesson, lessonId, task, children }) {
+export function LabHeader({ title, lesson: ownLesson, lessonId: ownId, task, children }) {
+  const { lessonId, title: lesson } = useLabLesson(ownId, ownLesson)
   useLabOpened(lessonId)
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -53,8 +55,9 @@ export function LabQuestion({ text, options, answer, why, picked, onPick }) {
 }
 
 /** Score, table, print slip and retry. Records the run once in the student's progress. */
-export function LabResult({ lab, title, lesson, lessonId, points, seconds, head, rows, mode = 'guided', onRestart, children }) {
+export function LabResult({ lab, title, lesson: ownLesson, lessonId: ownId, points, seconds, head, rows, mode = 'guided', onRestart, children }) {
   const user = useAuthStore((state) => state.user)
+  const { lessonId, title: lesson } = useLabLesson(ownId, ownLesson)
   const passed = points >= PASS_POINTS
   const recorded = useRef(false)
   useEffect(() => {
@@ -67,7 +70,7 @@ export function LabResult({ lab, title, lesson, lessonId, points, seconds, head,
   }, [lab, lessonId, mode, passed, points, rows, seconds, user?.id])
 
   const print = () => printLabSlip({
-    title: `Phiếu kết quả: ${title}`, subtitle: `Công nghệ 10 · ${lesson}`,
+    title: `Phiếu kết quả: ${title}`, subtitle: `Công nghệ ${Math.floor(lessonId / 10000)} · ${lesson}`,
     facts: [
       ['Học sinh', user?.full_name || user?.username || ''], ['Lớp', user?.student_class || ''], ['Ngày làm', new Date().toLocaleString('vi-VN')],
       ['Thời gian', clock(seconds)], ['Điểm', `${points}/100 (${passed ? 'Đạt' : 'Chưa đạt'})`],

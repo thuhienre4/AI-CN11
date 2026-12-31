@@ -4,7 +4,6 @@ import { ArrowRight, ClipboardCheck, FlaskConical, Gamepad2 } from 'lucide-react
 import toast from 'react-hot-toast'
 import { coursesAPI, isBackendUnavailable, lessonsAPI } from '../services/api'
 import {
-  getChapterAssessmentsByCourse,
   getSampleCourse,
   getSampleLessonsByCourse,
 } from '../data/courseCatalog'
@@ -30,6 +29,7 @@ import {
   readReferenceMaterials,
 } from '../utils/referenceMaterials'
 import { getChapterGame } from '../data/chapterGames'
+import { getChapterAssessmentsByCourse } from '../data/catalogQuestions'
 import { SHOW_MATERIALS } from '../data/features'
 import { labsForLesson } from '../data/vrLabs'
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { getSampleLessonsByCourse, sampleCourses } from '../data/courseCatalog'
+import GradeTabs from './GradeTabs'
 
 // A lesson is mastered once its quick test reaches 80, finished once marked done, and so on down
 export const lessonState = (row) => {
@@ -44,14 +45,7 @@ export default function ChapterMap({ lessonProgress = [], defaultGrade = 11 }) {
           <h2 id="chapter-map" className="text-xl font-bold text-slate-950">Em đã đi được bao xa</h2>
           <p className="mt-1 text-sm text-slate-600">Nắm chắc {mastered}/{total} bài khối {grade}</p>
         </div>
-        <div className="inline-flex w-fit rounded-lg border border-slate-300 bg-white p-1" role="group" aria-label="Chọn khối">
-          {[10, 11, 12].map((value) => (
-            <button key={value} type="button" aria-pressed={grade === value} onClick={() => setGrade(value)}
-              className={`rounded-md px-3 py-1 text-sm font-semibold ${grade === value ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
-              Khối {value}
-            </button>
-          ))}
-        </div>
+        <GradeTabs value={grade} onChange={setGrade} />
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600" aria-label="Chú thích">

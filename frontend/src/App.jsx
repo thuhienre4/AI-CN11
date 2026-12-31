@@ -56,6 +56,16 @@ const BlockLab = lazyPage(() => import('./pages/BlockLab'))
 const PerspectiveLab = lazyPage(() => import('./pages/PerspectiveLab'))
 const ThreadLab = lazyPage(() => import('./pages/ThreadLab'))
 const PlanLab = lazyPage(() => import('./pages/PlanLab'))
+const EngineLab = lazyPage(() => import('./pages/EngineLab'))
+const TurningLab = lazyPage(() => import('./pages/TurningLab'))
+const MealLab = lazyPage(() => import('./pages/MealLab'))
+const HomeEnergyLab = lazyPage(() => import('./pages/HomeEnergyLab'))
+const CareLab = lazyPage(() => import('./pages/CareLab'))
+const DriveLab = lazyPage(() => import('./pages/DriveLab'))
+const WateringLab = lazyPage(() => import('./pages/WateringLab'))
+const MeterLab = lazyPage(() => import('./pages/MeterLab'))
+const GearboxLab = lazyPage(() => import('./pages/GearboxLab'))
+const MaterialLab = lazyPage(() => import('./pages/MaterialLab'))
 const VrLabs = lazyPage(() => import('./pages/VrLabs'))
 const AccountVerification = lazyPage(() => import('./pages/AccountVerification'))
 const Quiz = lazyPage(() => import('./pages/Quiz'))
@@ -276,6 +286,18 @@ function App() {
             <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
             <Route path="/du-gio" element={<ProtectedRoute><LessonObservation /></ProtectedRoute>} />
             <Route path="/vr-lab" element={<ProtectedRoute><VrLabs /></ProtectedRoute>} />
+            <Route path="/vr-lab/vat-lieu" element={<ProtectedRoute><MaterialLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/tien-truc" element={<ProtectedRoute><TurningLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/dong-co" element={<ProtectedRoute><EngineLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/bua-an" element={<ProtectedRoute><MealLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/tien-dien" element={<ProtectedRoute><HomeEnergyLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/vuon-rau" element={<ProtectedRoute><CareLab key="garden" kind="garden" /></ProtectedRoute>} />
+            <Route path="/vr-lab/um-ga" element={<ProtectedRoute><CareLab key="chicks" kind="chicks" /></ProtectedRoute>} />
+            <Route path="/vr-lab/ao-ca" element={<ProtectedRoute><CareLab key="pond" kind="pond" /></ProtectedRoute>} />
+            <Route path="/vr-lab/truyen-dong" element={<ProtectedRoute><DriveLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/tuoi-cay" element={<ProtectedRoute><WateringLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/do-dien" element={<ProtectedRoute><MeterLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/hop-so" element={<ProtectedRoute><GearboxLab /></ProtectedRoute>} />
             <Route path="/vr-lab/cat-vat-the" element={<ProtectedRoute><CutLab /></ProtectedRoute>} />
             <Route path="/vr-lab/xep-khoi" element={<ProtectedRoute><BlockLab /></ProtectedRoute>} />
             <Route path="/vr-lab/phoi-canh" element={<ProtectedRoute><PerspectiveLab /></ProtectedRoute>} />

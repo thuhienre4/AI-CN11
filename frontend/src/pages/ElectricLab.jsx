@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
+import { useLabLesson } from '../hooks/useLabLesson'
 import { useLabOpened } from '../hooks/useLabOpened'
 import { useAuthStore } from '../store'
 import { recordLocalLearningEvent } from '../utils/learningEvents'
@@ -111,7 +112,8 @@ function WireForm({ onWire }) {
 }
 
 export default function ElectricLab() {
-  useLabOpened(LESSON_ID)
+  const { lessonId, title: lessonTitle } = useLabLesson(LESSON_ID)
+  useLabOpened(lessonId)
   const user = useAuthStore((state) => state.user)
   const [lab, setLab] = useState(() => initialLab('guided'))
   const [vrSupported, setVrSupported] = useState(false)
@@ -143,13 +145,13 @@ export default function ElectricLab() {
     recorded.current = true
     const result = score(lab)
     recordLocalLearningEvent(user?.id, {
-      lesson_id: LESSON_ID,
+      lesson_id: lessonId,
       event_type: 'simulation_completed',
       duration_seconds: result.seconds,
       score: result.points,
       payload: { lab: 'vr-electric-two-way', mode: lab.mode, passed: result.passed, mistakes: lab.mistakes.map((item) => item.id) },
     })
-  }, [lab, user?.id])
+  }, [lab, lessonId, user?.id])
   useEffect(() => { if (!lab.finished && !lab.failed) recorded.current = false }, [lab.finished, lab.failed])
 
   // ---------------------------------------------------------------- the 3D room, built once
@@ -408,7 +410,7 @@ export default function ElectricLab() {
     <main className="mx-auto max-w-7xl px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Phòng lab VR · Công nghệ 12 · Bài 10, Bài 11</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Phòng lab VR · {lessonId === LESSON_ID ? 'Công nghệ 12 · Bài 10, Bài 11' : `Công nghệ ${Math.floor(lessonId / 10000)} · ${lessonTitle}`}</p>
           <h1 className="text-2xl font-bold text-slate-950">Lắp mạch đèn cầu thang an toàn</h1>
           <p className="mt-1 max-w-3xl text-sm text-slate-600">Điều khiển một bóng đèn từ hai vị trí bằng hai công tắc ba cực. Làm đúng quy trình an toàn điện: mặc bảo hộ, ngắt điện, thử điện, đấu dây, đóng điện và kiểm tra.</p>
         </div>
@@ -423,7 +425,7 @@ export default function ElectricLab() {
             ? <button type="button" className="primary-button" onClick={enterVr}>Vào phòng lab bằng kính VR</button>
             : <span className="max-w-xs self-center text-xs text-slate-500" title="Trình duyệt này không có thiết bị VR">Muốn dùng kính VR: mở trang này bằng trình duyệt trên kính (ví dụ Meta Quest Browser).</span>}
           <Link to="/vr-lab" className="secondary-button">Các phòng lab</Link>
-          <Link to={`/lessons/${LESSON_ID}`} className="secondary-button">Về bài học</Link>
+          <Link to={`/lessons/${lessonId}`} className="secondary-button">Về bài học</Link>
         </div>
       </div>
 

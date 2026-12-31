@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { grade10DeepLessons } from '../data/grade10DeepLessons'
 import { LEVELS, allThptQuestions, arrangeOptions } from '../data/thptQuestionBank'
 
 // Where "practise" leads for each drawing lesson; lesson 12 has paper tasks only.
@@ -8,12 +7,12 @@ const DRAWING_TABS = { 8: 'calc', 9: 'draw', 10: 'section', 11: 'read', 12: 'pap
 
 const chapterOf = (lesson) => (lesson <= 7 ? 'I' : lesson <= 16 ? 'II' : 'III')
 
-function LessonPractice({ lessonNumber }) {
+function LessonPractice({ grade, lessonNumber }) {
   const questions = useMemo(
     () => allThptQuestions()
-      .filter((item) => item.grade === 10 && item.lesson === lessonNumber)
+      .filter((item) => item.grade === grade && item.lesson === lessonNumber)
       .map((item) => ({ ...item, options: arrangeOptions(item) })),
-    [lessonNumber],
+    [grade, lessonNumber],
   )
   const [answers, setAnswers] = useState({})
   const answered = Object.keys(answers).length
@@ -65,22 +64,17 @@ function LessonPractice({ lessonNumber }) {
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {answered > 0 && <button type="button" className="secondary-button" onClick={() => setAnswers({})}>Làm lại</button>}
-        <Link to={`/chapter-exam?grade=10&scope=${chapterOf(lessonNumber)}`} className="primary-button">Làm đề Chương {chapterOf(lessonNumber)}</Link>
+        {grade === 10 && <Link to={`/chapter-exam?grade=10&scope=${chapterOf(lessonNumber)}`} className="primary-button">Làm đề Chương {chapterOf(lessonNumber)}</Link>}
       </div>
     </section>
   )
 }
 
-const deepNumber = (lesson) => {
-  const number = Number(/^Bài\s+(\d+)/.exec(lesson?.title || '')?.[1])
-  return Number(lesson?.grade_level) === 10 && grade10DeepLessons[number] ? number : null
-}
+const lessonNumberOf = (lesson) => Number(/^Bài\s+(\d+)/.exec(lesson?.title || '')?.[1]) || null
 
-/** In-depth notes for a grade 10 lesson, one fold per part; nothing for other lessons. */
-export function DeepNotes({ lesson }) {
-  const number = deepNumber(lesson)
-  if (!number) return null
-  const deep = grade10DeepLessons[number]
+/** In-depth notes of a lesson, one fold per part; `deep` comes from data/deepLessons.js. */
+export function DeepNotes({ deep }) {
+  if (!deep) return null
   return (
     <section className="space-y-3">
       <h2 className="text-xl font-bold text-slate-950">Bài giảng chuyên sâu</h2>
@@ -123,8 +117,8 @@ export function DeepNotes({ lesson }) {
 }
 
 export function DrawingTasks({ lesson }) {
-  const number = deepNumber(lesson)
-  const tab = DRAWING_TABS[number]
+  const number = lessonNumberOf(lesson)
+  const tab = Number(lesson?.grade_level) === 10 && DRAWING_TABS[number]
   if (!tab) return null
   return (
     <section className="panel flex flex-wrap items-center justify-between gap-3 p-5">
@@ -138,6 +132,6 @@ export function DrawingTasks({ lesson }) {
 }
 
 export function LessonQuestions({ lesson }) {
-  const number = deepNumber(lesson)
-  return number ? <LessonPractice key={number} lessonNumber={number} /> : null
+  const number = lessonNumberOf(lesson)
+  return number ? <LessonPractice key={lesson.id} grade={Number(lesson.grade_level)} lessonNumber={number} /> : null
 }

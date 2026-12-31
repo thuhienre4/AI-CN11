@@ -24,6 +24,17 @@ def ensure_user_scope(db: Session, target_user_id: int, current_user: User) -> N
     ensure_student_scope(db, target_user_id, current_user, "You can only access your own quiz data.")
 
 
+# Questions one quick test must cover. Leaving some out counts them as wrong, so a single lucky answer is not 100%.
+QUIZ_LENGTH = 5
+
+
+def score_whole_test(db: Session, attempt: QuizAttempt) -> None:
+    available = db.query(Question.id).filter(Question.lesson_id == attempt.lesson_id).count()
+    required = min(QUIZ_LENGTH, available)
+    if attempt.total_questions < required:
+        attempt.score_percent = round(100 * attempt.correct_answers / required, 2)
+
+
 def finalize_attempt_progress(
     db: Session,
     attempt: QuizAttempt,
@@ -38,6 +49,7 @@ def finalize_attempt_progress(
     if not claimed:
         return attempt
     attempt.status = "submitted"
+    score_whole_test(db, attempt)
 
     already_stored = client_event_id and (
         db.query(LearningEvent)
@@ -246,7 +258,8 @@ def submit_quiz_answer(
         finalize_attempt_progress(db, attempt)
     db.commit()
     db.refresh(quiz_result)
-
+    # Told only once the answer is in: the page then explains the question
+    quiz_result.correct_option_id = next((option.id for option in question.options if option.is_correct), None)
     return quiz_result
 
 

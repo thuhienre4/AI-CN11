@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { sampleLessons } from './courseCatalog'
+import { sampleLessons as allLessons } from './courseCatalog'
 import { EXPERIMENT_KINDS, KNTT_LESSON_EXPERIMENTS, getLessonExperiment } from './knttLessonExperiments'
 import { getSimulationExperimentForLesson } from './simulationExperiments'
 
+// Grades 6 to 9 have labs instead of these experiments
+const sampleLessons = allLessons.filter((lesson) => lesson.grade_level >= 10)
 const lessonNumber = (lesson) => Number(/^Bài\s+(\d+)/.exec(lesson.title)?.[1])
 
 describe('per-lesson experiments for the Kết nối tri thức books', () => {

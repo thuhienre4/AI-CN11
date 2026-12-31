@@ -20,6 +20,7 @@ from auth import (
     teacher_class_names,
 )
 from database import get_db
+from grades import BOOK_NAMES, grade_of_class, in_scope
 from models import LearningEvent, Lesson, LessonProgress, QuizResult, User
 from schemas import (
     LearningDashboardResponse,
@@ -179,7 +180,9 @@ def apply_activity_to_progress(progress: LessonProgress, event: LearningEventCre
         progress.progress_percent = max(progress.progress_percent, 60)
     # "quiz_submitted" is stored as an activity only: quiz evidence comes from server-graded attempts,
     # never from a score the browser reports.
-    elif event.event_type == "lesson_completed":
+    # A lesson is finished by passing its quick test (routes/quiz.py), not by a click: "lesson_completed" from a
+    # browser changes nothing unless the test was passed.
+    elif event.event_type == "lesson_completed" and progress.best_quiz_score >= QUIZ_COMPLETE_SCORE:
         progress.progress_percent = 100
 
     recompute_status(progress)
@@ -229,6 +232,8 @@ def knowledge_unit_for_lesson(lesson: Lesson | None) -> str:
     if not lesson:
         return "Kiến thức Công nghệ"
     course_id = lesson.course_id
+    if course_id // 100 in BOOK_NAMES:
+        return BOOK_NAMES[course_id // 100]
     if course_id <= 3 or 1000 <= course_id < 1100:
         return "Công nghệ 10 - Thiết kế và công nghệ"
     if course_id <= 6 or 1100 <= course_id < 1200:
@@ -346,14 +351,14 @@ def smart_recommendations(progress_rows: List[LessonProgress]) -> List[LearningR
     return sorted(rows, key=lambda item: item.risk_score or 0, reverse=True)[:6]
 
 
-def smart_learning_path(progress_rows: List[LessonProgress]) -> List[LearningRecommendation]:
+def smart_learning_path(progress_rows: List[LessonProgress], grade: int | None = None) -> List[LearningRecommendation]:
     path = smart_recommendations(progress_rows)[:3]
     for item in path:
         item.type = "review"
         item.label = "Ôn lại"
         item.to = f"/lessons/{item.lesson_id}/chat"
     selected = {item.lesson_id for item in path}
-    for progress in [item for item in progress_rows if item.status == "not_started" and item.lesson_id not in selected][:2]:
+    for progress in [item for item in progress_rows if item.status == "not_started" and item.lesson_id not in selected and in_scope(item.lesson_id, grade)][:2]:
         path.append(
             LearningRecommendation(
                 lesson_id=progress.lesson_id,
@@ -415,11 +420,21 @@ def persist_learning_event(db: Session, user_id: int, event_data: LearningEventC
     if event_data.lesson_id is not None:
         get_lesson_or_404(db, event_data.lesson_id)
 
+    event_type = event_data.event_type
+    if event_type == "lesson_completed":
+        passed = (
+            db.query(LessonProgress.id)
+            .filter(LessonProgress.user_id == user_id, LessonProgress.lesson_id == event_data.lesson_id,
+                    LessonProgress.best_quiz_score >= QUIZ_COMPLETE_SCORE)
+            .first()
+        )
+        # The student's own word is kept as such; it earns nothing
+        event_type = "lesson_completed" if passed else "lesson_read"
     event = LearningEvent(
         user_id=user_id,
         lesson_id=event_data.lesson_id,
         client_event_id=event_data.client_event_id,
-        event_type=event_data.event_type,
+        event_type=event_type,
         duration_seconds=event_data.duration_seconds,
         score=event_data.score,
         payload=event_data.payload,
@@ -557,7 +572,7 @@ def get_learning_dashboard(
 ):
     """Return personalized progress, activity and review suggestions for a student."""
     ensure_learning_data_access(db, user_id, current_user)
-    get_user_or_404(db, user_id)
+    grade = grade_of_class(get_user_or_404(db, user_id).student_class)
 
     lesson_query = db.query(Lesson)
     if course_id is not None:
@@ -567,11 +582,14 @@ def get_learning_dashboard(
 
     progress_rows = load_dashboard_progress(db, user_id, lessons)
 
+    # Totals and averages are over the student's own grade and whatever else they opened, not over all seven grades
+    expected = [item for item in progress_rows if item.progress_percent > 0 or course_id is not None or in_scope(item.lesson_id, grade)]
+
     completed_lessons = sum(1 for item in progress_rows if item.status == "completed")
     in_progress_lessons = sum(1 for item in progress_rows if item.status in ("in_progress", "needs_review"))
     average_progress = (
-        round(sum(item.progress_percent for item in progress_rows) / len(progress_rows), 2)
-        if progress_rows
+        round(sum(item.progress_percent for item in expected) / len(expected), 2)
+        if expected
         else 0
     )
     quiz_scores = [item.best_quiz_score for item in progress_rows if item.quiz_attempt_count > 0]
@@ -600,7 +618,7 @@ def get_learning_dashboard(
 
     return LearningDashboardResponse(
         user_id=user_id,
-        total_lessons=len(lessons),
+        total_lessons=len(expected),
         completed_lessons=completed_lessons,
         in_progress_lessons=in_progress_lessons,
         average_progress=average_progress,
@@ -615,7 +633,7 @@ def get_learning_dashboard(
         risk_score=risk_score,
         risk_level=risk_level,
         weak_alerts=[item for item in recommendations if item.priority == "high"],
-        learning_path=smart_learning_path(progress_rows),
+        learning_path=smart_learning_path(progress_rows, grade),
         intervention_plan=intervention_plan(risk_level),
         active_lessons=len(analytics_rows),
         active_lessons_without_quiz=sum(1 for item in analytics_rows if not item["has_quiz_evidence"]),

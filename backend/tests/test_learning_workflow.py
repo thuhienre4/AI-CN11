@@ -201,3 +201,41 @@ def test_risk_score_explains_high_risk_learning_evidence():
     assert analytics["risk_level"] == "high"
     assert analytics["risk_score"] == 100
     assert len(analytics["risk_reasons"]) >= 3
+
+
+def test_a_lesson_is_finished_by_its_quick_test_and_not_by_a_click(api):
+    from models import LearningEvent, LessonProgress, Question, QuestionOption
+
+    client, Session, identities, headers = api
+    me, mine = identities["student"], headers["student"]
+    with Session() as db:
+        have = db.query(Question).filter(Question.lesson_id == 110101).count()
+        for number in range(have, 5):
+            question = Question(id=990000 + number, lesson_id=110101, text=f"Câu {number}", question_type="multiple_choice", points=1)
+            question.options = [QuestionOption(text="Đúng", is_correct=True), QuestionOption(text="Sai", is_correct=False)]
+            db.add(question)
+        db.commit()
+        right = {question.id: next(option.id for option in question.options if option.is_correct)
+                 for question in db.query(Question).filter(Question.lesson_id == 110101)}
+
+    def progress():
+        with Session() as db:
+            return db.query(LessonProgress).filter_by(user_id=me, lesson_id=110101).first()
+
+    client.post(f"/api/learning/users/{me}/events/batch", headers=mine, json=[{"lesson_id": 110101, "client_event_id": "click-0001", "event_type": "lesson_completed"}])
+    assert progress().status != "completed"
+    with Session() as db:
+        assert db.query(LearningEvent).filter_by(user_id=me, event_type="lesson_completed").count() == 0
+
+    def attempt(answers):
+        started = client.post(f"/api/quiz/attempts?user_id={me}", headers=mine, json={"lesson_id": 110101}).json()["id"]
+        for question_id, option_id in answers:
+            told = client.post(f"/api/quiz/submit?user_id={me}", headers=mine, json={"question_id": question_id, "attempt_id": started, "selected_answer": str(option_id), "time_spent_seconds": 5}).json()
+            assert told["correct_option_id"] == right[question_id]
+        return client.post(f"/api/quiz/attempts/{started}/finalize", headers=mine, json={}).json()["score_percent"]
+
+    # One lucky answer is one of five, not 100%
+    assert attempt(list(right.items())[:1]) == 20
+    assert progress().status != "completed"
+    assert attempt(list(right.items())[:5]) == 100
+    assert progress().status == "completed"

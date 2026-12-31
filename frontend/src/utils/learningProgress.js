@@ -1,6 +1,7 @@
 import { sampleLessons } from '../data/courseCatalog'
 import { hasHandsOn } from '../data/modelLessons'
 import { buildJourney, localDay } from './journey'
+import { gradeOfClass, isThcs } from './grades'
 import { readEvents } from './learningEvents'
 
 export { recordLocalLearningEvent, syncPendingLearningEvents } from './learningEvents'
@@ -58,7 +59,8 @@ const updateProgressFromEvent = (progress, event) => {
     progress.progress_percent = Math.max(progress.progress_percent, 75)
   }
 
-  if (event.event_type === 'lesson_completed') {
+  // As on the server: a lesson is finished by its quick test, not by a click
+  if (event.event_type === 'lesson_completed' && progress.best_quiz_score >= 70) {
     progress.progress_percent = 100
   }
 
@@ -127,8 +129,17 @@ export const studentSignalLevel = (lessonRows) => {
   return { score, level: getRiskLevel(score) }
 }
 
+// As backend/grades.py
+const THCS_UNITS = {
+  6: 'Công nghệ 6 - Nhà ở, thực phẩm, trang phục, đồ dùng điện',
+  7: 'Công nghệ 7 - Trồng trọt, lâm nghiệp, chăn nuôi, thủy sản',
+  8: 'Công nghệ 8 - Vẽ kĩ thuật, cơ khí, điện, thiết kế kĩ thuật',
+  9: 'Công nghệ 9 - Định hướng nghề nghiệp, lắp đặt mạng điện',
+}
+
 const getKnowledgeUnit = (lesson) => {
   if (!lesson) return 'Kiến thức Công nghệ'
+  if (THCS_UNITS[lesson.grade_level]) return THCS_UNITS[lesson.grade_level]
   if (Number(lesson.grade_level) === 10 || lesson.course_id <= 3 || (lesson.course_id >= 1000 && lesson.course_id < 1100)) return 'Công nghệ 10 - Thiết kế và công nghệ'
   if (Number(lesson.grade_level) === 11 || lesson.course_id <= 6 || (lesson.course_id >= 1100 && lesson.course_id < 1200)) return 'Công nghệ 11 - Cơ khí và chế tạo'
   return 'Công nghệ 12 - Điện, điện tử và điều khiển'
@@ -283,7 +294,11 @@ const buildInterventionPlan = (dashboard) => {
   ]
 }
 
-export const buildLocalLearningDashboard = (userId) => {
+/** What a student is expected to study: their grade, or grades 10 to 12 when it is not known, and all they opened */
+const expectedOf = (rows, grade) =>
+  rows.filter((row) => row.progress_percent > 0 || (grade ? Number(row.lesson.grade_level) === grade : !isThcs(row.lesson.grade_level)))
+
+export const buildLocalLearningDashboard = (userId, studentClass) => {
   const userEvents = readEvents().filter((event) => String(event.user_id) === String(userId))
   const progressMap = new Map()
 
@@ -297,15 +312,16 @@ export const buildLocalLearningDashboard = (userId) => {
   })
 
   const lessonProgress = enrichProgressRows([...progressMap.values()])
+  const expected = expectedOf(lessonProgress, gradeOfClass(studentClass))
   const activeProgress = lessonProgress.filter((item) => item.progress_percent > 0)
   const completedLessons = lessonProgress.filter((item) => item.status === 'completed').length
   const inProgressLessons = lessonProgress.filter((item) => item.status === 'in_progress' || item.status === 'needs_review').length
   const quizRows = lessonProgress.filter((item) => item.quiz_attempt_count > 0)
-  const masteryScore = lessonProgress.length
-    ? Math.round(lessonProgress.reduce((sum, item) => sum + item.analytics.mastery_score, 0) / lessonProgress.length)
+  const masteryScore = expected.length
+    ? Math.round(expected.reduce((sum, item) => sum + item.analytics.mastery_score, 0) / expected.length)
     : 0
-  const engagementScore = lessonProgress.length
-    ? Math.round(lessonProgress.reduce((sum, item) => sum + item.analytics.engagement_score, 0) / lessonProgress.length)
+  const engagementScore = expected.length
+    ? Math.round(expected.reduce((sum, item) => sum + item.analytics.engagement_score, 0) / expected.length)
     : 0
   const { score: riskScore, level: riskLevel } = studentSignalLevel(lessonProgress)
   const weakAlerts = lessonProgress
@@ -315,11 +331,11 @@ export const buildLocalLearningDashboard = (userId) => {
 
   const dashboard = {
     user_id: userId,
-    total_lessons: lessonProgress.length,
+    total_lessons: expected.length,
     completed_lessons: completedLessons,
     in_progress_lessons: inProgressLessons,
-    average_progress: lessonProgress.length
-      ? Math.round(lessonProgress.reduce((sum, item) => sum + item.progress_percent, 0) / lessonProgress.length)
+    average_progress: expected.length
+      ? Math.round(expected.reduce((sum, item) => sum + item.progress_percent, 0) / expected.length)
       : 0,
     average_quiz_score: quizRows.length
       ? Math.round(quizRows.reduce((sum, item) => sum + item.best_quiz_score, 0) / quizRows.length)
@@ -329,7 +345,7 @@ export const buildLocalLearningDashboard = (userId) => {
     recent_events: userEvents.slice(-10).reverse(),
     lesson_progress: lessonProgress,
     recommendations: buildRecommendations(lessonProgress),
-    learning_path: buildPersonalizedPath(lessonProgress),
+    learning_path: buildPersonalizedPath(expected),
     weak_alerts: weakAlerts,
     mastery_score: masteryScore,
     engagement_score: engagementScore,
@@ -341,7 +357,7 @@ export const buildLocalLearningDashboard = (userId) => {
       weak_lessons: weakAlerts.length,
       simulation_views: lessonProgress.reduce((sum, item) => sum + item.simulation_count, 0),
       quiz_attempts: lessonProgress.reduce((sum, item) => sum + item.quiz_attempt_count, 0),
-      completion_rate: lessonProgress.length ? Math.round((completedLessons / lessonProgress.length) * 100) : 0,
+      completion_rate: expected.length ? Math.round((completedLessons / expected.length) * 100) : 0,
     },
     source: 'local',
   }
@@ -364,7 +380,7 @@ export const buildTeacherLearningAnalytics = () => {
   const students = users.filter((item) => item.role === 'student')
   const studentDashboards = students.map((student) => ({
     student,
-    dashboard: buildLocalLearningDashboard(student.id),
+    dashboard: buildLocalLearningDashboard(student.id, student.student_class),
   }))
   const atRiskStudents = studentDashboards
     .filter((item) => item.dashboard.risk_level !== 'low' || item.dashboard.average_quiz_score < 60)

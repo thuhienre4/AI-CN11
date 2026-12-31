@@ -22,13 +22,17 @@ CHALLENGE_EVENT = "challenge_completed"
 
 LOCAL_OFFSET = timedelta(hours=7)  # days are counted in Vietnam time
 
-# From this day on, opening a lesson is not enough for "study": it has to be marked finished. Earlier days keep
-# the rule they were earned under, so nobody loses points.
-FINISH_RULE_SINCE = "2026-12-31"
+# From this day on points need evidence: "study" is a quick test good enough to finish the lesson, "quiz" is a passed
+# one, and a day counts only if something was really done on it. Earlier days keep the rule they were earned under,
+# so nobody loses points.
+EVIDENCE_SINCE = "2026-12-31"
+FINISH_SCORE = 70
+PASS_SCORE = 60
+WORK_EVENTS = {"quiz_submitted", "simulation_completed", "challenge_completed", "game_played", "assistant_question", "self_assessment"}
 
 DAILY_TASKS = [
     ("study", "Học xong một bài", {"lesson_completed"}),
-    ("quiz", "Làm một bài kiểm tra nhanh", {"quiz_submitted"}),
+    ("quiz", "Đạt một bài kiểm tra nhanh", {"quiz_submitted"}),
     ("model", "Mở mô hình 3D hoặc phòng lab", {"simulation_opened", "simulation_completed"}),
 ]
 
@@ -100,18 +104,31 @@ def build_journey(lessons: Iterable[dict], events: Iterable[tuple], today: str) 
     for event_type, day, _ in events:
         types_by_day.setdefault(day, set()).add(event_type)
 
+    best_test: dict[str, float] = {}
+    for event_type, day, score in events:
+        if event_type == "quiz_submitted":
+            best_test[day] = max(best_test.get(day, 0), score or 0)
+    # Opening pages all day is not a day of study
+    worked = {day for day, types in types_by_day.items() if day < EVIDENCE_SINCE or types & WORK_EVENTS}
+
     def task_done(day: str, task_id: str, wanted: set[str]) -> bool:
         types = types_by_day.get(day, set())
-        return bool(types & wanted) or (task_id == "study" and day < FINISH_RULE_SINCE and "lesson_viewed" in types)
+        if day < EVIDENCE_SINCE:
+            return bool(types & wanted) or (task_id == "study" and "lesson_viewed" in types)
+        if task_id == "study":
+            return best_test.get(day, 0) >= FINISH_SCORE
+        if task_id == "quiz":
+            return best_test.get(day, 0) >= PASS_SCORE
+        return bool(types & wanted)
 
     full_days = sum(1 for day in types_by_day if all(task_done(day, task_id, wanted) for task_id, _, wanted in DAILY_TASKS))
-    current_streak, best_streak = _streaks(set(types_by_day), today)
+    current_streak, best_streak = _streaks(worked, today)
 
     breakdown = {
         "lessons": completed * XP_LESSON_COMPLETED,
         "quizzes": quiz_xp,
         "models": models * XP_MODEL_OPENED,
-        "active_days": len(types_by_day) * XP_ACTIVE_DAY,
+        "active_days": len(worked) * XP_ACTIVE_DAY,
         "daily_tasks": full_days * XP_DAILY_TASKS,
         "challenges": sum(int(score * XP_CHALLENGE_MAX / 100 + 0.5) for score in challenges),
     }
@@ -135,7 +152,7 @@ def build_journey(lessons: Iterable[dict], events: Iterable[tuple], today: str) 
         "next_level_xp": level_floor(level + 1),
         "breakdown": breakdown,
         "streak": {"current": current_streak, "best": best_streak},
-        "active_days": len(types_by_day),
+        "active_days": len(worked),
         "challenge_today": challenge_today,
         "daily_tasks": [
             {"id": task_id, "title": title, "done": task_done(today, task_id, wanted)} for task_id, title, wanted in DAILY_TASKS

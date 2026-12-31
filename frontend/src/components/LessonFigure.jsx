@@ -2,14 +2,15 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, AudioWaveform, BatteryMedium, Binary, Bolt, Bot, Box, Car, CircleDot, CircuitBoard, Cog, Container, Cpu, Cuboid, Cylinder, Disc3, Droplets, Factory,
-  Fan, FileText, FlaskConical, Gauge, Hexagon, House, Layers, Leaf, Lightbulb, Magnet, Package, Plug, PlugZap, Radar, RadioTower, Ruler, Server, ShieldCheck, Square,
-  SunMedium, Thermometer, ToggleLeft, Triangle, TriangleAlert, UserRound, Wind, Zap,
+  Coins, Fan, FileText, Fish, FlaskConical, Gauge, GraduationCap, Hand, HeartPulse, Hexagon, House, Layers, Leaf, Lightbulb, Magnet, Package, Plug, PlugZap, Radar, RadioTower, Ruler, Server, ShieldCheck, Shirt, Sprout, Square,
+  SunMedium, Thermometer, ToggleLeft, TreePine, Triangle, TriangleAlert, UserRound, Utensils, Wind, Wrench, Zap,
 } from 'lucide-react'
 import { DrawingSheet, FloorPlan, IsometricPicture, ObliquePicture, ThreadAnswer } from './drawing/DrawingFigures'
 import { SECTION_TASKS, findDrawingObject } from '../data/drawingPractice'
-import { KNTT_LESSON_MODELS } from '../data/knttLessonModels'
+import { LESSON_DIAGRAMS } from '../data/lessonDiagrams'
 import { hasModel } from '../data/modelLessons'
 import { labsForLesson } from '../data/vrLabs'
+import { gradeOfLessonId } from '../utils/grades'
 import { BOX_VIEWS, VIEW_IDS } from '../simulations/projectionBox'
 import { useAuthStore } from '../store'
 import { fullSection, threeViews } from '../utils/drawingGeometry'
@@ -18,12 +19,14 @@ import { recordLocalLearningEvent } from '../utils/learningEvents'
 const ProjectionBoxScene = lazy(() => import('./drawing/ProjectionBoxScene'))
 
 // The shapes of the 3D lesson models, as small symbols
-const ICONS = {
+export const ICONS = {
   idea: Lightbulb, gear: Cog, chip: Cpu, house: House, sensor: Radar, bulb: Lightbulb, plant: Factory, generator: PlugZap, fan: Fan, cube: Box, sheet: FileText,
   layers: Layers, solar: SunMedium, board: CircuitBoard, robot: Bot, gauge: Gauge, shield: ShieldCheck, leaf: Leaf, person: UserRound, wave: AudioWaveform, plane: Square,
   screw: Bolt, nut: Hexagon, meter: Gauge, lathe: Cog, ingot: Package, shaft: Cylinder, coil: Magnet, tire: Disc3, warning: TriangleAlert, piston: Cylinder, pump: Droplets,
   radiator: Thermometer, tank: Container, disc: Disc3, spring: AudioWaveform, car: Car, tower: RadioTower, transformer: Zap, star: CircleDot, triangle: Triangle, turbine: Wind,
   cabinet: Server, socket: Plug, switch: ToggleLeft, battery: BatteryMedium, gate: Binary,
+  // Used by the diagrams of grades 6 to 9 only
+  food: Utensils, shirt: Shirt, sprout: Sprout, tree: TreePine, fish: Fish, hand: Hand, ruler: Ruler, wrench: Wrench, money: Coins, heart: HeartPulse, school: GraduationCap,
 }
 
 const Frame = ({ title, children }) => (
@@ -99,7 +102,7 @@ function ProjectionFigure({ lessonId }) {
         </div>
         <figure className="min-w-0">
           <DrawingSheet shape={shape} views={views} label="Ba hình chiếu của giá đỡ" />
-          <figcaption className="text-center text-sm font-semibold text-slate-700">Ba hình chiếu của giá đỡ (Hình 9.10)</figcaption>
+          <figcaption className="text-center text-sm font-semibold text-slate-700">Ba hình chiếu của giá đỡ{gradeOfLessonId(lessonId) === 10 ? ' (Hình 9.10)' : ''}</figcaption>
         </figure>
       </div>
     </Frame>
@@ -136,6 +139,8 @@ const FIGURES = {
   '10-10': SectionFigure,
   '10-11': AxonometricFigure,
   '10-13': () => <Pair title="Cách vẽ ren" items={[['Ren ngoài', <ThreadAnswer key="shaft" kind="shaft" />], ['Ren trong', <ThreadAnswer key="hole" kind="hole" />]]} />,
+  '8-2': ProjectionFigure,
+  '8-5': () => <Frame title="Mặt bằng ngôi nhà"><FloorPlan /></Frame>,
   '10-15': () => <Frame title="Mặt bằng ngôi nhà"><FloorPlan /></Frame>,
 }
 
@@ -165,19 +170,25 @@ function StageDiagram({ model }) {
 /** The pictures at the head of a lesson: a figure of its own, its 3D model or lab, and its diagram. */
 export default function LessonFigure({ lesson, lessonId, stageKey }) {
   const Figure = FIGURES[stageKey]
-  const model = KNTT_LESSON_MODELS[stageKey]
+  const model = LESSON_DIAGRAMS[stageKey]
   const lab = labsForLesson(lessonId)[0]
-  const link = hasModel(lessonId) ? [`/lessons/${lessonId}/3d`, Cuboid, 'Mở mô hình 3D', 'Xoay, phóng to, cho chạy thử'] : lab ? [lab.to, FlaskConical, 'Vào phòng lab', lab.title] : null
-  const LinkIcon = link?.[1]
+  const links = [
+    ...(hasModel(lessonId) ? [[`/lessons/${lessonId}/3d`, Cuboid, 'Mở mô hình 3D', 'Xoay, phóng to, cho chạy thử']] : []),
+    ...(lab ? [[lab.to, FlaskConical, 'Vào phòng lab', lab.title]] : []),
+  ]
   return (
     <div className="space-y-4">
       {Figure && <Figure lesson={lesson} lessonId={lessonId} />}
-      {link && (
-        <Link to={link[0]} className="flex items-center gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-slate-950 transition hover:border-blue-700">
-          <LinkIcon size={38} strokeWidth={1.5} className="shrink-0 text-blue-800" aria-hidden="true" />
-          <span className="min-w-0 flex-1"><strong className="block text-lg font-bold leading-6">{link[2]}</strong><span className="text-sm text-slate-600">{link[3]}</span></span>
-          <ArrowRight size={22} className="shrink-0" aria-hidden="true" />
-        </Link>
+      {links.length > 0 && (
+        <div className={`grid gap-3 ${links.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+          {links.map(([to, LinkIcon, title, line]) => (
+            <Link key={to} to={to} className="flex items-center gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-slate-950 transition hover:border-blue-700">
+              <LinkIcon size={34} strokeWidth={1.5} className="shrink-0 text-blue-800" aria-hidden="true" />
+              <span className="min-w-0 flex-1"><strong className="block text-lg font-bold leading-6">{title}</strong><span className="text-sm text-slate-600">{line}</span></span>
+              <ArrowRight size={22} className="shrink-0" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
       )}
       {model && <StageDiagram model={model} />}
     </div>

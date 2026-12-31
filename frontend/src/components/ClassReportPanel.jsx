@@ -154,7 +154,7 @@ export default function ClassReportPanel() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead className="text-xs uppercase tracking-wide text-slate-500">
-                    <tr><th className="py-2 pr-3 font-semibold">Học sinh</th><th className="px-3 py-2 font-semibold">Lớp</th><th className="px-3 py-2 text-right font-semibold">Bài xong</th><th className="px-3 py-2 text-right font-semibold">Điểm KT</th><th className="px-3 py-2 text-right font-semibold">Phút học</th><th className="px-3 py-2 text-right font-semibold">Cấp</th><th className="py-2 pl-3 text-right font-semibold">Gần nhất</th></tr>
+                    <tr><th className="py-2 pr-3 font-semibold">Học sinh</th><th className="px-3 py-2 font-semibold">Lớp</th><th className="px-3 py-2 text-right font-semibold">Bài xong</th><th className="px-3 py-2 text-right font-semibold">KT lần đầu</th><th className="px-3 py-2 text-right font-semibold">KT cao nhất</th><th className="px-3 py-2 text-right font-semibold">Phút học</th><th className="px-3 py-2 text-right font-semibold">Cấp</th><th className="py-2 pl-3 text-right font-semibold">Gần nhất</th></tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {report.students.map((student) => (
@@ -162,6 +162,7 @@ export default function ClassReportPanel() {
                         <td className="py-2 pr-3 font-medium text-slate-900">{student.name}</td>
                         <td className="px-3 py-2">{student.class_name}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{student.lessons_completed}/{student.lessons_started}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{score(student.average_first_quiz)}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{score(student.average_best_quiz)}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{student.minutes}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{student.level}</td>
@@ -171,7 +172,7 @@ export default function ClassReportPanel() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 text-xs text-slate-500">“Bài xong” là số bài hoàn thành trên số bài đã bắt đầu. “Điểm KT” là trung bình điểm kiểm tra nhanh cao nhất của các bài đã làm.</p>
+              <p className="mt-3 text-xs text-slate-500">“Bài xong” là số bài hoàn thành trên số bài đã bắt đầu. “KT lần đầu” phản ánh đúng mức hiểu hơn, vì các lần sau học sinh đã xem giải thích.</p>
             </>
           )}
         </div>

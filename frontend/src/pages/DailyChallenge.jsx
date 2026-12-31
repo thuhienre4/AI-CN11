@@ -2,9 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
-import { sampleLessons, sampleQuestions } from '../data/courseCatalog'
+import { sampleQuestions } from '../data/catalogQuestions'
+import { sampleLessons } from '../data/courseCatalog'
 import { learningAPI } from '../services/api'
 import { useAuthStore } from '../store'
+import { startingGrade } from '../utils/gradeChoice'
+import { gradeOfLessonId } from '../utils/grades'
 import { CHALLENGE_EVENT, XP, localDay } from '../utils/journey'
 import { buildLocalLearningDashboard, recordLocalLearningEvent } from '../utils/learningProgress'
 
@@ -36,13 +39,13 @@ const LOCAL_KEY = (userId, day) => `engine_lab_challenge_${userId}_${day}`
 /** The offline challenge: the same priorities as the server, from what is stored on this device. */
 const localChallenge = (user, day) => {
   const progress = new Map(buildLocalLearningDashboard(user.id).lesson_progress.map((row) => [row.lesson_id, row]))
-  const grade = (user.student_class || '').match(/^\s*(10|11|12)/)?.[1]
+  const grade = startingGrade(user)
   const groups = { weak: [], started: [], grade: [] }
   for (const question of sampleQuestions) {
     const row = progress.get(question.lesson_id)
     if (row?.quiz_attempt_count > 0 && row.best_quiz_score < 80) groups.weak.push(question)
     else if (row?.progress_percent > 0) groups.started.push(question)
-    else if (!grade || String(question.lesson_id).startsWith(grade)) groups.grade.push(question)
+    else if (gradeOfLessonId(question.lesson_id) === grade) groups.grade.push(question)
   }
   const reasons = { weak: 'Bài em cần ôn thêm', started: 'Bài em đang học', grade: 'Bài trong chương trình khối của em' }
   const random = seeded(`${user.id}:${day}`)

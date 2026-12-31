@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { ChartNoAxesCombined, ClipboardList, Gamepad2, Megaphone } from 'lucide-react'
 import { sampleCourses, sampleLessons } from '../data/courseCatalog'
+import { GRADES } from '../utils/grades'
 import { SHOW_MATERIALS } from '../data/features'
 import ClassReportPanel from '../components/ClassReportPanel'
 import GblExperimentPanel from '../components/GblExperimentPanel'
@@ -162,6 +163,13 @@ const isAssignmentVisibleToUser = (assignment, user, isTeacher) => {
   if (!targetClass) return true
   return normalizeClassName(user?.student_class).toLowerCase() === targetClass.toLowerCase()
 }
+
+// Thirty-odd courses are only findable under their grade
+const CourseOptions = () => GRADES.map((grade) => (
+  <optgroup key={grade} label={`Khối ${grade}`}>
+    {sampleCourses.filter((course) => course.grade_level === grade).map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+  </optgroup>
+))
 
 export default function Classroom() {
   const user = useAuthStore((state) => state.user)
@@ -657,9 +665,7 @@ export default function Classroom() {
                 className="w-full rounded-md border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
               >
                 <option value="">Thông báo chung</option>
-                {sampleCourses.map((course) => (
-                  <option key={course.id} value={course.id}>{course.title}</option>
-                ))}
+                <CourseOptions />
               </select>
                 <button type="submit" className="primary-button w-full">Đăng thông báo</button>
               </form>
@@ -741,9 +747,7 @@ export default function Classroom() {
                     className="rounded-md border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500"
                   >
                     <option value="">Tất cả học phần</option>
-                    {sampleCourses.map((course) => (
-                      <option key={course.id} value={course.id}>{course.title}</option>
-                    ))}
+                    <CourseOptions />
                   </select>
                   <select
                     name="lessonId"
@@ -822,9 +826,7 @@ export default function Classroom() {
                   className="w-full min-w-0 rounded-md border-slate-300 text-sm sm:w-56 focus:border-emerald-500 focus:ring-emerald-500"
                 >
                   <option value="">Tất cả học phần</option>
-                  {sampleCourses.map((course) => (
-                    <option key={course.id} value={course.id}>{course.title}</option>
-                  ))}
+                  <CourseOptions />
                 </select>
               </div>
             </div>

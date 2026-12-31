@@ -4,7 +4,8 @@
 // becomes a "match" round (pair each component with its role). Chapters whose lessons have a dedicated
 // 3D model instead of stages get hand-written rounds below.
 import { sampleCourses, sampleLessons } from './courseCatalog'
-import { KNTT_LESSON_MODELS } from './knttLessonModels'
+import { LESSON_DIAGRAMS } from './lessonDiagrams'
+import { THCS_SEQUENCES } from './thcsLessonModels'
 
 export const ROUND_POINTS = 100
 export const MAX_SEQUENCE_ITEMS = 7
@@ -17,6 +18,7 @@ export const SEQUENCE_LESSONS = new Set([
   '10-2', '10-6', '10-9', '10-10', '10-11', '10-16', '10-17', '10-18', '10-21', '10-22',
   '11-1', '11-7', '11-9', '11-10', '11-11', '11-13', '11-15', '11-22', '11-23', '11-24', '11-25',
   '12-1', '12-4', '12-5', '12-6', '12-7', '12-8', '12-10', '12-17', '12-20',
+  ...THCS_SEQUENCES,
 ])
 
 const lessonNumber = (title = '') => Number(/^Bài\s+(\d+)/.exec(title)?.[1])
@@ -66,7 +68,7 @@ const EXTRA_ROUNDS = {
 
 const lessonRounds = (lesson) => {
   const key = `${lesson.grade_level}-${lessonNumber(lesson.title)}`
-  const model = KNTT_LESSON_MODELS[key]
+  const model = LESSON_DIAGRAMS[key]
   if (!model || model.stages.length < 3) return []
   const base = { lesson: lesson.title, objective: model.objective }
   const rounds = []

@@ -145,7 +145,7 @@ from Gemini, the safe backend fallback, or offline browser fallback.
 ## Catalog and Offline Event Synchronization
 
 Fresh backend databases are automatically seeded from
-`backend/data/course_catalog.json` (19 courses, 73 lessons, and 146 questions).
+`backend/data/course_catalog.json` (34 courses, 135 lessons, and 854 questions, grades 6 to 12).
 After editing the frontend curriculum, regenerate this artifact with:
 
 ```powershell

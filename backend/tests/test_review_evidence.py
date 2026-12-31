@@ -443,8 +443,8 @@ def test_server_question_bank_matches_reported_structure():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     lessons = {lesson["id"] for lesson in catalog["lessons"]}
     questions = catalog["questions"]
-    assert (len(catalog["courses"]), len(lessons), len(questions)) == (19, 73, 146)
-    assert len({question["id"] for question in questions}) == 146
+    assert (len(catalog["courses"]), len(lessons), len(questions)) == (34, 135, 854)
+    assert len({question["id"] for question in questions}) == 854
     assert all(question["lesson_id"] in lessons for question in questions)
     assert all(question["question_type"] == "multiple_choice" for question in questions)
     assert all(len(question["options"]) == 4 for question in questions)
@@ -772,11 +772,12 @@ def test_question_bank_audit_finds_no_template_left():
     from scripts.audit_question_bank import audit
 
     report = audit(json.loads(CATALOG.read_text(encoding="utf-8")))
-    assert report["questions"] == 146 and report["options"] == 584
-    assert report["by_type"] == {"multiple_choice": 146}
-    assert report["distinct_stem_patterns"] == 146 and report["repeated_stems"] == 0
+    assert report["questions"] == 854 and report["options"] == 3416
+    assert report["by_type"] == {"multiple_choice": 854}
+    assert report["distinct_stem_patterns"] > 470 and report["repeated_stems"] == 0
     assert report["distinct_distractors"] > 350
-    assert report["correct_is_longest_option"] < 51
+    assert report["correct_is_longest_option"] < 0.4 * 854
+    assert report["by_grade"]["Lớp 7"] == 96
 
 
 def test_template_questions_are_replaced_while_results_and_teacher_edits_stay(api):

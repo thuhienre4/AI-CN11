@@ -1,17 +1,22 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { CAREER_LESSONS } from '../data/careerGames'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Bot, BriefcaseBusiness, ClipboardCheck, Cuboid, FlaskConical, Gamepad2 } from 'lucide-react'
 import { SHOW_CAREERS, SHOW_MATERIALS } from '../data/features'
 import { materialsForLesson } from '../data/lessonMaterials'
-import toast from 'react-hot-toast'
-import { lessonsAPI } from '../services/api'
+import { learningAPI, lessonsAPI } from '../services/api'
 import { useAuthStore } from '../store'
-import { getInteractiveActivity, getSampleLesson } from '../data/courseCatalog'
-import { recordLocalLearningEvent } from '../utils/learningEvents'
+import { getSampleLesson } from '../data/courseCatalog'
+import { loadDeepLesson } from '../data/deepLessons'
+import { LESSON_DIAGRAMS } from '../data/lessonDiagrams'
+import { allThptQuestions } from '../data/thptQuestionBank'
+import { readEvents, recordLocalLearningEvent } from '../utils/learningEvents'
 import { useLearningSession } from '../hooks/useLearningSession'
 import { canActAsTeacher } from '../utils/roles'
+import { buildLessonActivity } from '../utils/lessonActivity'
 import { lessonReading } from '../utils/lessonReading'
+import { FINISH_SCORE } from '../utils/journey'
+import LessonActivities from '../components/LessonActivities'
 import LessonSelfAssessment from '../components/assessment/LessonSelfAssessment'
 import { DeepNotes, DrawingTasks, LessonQuestions } from '../components/DeepLesson'
 import { hasModel } from '../data/modelLessons'
@@ -24,167 +29,14 @@ const OWN_STEPS = ['11-12', '11-17', '11-18', '11-19', '11-21', '12-21', '12-23'
 
 const TABS = [['learn', 'Học'], ['practice', 'Luyện'], ['check', 'Tự kiểm tra']]
 
-function InteractiveLearning({ activity }) {
-  const [openCard, setOpenCard] = useState(null)
-  const [selectedTerm, setSelectedTerm] = useState(activity.matching[0]?.term || '')
-  const [selectedAnswer, setSelectedAnswer] = useState('')
-  const [matchFeedback, setMatchFeedback] = useState(null)
-  const [scenarioFeedback, setScenarioFeedback] = useState(null)
-  const [checkedItems, setCheckedItems] = useState([])
-
-  const currentMatch = activity.matching.find((item) => item.term === selectedTerm)
-
-  const checkMatch = () => {
-    const isCorrect = selectedAnswer === currentMatch?.answer
-    setMatchFeedback(
-      isCorrect
-        ? 'Đúng. Em đã ghép đúng nhiệm vụ của bộ phận/hệ thống.'
-        : 'Chưa đúng. Hãy đọc lại nhiệm vụ rồi thử ghép lại.'
-    )
-  }
-
-  const toggleChecklist = (item) => {
-    setCheckedItems((prev) =>
-      prev.includes(item) ? prev.filter((value) => value !== item) : [...prev, item]
-    )
-  }
-
-  return (
-    <details className="fold">
-      <summary>Hoạt động ghi nhớ</summary>
-      <div className="grid gap-5 xl:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <h3 className="font-bold text-slate-950">1. Thẻ lật ghi nhớ</h3>
-          <div className="mt-3 space-y-3">
-            {activity.flashcards.map((card, index) => (
-              <button
-                key={card.front}
-                type="button"
-                onClick={() => setOpenCard(openCard === index ? null : index)}
-                className="w-full rounded-md border border-slate-200 bg-white p-4 text-left transition hover:border-blue-300"
-              >
-                <p className="text-sm font-semibold text-slate-900">{card.front}</p>
-                {openCard === index && (
-                  <p className="mt-3 rounded-md bg-blue-50 p-3 text-sm leading-6 text-blue-900">
-                    {card.back}
-                  </p>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <h3 className="font-bold text-slate-950">2. Ghép cặp khái niệm - ý nghĩa</h3>
-          <div className="mt-3 space-y-3">
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-slate-700">Khái niệm</label>
-              <select
-                value={selectedTerm}
-                onChange={(event) => {
-                  setSelectedTerm(event.target.value)
-                  setSelectedAnswer('')
-                  setMatchFeedback(null)
-                }}
-                className="w-full rounded-md border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-              >
-                {activity.matching.map((item) => (
-                  <option key={item.term} value={item.term}>
-                    {item.term}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-slate-700">Ý nghĩa / nhiệm vụ</label>
-              <select
-                value={selectedAnswer}
-                onChange={(event) => {
-                  setSelectedAnswer(event.target.value)
-                  setMatchFeedback(null)
-                }}
-                className="w-full rounded-md border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-              >
-                <option value="">Chọn ý nghĩa phù hợp</option>
-                {activity.matching.map((item) => (
-                  <option key={item.answer} value={item.answer}>
-                    {item.answer}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button type="button" onClick={checkMatch} className="primary-button w-full">
-              Kiểm tra ghép cặp
-            </button>
-            {matchFeedback && (
-              <p className="rounded-md bg-white p-3 text-sm leading-6 text-slate-700">{matchFeedback}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <h3 className="font-bold text-slate-950">3. {activity.scenario.title}</h3>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{activity.scenario.prompt}</p>
-          <div className="mt-3 space-y-2">
-            {activity.scenario.options.map((option) => (
-              <button
-                key={option.text}
-                type="button"
-                onClick={() => setScenarioFeedback(option)}
-                className="w-full rounded-md border border-slate-200 bg-white p-3 text-left text-sm transition hover:border-blue-300 hover:bg-blue-50"
-              >
-                {option.text}
-              </button>
-            ))}
-          </div>
-          {scenarioFeedback && (
-            <div
-              className={`mt-3 rounded-md p-3 text-sm leading-6 ${
-                scenarioFeedback.correct ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'
-              }`}
-            >
-              {scenarioFeedback.feedback}
-            </div>
-          )}
-        </div>
-
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <h3 className="font-bold text-slate-950">4. Tự giải thích trước khi kiểm tra nhanh</h3>
-          <div className="mt-3 space-y-3">
-            {activity.explainChecklist.map((item) => (
-              <label key={item} className="flex gap-3 rounded-md bg-white p-3 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={checkedItems.includes(item)}
-                  onChange={() => toggleChecklist(item)}
-                  className="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span>{item}</span>
-              </label>
-            ))}
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
-            <div
-              className="h-full bg-blue-600 transition-all"
-              style={{ width: `${(checkedItems.length / activity.explainChecklist.length) * 100}%` }}
-            ></div>
-          </div>
-          <p className="mt-2 text-sm text-slate-500">
-            Hoàn thành {checkedItems.length}/{activity.explainChecklist.length} ý.
-          </p>
-        </div>
-      </div>
-    </details>
-  )
-}
-
 export default function LessonDetail() {
   const { lessonId } = useParams()
   const [params, setParams] = useSearchParams()
   const user = useAuthStore((state) => state.user)
   const [lesson, setLesson] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [isCompleted, setIsCompleted] = useState(false)
+  const [best, setBest] = useState(null)
+  const [deep, setDeep] = useState(null)
   useLearningSession({ userId: user?.id, lessonId, eventType: 'lesson_session' })
 
   useEffect(() => {
@@ -212,20 +64,38 @@ export default function LessonDetail() {
     }
   }
 
-  const markLessonCompleted = () => {
-    recordLocalLearningEvent(user?.id, {
-      lesson_id: Number(lessonId),
-      event_type: 'lesson_completed',
-      duration_seconds: 180,
-      payload: { source: 'manual_complete_button' },
+  useEffect(() => {
+    let active = true
+    setDeep(null)
+    loadDeepLesson(lesson).then((notes) => active && setDeep(notes)).catch(() => {})
+    return () => { active = false }
+  }, [lesson])
+
+  // The best quick test decides whether the lesson is finished
+  useEffect(() => {
+    if (!user?.id) return undefined
+    let active = true
+    const here = readEvents().filter((event) => String(event.user_id) === String(user.id) && event.event_type === 'quiz_submitted' && Number(event.lesson_id) === Number(lessonId)).map((event) => Number(event.score || 0))
+    setBest(here.length ? Math.max(...here) : null)
+    learningAPI.getDashboard(user.id).then(({ data }) => {
+      const row = data?.lesson_progress?.find((item) => item.lesson_id === Number(lessonId))
+      if (active && row?.quiz_attempt_count > 0) setBest((value) => Math.max(value ?? 0, row.best_quiz_score))
+    }).catch(() => {})
+    return () => { active = false }
+  }, [user?.id, lessonId])
+
+  const activity = useMemo(() => {
+    const number = Number(/^Bài\s+(\d+)/.exec(lesson?.title || '')?.[1])
+    return buildLessonActivity({
+      deep,
+      model: LESSON_DIAGRAMS[`${lesson?.grade_level}-${number}`],
+      questions: allThptQuestions().filter((item) => item.grade === Number(lesson?.grade_level) && item.lesson === number),
+      keyPoints: lesson?.key_points || [],
     })
-    setIsCompleted(true)
-    toast.success('Đã cập nhật hoàn thành bài học')
-  }
+  }, [deep, lesson])
 
   if (isLoading) return <div className="page-container text-center text-slate-600">Đang tải...</div>
 
-  const activity = getInteractiveActivity(lessonId)
   // Teachers open a quiz room seeded with this lesson's questions; students join one with its code
   const lessonNumber = Number(/^Bài\s+(\d+)/.exec(lesson?.title || '')?.[1]) || ''
   const quizRoomLink = canActAsTeacher(user)
@@ -282,7 +152,7 @@ export default function LessonDetail() {
             {!reading.paragraph && !reading.points.length && <p className="text-base leading-8 text-slate-700">Nội dung bài học đang được cập nhật.</p>}
           </section>
 
-          <DeepNotes lesson={lesson} />
+          <DeepNotes deep={deep} />
 
           {lesson?.visual_steps && OWN_STEPS.includes(stageKey) && (
             <details className="fold">
@@ -305,13 +175,15 @@ export default function LessonDetail() {
               <div><ul className="list-disc space-y-1.5 pl-5 leading-7 text-slate-700">{section.items.map((item) => <li key={item}>{item}</li>)}</ul></div>
             </details>
           ))}
-          <button type="button" onClick={markLessonCompleted} disabled={isCompleted} className="primary-button min-h-12 w-full disabled:opacity-60">{isCompleted ? '✓ Đã hoàn thành' : 'Đánh dấu hoàn thành'}</button>
+          {best !== null && best >= FINISH_SCORE
+            ? <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-center font-bold text-emerald-900">✓ Đã hoàn thành bài · {Math.round(best)}%</p>
+            : <Link to={`/lessons/${lessonId}/quiz`} className="primary-button min-h-12 w-full">{best === null ? 'Kiểm tra nhanh để hoàn thành bài' : `Lần trước đạt ${Math.round(best)}%. Làm lại để hoàn thành`}</Link>}
         </div>
 
         <div id="part-practice" role="tabpanel" aria-labelledby="tab-practice" hidden={tab !== 'practice'} className="space-y-4">
           <DrawingTasks lesson={lesson} />
+          <LessonActivities key={`${lessonId}-${Boolean(deep)}`} activity={activity} />
           <LessonQuestions lesson={lesson} />
-          <InteractiveLearning activity={activity} />
         </div>
 
         <div id="part-check" role="tabpanel" aria-labelledby="tab-check" hidden={tab !== 'check'} className="space-y-4">

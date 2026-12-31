@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
+import { useLabLesson } from '../hooks/useLabLesson'
 import { Check, X } from 'lucide-react'
 import { LabDots, LabHeader, LabQuestion, LabResult } from '../components/lab/LabParts'
 import { OPENINGS, PLAN_MISSIONS, checkPlan, planPoints, ruleTexts, wallSlots } from '../simulations/planLab'
 
 const LESSON = 'Bài 15. Bản vẽ xây dựng'
+const plain = (text) => text.replace(/ \((Hình|Vận dụng)[^)]*\)/g, '').replace(/Hình [\d.]+: /g, 'Thứ tự: ')
+const withoutFigures = (mission) => ({ ...mission, name: plain(mission.name), ask: { ...mission.ask, why: plain(mission.ask.why) } })
 const LESSON_ID = 100208
 const SIZE = { door: 900, double: 1200, window: 1200 }
 
@@ -67,7 +70,9 @@ export default function PlanLab() {
   const [picked, setPicked] = useState(null)
   const [rows, setRows] = useState([])
   const [times, setTimes] = useState({ start: Date.now(), end: null })
-  const mission = PLAN_MISSIONS[index]
+  // The figure numbers are those of the grade 10 book
+  const ownBook = useLabLesson(LESSON_ID).lessonId === LESSON_ID
+  const mission = ownBook ? PLAN_MISSIONS[index] : withoutFigures(PLAN_MISSIONS[index])
   const slots = useMemo(() => wallSlots(mission.rooms, mission.open), [mission])
   const done = times.end !== null
   const passed = Boolean(result) && Object.values(result).every(Boolean)

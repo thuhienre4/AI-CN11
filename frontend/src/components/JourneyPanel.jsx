@@ -210,7 +210,7 @@ export default function JourneyPanel({ userId, showLeaderboard = true }) {
       <details className="fold mt-3">
         <summary>Cách tính điểm</summary>
         <div>
-          <p className="text-sm leading-6 text-slate-600">Học xong và hiểu bài thì được điểm. Mỗi bài tính một lần; làm lại kiểm tra để nâng điểm thì được thêm.</p>
+          <p className="text-sm leading-6 text-slate-600">Bài hoàn thành khi kiểm tra nhanh đúng từ 4/5 câu. Chỉ mở trang thì không có điểm. Mỗi bài tính một lần; nâng được điểm kiểm tra thì được thêm.</p>
           <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
             {BREAKDOWN.map(([key, label]) => (
               <div key={key} className="flex gap-1.5"><dt>{label}:</dt><dd className="font-bold tabular-nums text-slate-900">{journey.breakdown[key]}</dd></div>

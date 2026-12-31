@@ -214,6 +214,7 @@ class QuizResultResponse(QuizResultBase):
     user_id: int
     is_correct: bool
     points_earned: float
+    correct_option_id: Optional[int] = None
     created_at: datetime
 
     class Config:

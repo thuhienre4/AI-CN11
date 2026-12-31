@@ -56,7 +56,7 @@ def seed_class(Session, identities):
                            last_accessed_at=now - timedelta(days=1)),
             LessonProgress(user_id=identities["other"], lesson_id=110101, status="completed", progress_percent=100,
                            best_quiz_score=100, quiz_attempt_count=1, simulation_count=1, last_accessed_at=now),
-            LearningEvent(user_id=identities["student"], lesson_id=110101, event_type="lesson_completed", occurred_at=now),
+            LearningEvent(user_id=identities["student"], lesson_id=110101, event_type="quiz_submitted", score=100, occurred_at=now),
             # question 1101001: the student is right; both classmates are wrong on their first answer
             QuizResult(user_id=identities["student"], question_id=1101001, selected_answer="11010001", is_correct=True,
                        created_at=now - timedelta(minutes=5)),
@@ -140,4 +140,4 @@ def test_the_csv_export_opens_in_excel_and_cannot_carry_a_formula(api):
     assert "'=Bình" in names and "An" in names
     an = next(row for row in rows[1:] if row[0] == "An")
     # The last column counts objectives the student rated "not yet secure" in a self-assessment
-    assert an[1:7] == ["11A1", "1", "1", "100.0", "1", "10"] and an[8:] == ["95", "1", "0"]
+    assert an[1:8] == ["11A1", "1", "1", "100.0", "", "1", "10"] and an[9:] == ["95", "1", "0"]

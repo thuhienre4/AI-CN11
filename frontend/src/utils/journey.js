@@ -4,12 +4,15 @@
 export const XP = { lessonCompleted: 40, quizMax: 40, modelOpened: 10, activeDay: 5, dailyTasks: 15, challengeMax: 20 }
 export const CHALLENGE_EVENT = 'challenge_completed'
 
-// From this day on, opening a lesson is not enough for "study"; earlier days keep the rule they were earned under
-const FINISH_RULE_SINCE = '2026-12-31'
+// From this day on points need evidence; earlier days keep the rule they were earned under (see backend/journey.py)
+const EVIDENCE_SINCE = '2026-12-31'
+export const FINISH_SCORE = 70
+export const PASS_SCORE = 60
+const WORK_EVENTS = ['quiz_submitted', 'simulation_completed', 'challenge_completed', 'game_played', 'assistant_question', 'self_assessment']
 
 const DAILY_TASKS = [
   ['study', 'Học xong một bài', ['lesson_completed']],
-  ['quiz', 'Làm một bài kiểm tra nhanh', ['quiz_submitted']],
+  ['quiz', 'Đạt một bài kiểm tra nhanh', ['quiz_submitted']],
   ['model', 'Mở mô hình 3D hoặc phòng lab', ['simulation_opened', 'simulation_completed']],
 ]
 
@@ -82,18 +85,26 @@ export const buildJourney = (lessons, events, today) => {
     if (!typesByDay.has(day)) typesByDay.set(day, new Set())
     typesByDay.get(day).add(type)
   }
+  const bestTest = new Map()
+  for (const [type, day, score] of events) if (type === 'quiz_submitted') bestTest.set(day, Math.max(bestTest.get(day) || 0, score || 0))
+  // Opening pages all day is not a day of study
+  const worked = [...typesByDay].filter(([day, types]) => day < EVIDENCE_SINCE || WORK_EVENTS.some((type) => types.has(type))).map(([day]) => day)
   const done = (day, id, wanted) => {
     const types = typesByDay.get(day) || new Set()
-    return wanted.some((type) => types.has(type)) || (id === 'study' && day < FINISH_RULE_SINCE && types.has('lesson_viewed'))
+    const seen = wanted.some((type) => types.has(type))
+    if (day < EVIDENCE_SINCE) return seen || (id === 'study' && types.has('lesson_viewed'))
+    if (id === 'study') return (bestTest.get(day) || 0) >= FINISH_SCORE
+    if (id === 'quiz') return (bestTest.get(day) || 0) >= PASS_SCORE
+    return seen
   }
   const fullDays = [...typesByDay.keys()].filter((day) => DAILY_TASKS.every(([id, , wanted]) => done(day, id, wanted))).length
-  const [current, best] = streaks([...typesByDay.keys()], today)
+  const [current, best] = streaks(worked, today)
 
   const breakdown = {
     lessons: completed * XP.lessonCompleted,
     quizzes: quizXp,
     models: models * XP.modelOpened,
-    active_days: typesByDay.size * XP.activeDay,
+    active_days: worked.length * XP.activeDay,
     daily_tasks: fullDays * XP.dailyTasks,
     challenges: challenges.reduce((sum, score) => sum + Math.floor((score * XP.challengeMax) / 100 + 0.5), 0),
   }
@@ -116,7 +127,7 @@ export const buildJourney = (lessons, events, today) => {
     next_level_xp: levelFloor(level + 1),
     breakdown,
     streak: { current, best },
-    active_days: typesByDay.size,
+    active_days: worked.length,
     challenge_today: todayChallenge ? clampScore(todayChallenge[2]) : null,
     daily_tasks: DAILY_TASKS.map(([id, title, wanted]) => ({ id, title, done: done(today, id, wanted) })),
     badges: BADGES.map(([id, title, description, counter, target]) => ({

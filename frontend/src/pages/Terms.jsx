@@ -14,7 +14,7 @@ export default function Terms() {
       <h1 className="mt-1 text-3xl font-bold text-slate-950">Quy định khi dùng EngineLab AI</h1>
 
       <Section title="1. Mục đích">
-        <p>EngineLab AI là nền tảng hỗ trợ học và dạy môn Công nghệ THPT. Nội dung dùng cho học tập, không thay thế sách giáo khoa và hướng dẫn của giáo viên.</p>
+        <p>EngineLab AI là nền tảng hỗ trợ học và dạy môn Công nghệ THCS và THPT. Nội dung dùng cho học tập, không thay thế sách giáo khoa và hướng dẫn của giáo viên.</p>
       </Section>
 
       <Section title="2. Tài khoản">

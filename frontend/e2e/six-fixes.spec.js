@@ -1,6 +1,21 @@
 // What a visitor on a try-it account should find: pictures in the lesson, honest daily tasks, an AI that remembers,
 // a button that says what it waits for, and a sample class with something to report.
 import { expect, test } from '@playwright/test'
+import { allThptQuestions } from '../src/data/thptQuestionBank.js'
+
+const right = new Map(allThptQuestions().map((question) => [question.text, question.correct]))
+const answerAll = async (page, correctly) => {
+  for (let question = 0; question < 5; question += 1) {
+    const card = page.locator('.nova-quiz-card')
+    const answer = right.get(await card.getByRole('heading', { level: 1 }).innerText())
+    const options = card.locator('button')
+    for (let index = 0; index < 4; index += 1) {
+      const text = await options.nth(index).locator('span').nth(1).innerText()
+      if ((text === answer) === correctly) { await options.nth(index).click(); break }
+    }
+    await page.getByRole('button', { name: /Câu tiếp theo|Xem kết quả/ }).click()
+  }
+}
 
 const demo = async (page, role) => {
   await page.goto('/')
@@ -26,11 +41,21 @@ test('a lesson shows its figure, and only finishing it or opening a lab ticks th
   await expect(page.getByText('Nhiệm vụ hôm nay · 1/3')).toBeVisible()
   await expect(task('Học xong một bài')).toBeVisible()
 
-  await page.goto('/lessons/100202')
-  await page.getByRole('button', { name: 'Đánh dấu hoàn thành' }).click()
-  await page.waitForTimeout(1000)
+  // Finishing a lesson takes a quick test with at least four of five right; a click is not enough
+  await page.goto('/lessons/110602')
+  await page.getByRole('link', { name: 'Kiểm tra nhanh để hoàn thành bài' }).click()
+  await answerAll(page, false)
+  await expect(page.getByRole('heading', { name: /Xem lại [1-5] câu sai/ })).toBeVisible()
+  await expect(page.getByText(/^Đáp án đúng:/).first()).toBeVisible()
   await page.goto('/')
-  await expect(page.getByText('Nhiệm vụ hôm nay · 2/3')).toBeVisible()
+  await expect(page.getByText('Nhiệm vụ hôm nay · 1/3')).toBeVisible()
+  await page.goto('/lessons/110602/quiz')
+  await answerAll(page, true)
+  await expect(page.getByText('Em đã hoàn thành bài học này.')).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByText('Nhiệm vụ hôm nay · 3/3')).toBeVisible()
+  await page.goto('/lessons/110602')
+  await expect(page.getByText(/Đã hoàn thành bài · 100%/)).toBeVisible()
 })
 
 test('the AI workspace says what is missing and keeps the conversation', async ({ page }) => {

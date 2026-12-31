@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ClipboardList, GraduationCap, ListChecks, PencilRuler, Sparkles } from 'lucide-react'
 import GradeTabs from '../components/GradeTabs'
-import { chapterAssessments, sampleCourses } from '../data/courseCatalog'
+import { chapterAssessments } from '../data/catalogQuestions'
+import { sampleCourses } from '../data/courseCatalog'
 import { useAuthStore } from '../store'
 import { rememberGrade, startingGrade } from '../utils/gradeChoice'
+import { isThcs } from '../utils/grades'
 
 export default function PracticeBank() {
   const user = useAuthStore((state) => state.user)
@@ -12,9 +14,9 @@ export default function PracticeBank() {
   const tests = chapterAssessments.filter((item) => item.grade_level === grade)
   const big = [
     ['/lesson-test', ListChecks, 'Tự chọn bài', 'Một hoặc nhiều bài'],
-    [`/chapter-exam?grade=${grade}`, ClipboardList, 'Đề cả năm', 'Theo ma trận'],
+    ...(isThcs(grade) ? [] : [[`/chapter-exam?grade=${grade}`, ClipboardList, 'Đề cả năm', 'Theo ma trận']]),
     ...(grade === 10 ? [['/chapter-exam?grade=10&scope=I', PencilRuler, '16 đề theo chương', 'Công nghệ 10']] : []),
-    ['/thpt-exam', GraduationCap, 'Đề tốt nghiệp', '50 phút'],
+    ...(isThcs(grade) ? [] : [['/thpt-exam', GraduationCap, 'Đề tốt nghiệp', '50 phút']]),
     ['/challenge', Sparkles, 'Thử thách', '5 câu mỗi ngày'],
   ]
   return (

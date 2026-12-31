@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Blocks, Box, Camera, DoorOpen, Glasses, House, Droplets, Lightbulb, Wrench, Scissors } from 'lucide-react'
+import { Blocks, Box, Camera, DoorOpen, Glasses, House, Droplets, Lightbulb, Wrench, Scissors, Bird, Car, Cog, Drill, Fish, FlaskConical, Gauge, Sprout, Utensils, Zap } from 'lucide-react'
 import GradeTabs from '../components/GradeTabs'
 import { VR_LABS } from '../data/vrLabs'
 import { useAuthStore } from '../store'
 import { rememberGrade, startingGrade } from '../utils/gradeChoice'
 
-const ICONS = { home: House, box: Box, cut: Scissors, filter: Droplets, lamp: Lightbulb, blocks: Blocks, camera: Camera, nut: Wrench, plan: DoorOpen }
+const ICONS = { home: House, box: Box, cut: Scissors, filter: Droplets, lamp: Lightbulb, blocks: Blocks, camera: Camera, nut: Wrench, plan: DoorOpen, material: FlaskConical, lathe: Drill, engine: Cog, gearbox: Car, food: Utensils, power: Zap, sprout: Sprout, bird: Bird, fish: Fish, meter: Gauge }
 
 export default function VrLabs() {
   const user = useAuthStore((state) => state.user)
