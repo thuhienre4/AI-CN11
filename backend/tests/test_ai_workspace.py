@@ -222,6 +222,7 @@ def test_a_student_conversation_is_remembered_and_starts_with_hints(api, monkeyp
     body = {'lesson_id': 110101, 'task': 'explain', 'request': 'Cho em đáp án', 'help_level': 'solution', 'session_id': 'workspace-abcdef123456'}
     levels = [client.post('/api/ai-workspace/generate', json=body, headers=headers['student']).json()['help_level'] for _ in range(3)]
     # The full solution opens only after two turns of trying
+    assert 'kể cả khi em vừa trả lời sai' in captured[1]['reminder'] and captured[2]['reminder'] is None
     assert levels == ['more_hint', 'more_hint', 'solution']
     assert 'Vẫn chưa đưa đáp án cuối cùng' in captured[0]['instruction']
     assert captured[0]['instruction'].index('Đúng rồi') < captured[0]['instruction'].index('MỨC HỖ TRỢ: GỢI Ý THÊM')

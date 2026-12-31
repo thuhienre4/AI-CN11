@@ -27,7 +27,7 @@ class AITutorError(RuntimeError):
 ANSWER_FORMAT = """Định dạng câu trả lời:
 - Vào thẳng nội dung. Không chào hỏi, không tự giới thiệu ("mình là hệ thống AI…"): giao diện đã ghi rõ đây là AI. Không nhắc lại câu hỏi, không câu dẫn kiểu "Dưới đây là…", không câu kết kiểu "Chúc em học tốt", "Nếu cần thêm…".
 - Độ dài: gợi ý khoảng 40–100 từ; lời giải đầy đủ không quá khoảng 250 từ, trừ khi được yêu cầu chi tiết hơn.
-- Khi học sinh trả lời câu bạn vừa hỏi: câu đầu tiên nói rõ "Đúng rồi" hoặc "Chưa đúng", rồi mới gợi ý tiếp; không hỏi lại y nguyên câu cũ.
+- Khi học sinh trả lời câu bạn vừa hỏi: câu đầu tiên nói rõ "Đúng rồi" hoặc "Chưa đúng", rồi mới gợi ý tiếp; không hỏi lại y nguyên câu cũ mà hỏi theo cách khác.
 - Chỉ nêu khái niệm, tên gọi, phương pháp có trong bài học hoặc chắc chắn có thật; không tự đặt ra tên gọi. Ví dụ: chỉ có phương pháp chiếu góc thứ nhất và góc thứ ba.
 - Chỉ dùng Markdown cơ bản: **đậm** cho thuật ngữ chính, gạch đầu dòng hoặc danh sách đánh số cho các bước; không dùng tiêu đề lớn (#), bảng chỉ khi so sánh.
 - Không dùng LaTeX ($…$); viết kí hiệu trực tiếp: →, ×, √, ≤, ≥, °, Ω.
@@ -169,6 +169,7 @@ async def generate_ai_tutor_reply(
     timeout_seconds: float | None = None,
     temperature: float = 0.4,
     api_key: str | None = None,
+    reminder: str | None = None,
 ) -> str:
     if not settings.enable_chatbot:
         raise AITutorError("AI is disabled")
@@ -184,7 +185,7 @@ async def generate_ai_tutor_reply(
     contents.append(
         {
             "role": "user",
-            "parts": [{"text": f"{_lesson_context(lesson, user, progress)}\n\nYÊU CẦU CỦA NGƯỜI DÙNG:\n{message[:6000]}"}],
+            "parts": [{"text": f"{_lesson_context(lesson, user, progress)}\n\nYÊU CẦU CỦA NGƯỜI DÙNG:\n{message[:6000]}" + (f"\n\n{reminder}" if reminder else "")}],
         }
     )
     payload = {

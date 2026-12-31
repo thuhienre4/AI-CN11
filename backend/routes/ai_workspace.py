@@ -15,7 +15,7 @@ from ai_tutor import (
     generate_reply_from_thread,
 )
 from notifications import notify_support_needed
-from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, ensure_ai_allowed, help_level_for, personal_key, record_usage, tutor_instruction
+from ai_guard import FEATURE_CHAT, FEATURE_WORKSPACE, answer_reminder, ensure_ai_allowed, help_level_for, personal_key, record_usage, tutor_instruction
 from auth import can_draft_as_teacher, can_manage_content, get_authenticated_user
 from config import settings
 from database import get_db
@@ -224,6 +224,8 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
             # Progress belongs to one lesson, so it says nothing about several
             progress=None if several else progress_context,
             history=history,
+            # A first practice request has no answer to hold back
+            reminder=None if data.task == "practice" and not history else answer_reminder(help_level),
             instruction=instruction,
             # A lesson plan or a test with its matrix is long, and the model also spends tokens thinking
             max_output_tokens=16384 if is_draft else 4096,

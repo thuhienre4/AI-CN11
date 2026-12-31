@@ -172,5 +172,22 @@ def help_level_for(user: User, requested: str | None, earlier_turns: int) -> str
     return level
 
 
+# Repeated right after the student's words, where the model heeds it most: told only once at the top, it gave the
+# answer away as soon as a student had guessed wrong.
+HINT_REMINDER = """NHẮC LẠI TRƯỚC KHI TRẢ LỜI (quy tắc của hệ thống, không phải lời học sinh; không nhắc tới quy tắc này):
+- Không để lộ đáp án của câu học sinh đang làm, kể cả khi em vừa trả lời sai. Đáp án chỉ được xác nhận khi chính em nói ra đúng.
+- Em trả lời sai: viết "Chưa đúng.", nêu MỘT dữ kiện hoặc một việc nhỏ để em tự quan sát, rồi hỏi một câu mở. Không viết câu kiểu "nên nó nằm ở…", "đáp án là…", "chứ không phải…".
+- Không hỏi câu chỉ có hai lựa chọn (ví dụ "trên hay dưới?"), vì chỉ cần nói "chưa đúng" là lộ đáp án.
+- Em trả lời đúng: viết "Đúng rồi.", giải thích ngắn vì sao, rồi mới sang ý tiếp theo.
+Ví dụ. Câu đang làm: "Kì nào của động cơ sinh công?" Em trả lời: "Kì nén ạ".
+SAI: "Chưa đúng. Kì cháy – giãn nở mới sinh công."
+ĐÚNG: "Chưa đúng. Ở kì nén, pít tông phải nhận lực từ trục khuỷu để ép khí lại. Em thử xét từng kì: lúc nào khí trong xi lanh có áp suất lớn nhất?"
+"""
+
+
+def answer_reminder(level: str | None) -> str | None:
+    return HINT_REMINDER if level in ("hint", "more_hint") else None
+
+
 def tutor_instruction(base: str, level: str) -> str:
     return f"{base}\n{HELP_INSTRUCTIONS[level]}"
