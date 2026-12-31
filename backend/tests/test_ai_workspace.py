@@ -224,13 +224,13 @@ def test_a_student_conversation_is_remembered_and_starts_with_hints(api, monkeyp
     # The full solution opens only after two turns of trying
     assert levels == ['more_hint', 'more_hint', 'solution']
     assert 'Vẫn chưa đưa đáp án cuối cùng' in captured[0]['instruction']
-    assert 'Đúng rồi' in captured[0]['instruction']
+    assert captured[0]['instruction'].index('Đúng rồi') < captured[0]['instruction'].index('MỨC HỖ TRỢ: GỢI Ý THÊM')
     assert [item.ai_response for item in captured[2]['history']] == ['Gợi ý 1', 'Gợi ý 2']
     with Session() as db:
         assert db.query(ChatHistory).filter_by(user_id=identities['student']).count() == 3
     # Another conversation starts afresh, at the hint level
     client.post('/api/ai-workspace/generate', json={**body, 'session_id': 'workspace-zzzzzz123456', 'help_level': None}, headers=headers['student'])
-    assert captured[3]['history'] == [] and 'MỨC HỖ TRỢ: GỢI Ý.' in captured[3]['instruction']
+    assert captured[3]['history'] == [] and 'MỨC HỖ TRỢ: GỢI Ý (' in captured[3]['instruction']
     # Teaching drafts are not kept, and are never held back
     draft = client.post('/api/ai-workspace/generate', json={**body, 'task': 'lesson_plan'}, headers=headers['teacher']).json()
     assert draft['help_level'] is None and draft['message_id'] is None

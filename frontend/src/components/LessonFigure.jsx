@@ -148,9 +148,9 @@ function StageDiagram({ model }) {
         {model.stages.map(([name, shape, note], index) => {
           const Icon = ICONS[shape] || CircuitBoard
           return (
-            <li key={name} className="relative flex flex-col items-center rounded-xl border border-blue-100 bg-blue-50 p-3 text-center">
-              {ordered && <span className="absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-orange-600 text-xs font-bold text-white">{index + 1}</span>}
-              {ordered && index + 1 < model.stages.length && <ArrowRight size={18} className="absolute right-2 top-2.5 text-orange-600" aria-hidden="true" />}
+            <li key={name} className="relative flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+              {ordered && <span className="absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-white text-xs font-bold text-blue-800">{index + 1}</span>}
+              {ordered && index + 1 < model.stages.length && <ArrowRight size={18} className="absolute right-2 top-2.5 text-slate-400" aria-hidden="true" />}
               <Icon size={36} strokeWidth={1.5} className="mt-3 text-blue-800" aria-hidden="true" />
               <strong className="mt-2 text-sm leading-5 text-slate-950">{name}</strong>
               <span className="mt-1 text-xs leading-5 text-slate-600">{note}</span>
@@ -173,9 +173,9 @@ export default function LessonFigure({ lesson, lessonId, stageKey }) {
     <div className="space-y-4">
       {Figure && <Figure lesson={lesson} lessonId={lessonId} />}
       {link && (
-        <Link to={link[0]} className="flex items-center gap-4 rounded-xl bg-blue-800 p-4 text-white transition hover:brightness-110">
-          <LinkIcon size={38} strokeWidth={1.5} className="shrink-0 text-orange-300" aria-hidden="true" />
-          <span className="min-w-0 flex-1"><strong className="block text-lg font-bold leading-6">{link[2]}</strong><span className="text-sm text-white/90">{link[3]}</span></span>
+        <Link to={link[0]} className="flex items-center gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-slate-950 transition hover:border-blue-700">
+          <LinkIcon size={38} strokeWidth={1.5} className="shrink-0 text-blue-800" aria-hidden="true" />
+          <span className="min-w-0 flex-1"><strong className="block text-lg font-bold leading-6">{link[2]}</strong><span className="text-sm text-slate-600">{link[3]}</span></span>
           <ArrowRight size={22} className="shrink-0" aria-hidden="true" />
         </Link>
       )}

@@ -28,7 +28,7 @@ export default function DemoButtons({ className = '', compact = false }) {
         disabled={isLoading}
         onClick={() => start('student')}
         aria-label="Dùng thử với vai trò học sinh, không cần đăng kí"
-        className={`${base} ${size} bg-orange-600 text-white hover:bg-orange-700`}
+        className={`${base} ${size} bg-blue-800 text-white hover:bg-blue-900`}
       >
         <GraduationCap size={18} aria-hidden="true" /><span><span className="hidden sm:inline">Dùng thử: </span>Học sinh</span>
       </button>

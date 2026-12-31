@@ -167,10 +167,11 @@ def generate(data: WorkspaceRequest, request: Request, db: Session = Depends(get
             )
         history = [detached_copy(item, "user_message", "ai_response") for item in earlier[-6:]]
         help_level = help_level_for(user, data.help_level, len(earlier))
+        # The level of help comes last: it outranks the rule to come straight to the point
+        instruction = f"{instruction}\n\n{ANSWER_FORMAT}"
         # A first practice request asks for questions, which has no answer to hold back
         if data.task != "practice" or earlier:
             instruction = tutor_instruction(instruction, help_level)
-        instruction = f"{instruction}\n\n{ANSWER_FORMAT}"
     several_titles = ", ".join(item.title.split(".")[0] for item in several)
     several_have_content = any(item.content or item.description for item in several)
     lesson_context = detached_copy(lesson, *LESSON_CONTEXT_FIELDS)

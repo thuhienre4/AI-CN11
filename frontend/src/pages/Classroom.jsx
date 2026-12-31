@@ -618,15 +618,15 @@ export default function Classroom() {
       {isTeacher && (
         <nav aria-label="Việc của giáo viên" className="mb-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
           {[
-            ['giao-nhiem-vu', ClipboardList, 'Giao bài', 'bg-orange-600'],
-            ['dang-thong-bao', Megaphone, 'Thông báo', 'bg-blue-800'],
-            ['bao-cao-lop', ChartNoAxesCombined, 'Báo cáo lớp', 'bg-emerald-700'],
+            ['giao-nhiem-vu', ClipboardList, 'Giao bài', 'text-orange-700'],
+            ['dang-thong-bao', Megaphone, 'Thông báo', 'text-blue-800'],
+            ['bao-cao-lop', ChartNoAxesCombined, 'Báo cáo lớp', 'text-emerald-800'],
           ].map(([id, Icon, title, colour]) => (
-            <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })} className={`flex items-center gap-3 rounded-xl p-4 text-left text-base font-bold text-white hover:brightness-110 ${colour}`}>
-              <Icon size={26} strokeWidth={1.7} aria-hidden="true" />{title}
+            <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })} className={`flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left text-base font-bold text-slate-950 hover:border-blue-700`}>
+              <Icon size={26} strokeWidth={1.7} className={`shrink-0 ${colour}`} aria-hidden="true" />{title}
             </button>
           ))}
-          <Link to="/game-rooms" className="flex items-center gap-3 rounded-xl bg-slate-900 p-4 text-base font-bold text-white hover:brightness-125"><Gamepad2 size={26} strokeWidth={1.7} aria-hidden="true" />Phòng quiz</Link>
+          <Link to="/game-rooms" className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-base font-bold text-slate-950 hover:border-blue-700"><Gamepad2 size={26} strokeWidth={1.7} className="shrink-0 text-blue-800" aria-hidden="true" />Phòng quiz</Link>
         </nav>
       )}
 

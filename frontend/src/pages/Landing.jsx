@@ -43,9 +43,9 @@ export default function Landing() {
         </figure>
       </section>
 
-      <dl className="mt-4 grid grid-cols-4 gap-1 rounded-xl bg-slate-900 px-2 py-4 text-center text-white sm:py-5">
+      <dl className="mt-4 grid grid-cols-4 gap-1 rounded-xl border border-slate-200 bg-white px-2 py-4 text-center sm:py-5">
         {numbers.map(([value, name]) => (
-          <div key={name} className="flex flex-col-reverse"><dt className="text-xs text-slate-300 sm:text-sm">{name}</dt><dd className="text-xl font-bold text-orange-300 sm:text-3xl">{value}</dd></div>
+          <div key={name} className="flex flex-col-reverse"><dt className="text-xs text-slate-600 sm:text-sm">{name}</dt><dd className="text-xl font-bold text-blue-800 sm:text-3xl">{value}</dd></div>
         ))}
       </dl>
 
@@ -64,7 +64,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="mt-12 rounded-xl bg-slate-900 p-6 text-white sm:p-8">
+      <section className="mt-12 rounded-xl border border-blue-200 bg-blue-50 p-6 text-slate-950 sm:p-8">
         <h2 className="text-2xl font-bold">Thử ngay</h2>
         <DemoButtons className="mt-5" />
       </section>

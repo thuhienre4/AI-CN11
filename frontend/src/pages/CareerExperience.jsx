@@ -176,8 +176,8 @@ export default function CareerExperience() {
               <h2 id="workshops" className="mb-2 text-lg font-bold text-slate-950">Xưởng 3D</h2>
               <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
                 {workshops.map((entry) => (
-                  <Link key={entry.id} to={`/career/${entry.id}/3d`} className="flex flex-col justify-between gap-4 rounded-xl bg-slate-900 p-4 text-white transition hover:bg-blue-800">
-                    <span className="flex items-center justify-between"><Box size={28} strokeWidth={1.6} className="text-orange-300" aria-hidden="true" /><span aria-hidden="true">→</span></span>
+                  <Link key={entry.id} to={`/career/${entry.id}/3d`} className="flex flex-col justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-slate-950 transition hover:border-blue-700">
+                    <span className="flex items-center justify-between"><Box size={28} strokeWidth={1.6} className="text-blue-800" aria-hidden="true" /><span aria-hidden="true">→</span></span>
                     <strong className="text-sm font-bold leading-5">{entry.title}</strong>
                   </Link>
                 ))}
