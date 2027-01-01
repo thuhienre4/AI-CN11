@@ -14,8 +14,8 @@ const lessons = sampleLessons.filter((lesson) => lesson.grade_level < 10)
 const numberOf = (lesson) => Number(/^Bài\s+(\d+)/.exec(lesson.title)[1])
 
 describe('grades 6 to 9', () => {
-  it('has the 62 lessons of the books, with ids that start with the grade', () => {
-    expect([6, 7, 8, 9].map((grade) => lessons.filter((lesson) => lesson.grade_level === grade).length)).toEqual([14, 16, 20, 12])
+  it('has the 76 lessons of the books, with ids that start with the grade', () => {
+    expect([6, 7, 8, 9].map((grade) => lessons.filter((lesson) => lesson.grade_level === grade).length)).toEqual([14, 16, 20, 26])
     lessons.forEach((lesson) => {
       expect(gradeOfLessonId(lesson.id)).toBe(lesson.grade_level)
       expect(sampleCourses.find((course) => course.id === lesson.course_id).grade_level).toBe(lesson.grade_level)
@@ -34,7 +34,7 @@ describe('grades 6 to 9', () => {
 
   it('tests each chapter with ten different questions from all its lessons', () => {
     const tests = chapterAssessments.filter((test) => test.grade_level < 10)
-    expect(tests).toHaveLength(15)
+    expect(tests).toHaveLength(17)
     tests.forEach((test) => {
       expect(new Set(test.questions.map((question) => question.id)).size, test.chapter).toBe(10)
       test.questions.forEach((question) => { expect(question.options).toHaveLength(4); expect(question.correctIndex).toBeGreaterThanOrEqual(0) })

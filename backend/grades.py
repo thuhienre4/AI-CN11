@@ -11,7 +11,7 @@ BOOK_NAMES = {
     6: "Công nghệ 6 - Nhà ở, thực phẩm, trang phục, đồ dùng điện",
     7: "Công nghệ 7 - Trồng trọt, lâm nghiệp, chăn nuôi, thủy sản",
     8: "Công nghệ 8 - Vẽ kĩ thuật, cơ khí, điện, thiết kế kĩ thuật",
-    9: "Công nghệ 9 - Định hướng nghề nghiệp, lắp đặt mạng điện",
+    9: "Công nghệ 9 - Định hướng nghề nghiệp và mô đun tự chọn",
 }
 
 
@@ -27,9 +27,21 @@ def grade_of_lesson(lesson_id: int | None) -> int | None:
     return grade if grade in GRADES else None
 
 
-def in_scope(lesson_id: int, grade: int | None) -> bool:
+# Grade 9 has three modules (chapters of their own) and a school teaches one; frontend/src/utils/modules.js has this rule too
+MODULES = (902, 903, 904)
+
+
+def studied_module(started_lesson_ids) -> int:
+    """The module a student is taken to study: the one they opened most lessons of, else the first."""
+    counts = [sum(1 for lesson_id in started_lesson_ids if lesson_id // 100 == module) for module in MODULES]
+    return MODULES[counts.index(max(counts))]
+
+
+def in_scope(lesson_id: int, grade: int | None, module: int = MODULES[0]) -> bool:
     """Whether a lesson belongs to what a student is expected to study. Without a known grade that is what the app
     offered before grades 6 to 9 were added: grades 10 to 12 and the lessons teachers add."""
+    if lesson_id // 100 in MODULES and lesson_id // 100 != module:
+        return False
     lesson_grade = grade_of_lesson(lesson_id)
     if grade is None:
         return lesson_grade not in LOWER_SECONDARY

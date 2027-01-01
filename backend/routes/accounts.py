@@ -22,6 +22,7 @@ from auth import (
 )
 from database import get_db
 from google_auth import google_enabled, normalise_entry
+from judge_accounts import refuse_for_judge
 from models import (
     AccountReview,
     ClassJoinCode,
@@ -443,6 +444,7 @@ def reset_account(
 ):
     """Undo a decision: the account goes back to waiting, so it leaves the class or may sign in again."""
     account = account_or_404(db, user_id)
+    refuse_for_judge(account)
     if account.id == reviewer.id or is_administrator(account):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Không thể đặt lại tài khoản này.")
     if not can_review(reviewer, account):

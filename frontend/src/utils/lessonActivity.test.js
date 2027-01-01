@@ -17,7 +17,7 @@ describe('practice of a lesson', () => {
     return { lesson, deep, activity: buildLessonActivity({ deep, model: LESSON_DIAGRAMS[`${lesson.grade_level}-${number}`], questions: bank.filter((item) => item.grade === lesson.grade_level && item.lesson === number) }) }
   })
 
-  it('has in-depth notes with a complete table for all 135 lessons', () => {
+  it('has in-depth notes with a complete table for all 149 lessons', () => {
     made.forEach(({ lesson, deep }) => {
       expect(deep, lesson.title).toBeTruthy()
       expect(deep.sections.length, lesson.title).toBeGreaterThan(0)
@@ -28,9 +28,9 @@ describe('practice of a lesson', () => {
 
   it('shows different cards, pairs and situations in every lesson', () => {
     const unique = (pick) => new Set(made.map(({ activity }) => JSON.stringify(pick(activity)))).size
-    expect(unique((item) => item.flashcards)).toBe(135)
-    expect(unique((item) => item.matching)).toBe(135)
-    expect(unique((item) => item.scenario.prompt)).toBe(135)
+    expect(unique((item) => item.flashcards)).toBe(149)
+    expect(unique((item) => item.matching)).toBe(149)
+    expect(unique((item) => item.scenario.prompt)).toBe(149)
     made.forEach(({ lesson, activity }) => {
       expect(activity.flashcards.length, lesson.title).toBeGreaterThan(2)
       expect(activity.matching.length, lesson.title).toBeGreaterThan(2)

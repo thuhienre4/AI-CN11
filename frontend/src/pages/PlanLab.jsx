@@ -71,7 +71,7 @@ export default function PlanLab() {
   const [rows, setRows] = useState([])
   const [times, setTimes] = useState({ start: Date.now(), end: null })
   // The figure numbers are those of the grade 10 book
-  const ownBook = useLabLesson(LESSON_ID).lessonId === LESSON_ID
+  const ownBook = Math.floor(useLabLesson(LESSON_ID).lessonId / 10000) === Math.floor(LESSON_ID / 10000)
   const mission = ownBook ? PLAN_MISSIONS[index] : withoutFigures(PLAN_MISSIONS[index])
   const slots = useMemo(() => wallSlots(mission.rooms, mission.open), [mission])
   const done = times.end !== null

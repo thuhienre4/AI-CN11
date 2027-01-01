@@ -132,14 +132,21 @@ def extend_lesson_notes(db: Session) -> int:
     return changed
 
 
+# Chapters written after their grade was already on servers
+LATER_COURSES = (903, 904)
+
+
 def add_new_grades(db: Session) -> int:
     """Give a server seeded before a grade was written the whole of that grade. A grade with any course of its own is
-    left alone, so a chapter a teacher removed stays removed."""
+    left alone, so a chapter a teacher removed stays removed. The chapters in LATER_COURSES join a grade that is there,
+    as long as none of them is: a school that removed one of them keeps it that way."""
     if not CATALOG_PATH.exists() or not db.query(Course.id).first():
         return 0
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    present = {course_id // 100 for (course_id,) in db.query(Course.id).all()}
-    courses = [item for item in catalog.get("courses", []) if item["id"] // 100 not in present]
+    present = {course_id for (course_id,) in db.query(Course.id).all()}
+    grades = {course_id // 100 for course_id in present}
+    later = () if present & set(LATER_COURSES) else LATER_COURSES
+    courses = [item for item in catalog.get("courses", []) if item["id"] // 100 not in grades or item["id"] in later]
     course_ids = {item["id"] for item in courses}
     lessons = [item for item in catalog.get("lessons", []) if item["course_id"] in course_ids]
     lesson_ids = {item["id"] for item in lessons}
@@ -153,7 +160,7 @@ def add_new_grades(db: Session) -> int:
     db.add_all(QuestionOption(question_id=item["id"], **option) for item in questions for option in item["options"])
     db.commit()
     if courses:
-        logger.info("Added %s courses, %s lessons, %s questions of new grades", len(courses), len(lessons), len(questions))
+        logger.info("Added %s courses, %s lessons, %s questions of new grades and chapters", len(courses), len(lessons), len(questions))
     return len(lessons)
 
 

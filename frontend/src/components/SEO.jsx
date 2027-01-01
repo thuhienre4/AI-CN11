@@ -10,6 +10,11 @@ const DEFAULT_TITLE = `${SITE_NAME} - Công cụ học tập Công nghệ THCS, 
 const publicPageSeo = {
   // Search engines are never signed in, so they always get this entry and not the dashboard's
   '/': { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, robots: 'index,follow' },
+  '/thcs': {
+    title: 'EngineLab THCS - Học Công nghệ 6, 7, 8, 9 theo SGK',
+    description: 'Bài học, phòng lab, đề giữa kì và cuối kì môn Công nghệ lớp 6, 7, 8, 9 theo bài của bộ sách Kết nối tri thức. Lớp 9 có đủ ba mô đun.',
+    robots: 'index,follow',
+  },
   '/guide': {
     title: 'Hướng dẫn sử dụng EngineLab Công nghệ',
     description:
@@ -25,6 +30,17 @@ const publicPageSeo = {
     title: 'Điều khoản sử dụng - EngineLab Công nghệ',
     description: 'Điều khoản sử dụng EngineLab Công nghệ dành cho học sinh, giáo viên và nhà trường.',
     robots: 'index,follow',
+  },
+  '/ghi-cong': {
+    title: 'Ghi công và bản quyền - EngineLab Công nghệ',
+    description: 'EngineLab dùng mô hình AI nào, mô hình 3D, hình ảnh, phông chữ và nội dung bài học từ đâu.',
+    robots: 'index,follow',
+  },
+  '/judges': {
+    title: 'EngineLab AI - a five-minute tour in English',
+    description: 'English guide to EngineLab AI, a Vietnamese platform for the school subject Technology: labs, an AI tutor, a four-stroke engine and the teacher view.',
+    robots: 'index,follow',
+    lang: 'en',
   },
   '/login': {
     title: 'Đăng nhập EngineLab Công nghệ',
@@ -57,6 +73,10 @@ const privatePageSeo = {
   '/lesson-test': {
     title: 'Tạo đề theo bài tự chọn - EngineLab',
     description: 'Tích một hoặc nhiều bài Công nghệ lớp 6 đến 12, chọn số câu rồi làm trực tuyến hoặc in đề.',
+  },
+  '/de-thcs': {
+    title: 'Đề giữa kì, cuối kì Công nghệ 6, 7, 8, 9 - EngineLab',
+    description: 'Đề kiểm tra định kì 45 phút có ma trận, đáp án và hướng dẫn chấm.',
   },
   '/drawing-practice': {
     title: 'Xưởng thực hành bản vẽ kĩ thuật - EngineLab',
@@ -277,7 +297,7 @@ export default function SEO() {
     const description = seo.description || DEFAULT_DESCRIPTION
     const robots = seo.robots || 'noindex,nofollow'
 
-    document.documentElement.lang = 'vi'
+    document.documentElement.lang = seo.lang || 'vi'
     document.title = title
 
     setMeta('meta[name="description"]', { name: 'description', content: description })

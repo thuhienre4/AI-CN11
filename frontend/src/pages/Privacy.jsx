@@ -31,7 +31,7 @@ export default function Privacy() {
       </Section>
 
       <Section title="3. Trợ lý AI">
-        <p>Câu hỏi gửi trợ lý AI được chuyển tới nhà cung cấp mô hình AI để tạo câu trả lời. Trước khi gửi, hệ thống tự che email, số điện thoại và số định danh. Trợ lý chỉ nhận bài đang học, lớp và kết quả quiz để điều chỉnh độ khó, không nhận họ tên hay email. Đừng nhập thông tin riêng tư vào khung trò chuyện.</p>
+        <p>Câu hỏi gửi trợ lý AI được chuyển tới Google (mô hình Gemini) để tạo câu trả lời. Trước khi gửi, hệ thống tự che email, số điện thoại và số định danh. Trợ lý chỉ nhận bài đang học, lớp và kết quả quiz để điều chỉnh độ khó, không nhận họ tên hay email. Đừng nhập thông tin riêng tư vào khung trò chuyện.</p>
       </Section>
 
       <Section title="4. Học sinh dưới 16 tuổi">

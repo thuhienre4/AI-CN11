@@ -12,6 +12,8 @@ export default function SiteFooter() {
           <Link to="/guide" className="hover:text-blue-800 hover:underline">Hướng dẫn</Link>
           <Link to="/chinh-sach-bao-mat" className="hover:text-blue-800 hover:underline">Bảo mật</Link>
           <Link to="/dieu-khoan" className="hover:text-blue-800 hover:underline">Điều khoản</Link>
+          <Link to="/ghi-cong" className="hover:text-blue-800 hover:underline">Ghi công</Link>
+          <Link to="/judges" lang="en" className="hover:text-blue-800 hover:underline">English tour</Link>
           {CONTACT_EMAIL
             ? <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-blue-800 hover:underline">Liên hệ</a>
             : <Link to="/chinh-sach-bao-mat#lien-he" className="hover:text-blue-800 hover:underline">Liên hệ</Link>}

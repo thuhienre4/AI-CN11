@@ -1,7 +1,7 @@
 import { markdownToHtml } from '../utils/markdown'
 import { HELP_LABELS, HELP_LEVELS } from '../utils/helpLevels'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getSampleLesson } from '../data/courseCatalog'
 import { chatAPI } from '../services/api'
 import { useAuthStore } from '../store'
@@ -227,19 +227,23 @@ export default function ChatBot() {
   const { lessonId } = useParams()
   const user = useAuthStore((state) => state.user)
   const [messages, setMessages] = useState([])
-  const [inputValue, setInputValue] = useState('')
+  // A link may bring a question along (?hoi=): it waits in the box, the reader still presses Gửi
+  const [params] = useSearchParams()
+  const [inputValue, setInputValue] = useState(() => (params.get('hoi') || '').slice(0, 300))
   const [isLoading, setIsLoading] = useState(false)
   const [aiStatus, setAiStatus] = useState({ configured: false, provider: 'Gemini', model: '', available: false })
   const [helpLevel, setHelpLevel] = useState('hint')
   const [blocked, setBlocked] = useState('')
   const isStudent = user?.role === 'student'
   const lesson = getSampleLesson(lessonId)
-  const messagesEndRef = useRef(null)
+  const listRef = useRef(null)
   const aiReady = aiStatus.configured && aiStatus.available
 
   useEffect(() => {
-    // An empty chat stays at the top; only new messages scroll into view
-    if (messages.length) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    // The last question goes to the top of the screen with its answer under it. The panel is taller than a short
+    // talk, so going to its end would show only the blank part.
+    const questions = listRef.current?.querySelectorAll('[data-from="user"]')
+    if (questions?.length) questions[questions.length - 1].scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [messages])
 
   useEffect(() => {
@@ -375,7 +379,7 @@ export default function ChatBot() {
               <strong>Đây là AI, có thể sai.</strong> Đối chiếu sách giáo khoa, đừng nhập thông tin cá nhân.
             </p>
 
-            <div className="flex-1 overflow-y-auto bg-slate-50 p-4">
+            <div ref={listRef} className="flex-1 overflow-y-auto bg-slate-50 p-4">
               {messages.length === 0 && (
                 <div className="py-4 text-center">
                   <p className="text-lg font-semibold text-slate-900">Em muốn hỏi gì?</p>
@@ -393,7 +397,8 @@ export default function ChatBot() {
                 {messages.map((msg) => (
                   <div
                     key={msg.id}
-                    className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                    data-from={msg.sender}
+                    className={`flex scroll-mt-28 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
                       className={`max-w-[82%] whitespace-pre-line rounded-lg px-4 py-3 text-base leading-7 shadow-sm ${
@@ -463,7 +468,6 @@ export default function ChatBot() {
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
             </div>
 
             <form onSubmit={handleSendMessage} className="nova-chat-composer border-t border-slate-200 bg-white p-4">

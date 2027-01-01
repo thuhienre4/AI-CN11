@@ -3,6 +3,7 @@ import { hasHandsOn } from '../data/modelLessons'
 import { buildJourney, localDay } from './journey'
 import { gradeOfClass, isThcs } from './grades'
 import { readEvents } from './learningEvents'
+import { isModule, studiedModule } from './modules'
 
 export { recordLocalLearningEvent, syncPendingLearningEvents } from './learningEvents'
 
@@ -294,9 +295,13 @@ const buildInterventionPlan = (dashboard) => {
   ]
 }
 
-/** What a student is expected to study: their grade, or grades 10 to 12 when it is not known, and all they opened */
-const expectedOf = (rows, grade) =>
-  rows.filter((row) => row.progress_percent > 0 || (grade ? Number(row.lesson.grade_level) === grade : !isThcs(row.lesson.grade_level)))
+/** What a student is expected to study: their grade (one module of grade 9), or grades 10 to 12 when it is not known, and
+ * all they opened */
+const expectedOf = (rows, grade) => {
+  const moduleId = studiedModule(rows.filter((row) => row.progress_percent > 0).map((row) => row.lesson.id))
+  const other = (row) => isModule(row.lesson.course_id) && row.lesson.course_id !== moduleId
+  return rows.filter((row) => row.progress_percent > 0 || (!other(row) && (grade ? Number(row.lesson.grade_level) === grade : !isThcs(row.lesson.grade_level))))
+}
 
 export const buildLocalLearningDashboard = (userId, studentClass) => {
   const userEvents = readEvents().filter((event) => String(event.user_id) === String(userId))

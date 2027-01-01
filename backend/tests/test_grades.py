@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 import catalog_seed
 from database import Base
-from grades import grade_of_class, grade_of_lesson, in_scope, student_note, teacher_note
+from grades import grade_of_class, grade_of_lesson, in_scope, student_note, studied_module, teacher_note
 from models import Course, Lesson, Question, QuestionOption
 
 
@@ -40,15 +40,38 @@ def test_new_grades_are_added_once_and_nothing_else_changes():
             if item["id"] >= 1000 and item["id"] != 1203:  # a chapter the school removed
                 db.add(Course(**{**item, "title": "Tên giáo viên đặt"}))
         db.commit()
-        assert catalog_seed.add_new_grades(db) == 62
+        assert catalog_seed.add_new_grades(db) == 76
         assert catalog_seed.add_new_grades(db) == 0
         assert db.get(Course, 1203) is None and db.get(Course, 1001).title == "Tên giáo viên đặt"
-        assert db.query(Course).filter(Course.id < 1000).count() == 15
-        assert db.query(Lesson).count() == 62 and db.query(Question).count() == 372
-        assert db.query(QuestionOption).count() == 4 * 372
-        assert db.query(QuestionOption).filter(QuestionOption.is_correct).count() == 372
+        assert db.query(Course).filter(Course.id < 1000).count() == 17
+        assert db.query(Lesson).count() == 76 and db.query(Question).count() == 456
+        assert db.query(QuestionOption).count() == 4 * 456
+        assert db.query(QuestionOption).filter(QuestionOption.is_correct).count() == 456
         db.get(Lesson, 60101).title = "Đã sửa"
         db.delete(db.get(Course, 901))
         db.commit()
         catalog_seed.add_new_grades(db)
         assert db.get(Lesson, 60101).title == "Đã sửa"
+
+
+def test_grade_9_counts_one_module_of_three():
+    assert studied_module([]) == 902 and studied_module([90101, 90401, 90402, 90201]) == 904
+    assert in_scope(90101, 9) and in_scope(90201, 9) and not in_scope(90301, 9)
+    assert in_scope(90401, 9, 904) and not in_scope(90201, 9, 904) and in_scope(90101, 9, 904)
+
+
+def test_modules_written_later_join_a_grade_already_on_the_server():
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    catalog = json.loads(catalog_seed.CATALOG_PATH.read_text(encoding="utf-8"))
+    with sessionmaker(bind=engine)() as db:
+        for item in catalog["courses"]:
+            if item["id"] not in (903, 904, 702):
+                db.add(Course(**item))
+        db.commit()
+        assert catalog_seed.add_new_grades(db) == 14
+        assert catalog_seed.add_new_grades(db) == 0
+        assert db.get(Course, 702) is None  # removed by the school before, stays removed
+        db.delete(db.get(Course, 903))
+        db.commit()
+        assert catalog_seed.add_new_grades(db) == 0 and db.get(Course, 903) is None

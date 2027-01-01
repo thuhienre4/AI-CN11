@@ -4,7 +4,7 @@ import { CHAPTER_GAMES, MAX_MATCH_PAIRS, MAX_SEQUENCE_ITEMS, SEQUENCE_LESSONS, g
 
 describe('chapter games', () => {
   it('gives every chapter of grades 6 to 12 a game of two or three rounds', () => {
-    expect(sampleCourses).toHaveLength(34)
+    expect(sampleCourses).toHaveLength(36)
     for (const course of sampleCourses) {
       const game = getChapterGame(course.id)
       expect(game.rounds.length, course.title).toBeGreaterThanOrEqual(2)

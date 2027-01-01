@@ -87,6 +87,8 @@ const GameDemo = lazyPage(() => import('./pages/GameDemo'))
 const ThreeDSimulation = lazyPage(() => import('./pages/ThreeDSimulation'))
 const LessonTest = lazyPage(() => import('./pages/LessonTest'))
 const ThptExam = lazyPage(() => import('./pages/ThptExam'))
+const ThcsHome = lazyPage(() => import('./pages/ThcsHome'))
+const ThcsExam = lazyPage(() => import('./pages/ThcsExam'))
 const ChapterExam = lazyPage(() => import('./pages/ChapterExam'))
 const UserGuide = lazyPage(() => import('./pages/UserGuide'))
 const DailyChallenge = lazyPage(() => import('./pages/DailyChallenge'))
@@ -96,6 +98,8 @@ const NotFound = lazyPage(() => import('./pages/NotFound'))
 const Landing = lazyPage(() => import('./pages/Landing'))
 const Privacy = lazyPage(() => import('./pages/Privacy'))
 const Terms = lazyPage(() => import('./pages/Terms'))
+const Credits = lazyPage(() => import('./pages/Credits'))
+const Judges = lazyPage(() => import('./pages/Judges'))
 
 // Components
 import AccountStatusNotice from './components/AccountStatusNotice'
@@ -106,6 +110,7 @@ import Navigation from './components/Navigation'
 import SEO from './components/SEO'
 import { Skeleton } from './components/ui'
 import { syncPendingLearningEvents } from './utils/learningEvents'
+import { useSpace } from './utils/space'
 
 // Protected Route Component
 const getDefaultRoute = (user) => (user?.role === 'teacher' ? '/classroom' : '/')
@@ -118,8 +123,13 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated ? children : <Navigate to="/login" replace state={{ from }} />
 }
 
-// Visitors see what EngineLab is and can try it; signed-in people get their dashboard
-const HomeRoute = () => (useAuthStore((state) => state.isAuthenticated) ? <Dashboard /> : <Landing />)
+// Visitors see what EngineLab is and can try it; signed-in people get the home page of their platform
+function HomeRoute() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const space = useSpace(useAuthStore((state) => state.user))
+  if (!isAuthenticated) return <Landing />
+  return space === 'thcs' ? <Navigate to="/thcs" replace /> : <Dashboard />
+}
 
 // Old links to a lesson without a device model go to the lesson itself
 function ModelPage() {
@@ -328,9 +338,13 @@ function App() {
             <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
             <Route path="/register" element={<PublicOnlyRoute><Register /></PublicOnlyRoute>} />
             <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute>} />
+            <Route path="/thcs" element={<ThcsHome />} />
+            <Route path="/de-thcs" element={<ProtectedRoute><ThcsExam /></ProtectedRoute>} />
             <Route path="/guide" element={<UserGuide />} />
             <Route path="/chinh-sach-bao-mat" element={<Privacy />} />
             <Route path="/dieu-khoan" element={<Terms />} />
+            <Route path="/ghi-cong" element={<Credits />} />
+            <Route path="/judges" element={<Judges />} />
             <Route path="/challenge" element={<ProtectedRoute><DailyChallenge /></ProtectedRoute>} />
             <Route path="/career" element={<ProtectedRoute>{SHOW_CAREERS ? <CareerExperience /> : <Navigate to="/" replace />}</ProtectedRoute>} />
             <Route path="/career/:jobId/3d" element={<ProtectedRoute>{SHOW_CAREERS ? <CareerSimulation /> : <Navigate to="/" replace />}</ProtectedRoute>} />

@@ -1,6 +1,6 @@
-// Courses and lessons of grades 6 to 9 in the order of the Kết nối tri thức books. Grade 9 has the career part and the
-// module "Lắp đặt mạng điện trong nhà"; lessons are numbered on after the career part because the app finds a lesson's
-// notes and questions by its number.
+// Courses and lessons of grades 6 to 9 in the order of the Kết nối tri thức books. Grade 9 has the career part and three
+// modules, of which a school teaches one (see utils/modules.js); lessons are numbered on through all of them because the
+// app finds a lesson's notes and questions by its number.
 // A lesson is [title, what the student will be able to do, ...three things to remember].
 const BOOKS = {
   6: { path: 'Công nghệ 6', about: 'Nhà ở, thực phẩm, trang phục và đồ dùng điện trong gia đình.', source: 'Công nghệ 6 - Kết nối tri thức', chapters: [
@@ -85,7 +85,7 @@ const BOOKS = {
       ['Dự án: Thiết kế hệ thống tưới cây tự động', 'Thiết kế và lắp được mô hình tưới cây tự động.', 'Cảm biến độ ẩm đất điều khiển máy bơm.', 'Chỉnh ngưỡng khô, ướt.', 'Để mạch điện xa nước.'],
     ]],
   ] },
-  9: { path: 'Công nghệ 9', about: 'Định hướng nghề nghiệp và mô đun Lắp đặt mạng điện trong nhà.', source: 'Công nghệ 9 - Kết nối tri thức', chapters: [
+  9: { path: 'Công nghệ 9', about: 'Định hướng nghề nghiệp và một trong ba mô đun: mạng điện, cây ăn quả, chế biến thực phẩm.', source: 'Công nghệ 9 - Kết nối tri thức', chapters: [
     ['Định hướng nghề nghiệp', 'Hiểu nghề, hiểu mình và chọn hướng đi sau lớp 9.', [
       ['Nghề nghiệp trong lĩnh vực kĩ thuật, công nghệ', 'Trình bày được nghề nghiệp là gì, tầm quan trọng và yêu cầu của nghề kĩ thuật.', 'Nghề nghiệp mang lại thu nhập và giá trị cho xã hội.', 'Chọn nghề hợp năng lực, sở thích.', 'Nam, nữ đều làm được nghề kĩ thuật.'],
       ['Cơ cấu hệ thống giáo dục quốc dân', 'Mô tả được hệ thống giáo dục và các hướng đi sau THCS.', 'Phân luồng sau THCS và sau THPT.', 'Sau lớp 9: THPT, giáo dục thường xuyên, học nghề.', 'Học nghề vẫn có thể học liên thông.'],
@@ -101,6 +101,24 @@ const BOOKS = {
       ['Tính toán chi phí mạng điện trong nhà (mô đun, Bài 5)', 'Lập được bảng tính chi phí cho một mạng điện đơn giản.', 'Dựa vào sơ đồ lắp đặt để đếm vật tư.', 'Thành tiền bằng số lượng nhân đơn giá.', 'Không tiết kiệm ở dây và aptomat.'],
       ['Thực hành: Lắp đặt mạng điện trong nhà (mô đun, Bài 6)', 'Lắp được mạng điện đơn giản đúng sơ đồ, an toàn.', 'Ngắt điện trong suốt lúc lắp.', 'Vạch dấu, khoan, nối dây, gắn thiết bị, đi dây, kiểm tra.', 'Chỉ đóng điện thử khi đã kiểm tra.'],
       ['Một số ngành nghề liên quan đến lắp đặt mạng điện trong nhà (mô đun, Bài 7)', 'Trình bày được đặc điểm, yêu cầu của nghề điện và tự đánh giá sự phù hợp.', 'Thợ điện, kĩ thuật viên, kĩ sư điện.', 'Cần cẩn thận, sức khỏe tốt, phân biệt được màu.', 'Có nhiều con đường học nghề điện.'],
+    ]],
+    ['Mô đun Trồng cây ăn quả', 'Nhân giống, trồng và chăm sóc các cây ăn quả phổ biến.', [
+      ['Giới thiệu chung về cây ăn quả (mô đun, Bài 1)', 'Trình bày được vai trò, đặc điểm thực vật và yêu cầu ngoại cảnh của cây ăn quả.', 'Cây ăn quả cho dinh dưỡng, thu nhập và cảnh quan.', 'Đa số ưa sáng, cần đủ ẩm, không chịu úng.', 'Chọn cây theo khí hậu và đất của vùng.'],
+      ['Nhân giống vô tính cây ăn quả (mô đun, Bài 2)', 'Phân biệt và thực hiện được giâm cành, chiết cành, ghép.', 'Cây con giữ đặc tính của cây mẹ.', 'Chọn cành bánh tẻ, khỏe, không sâu bệnh.', 'Ghép: gốc cho bộ rễ, cành ghép cho quả.'],
+      ['Kĩ thuật trồng và chăm sóc cây ăn quả có múi (mô đun, Bài 3)', 'Trình bày được kĩ thuật trồng, chăm sóc cam, chanh, bưởi.', 'Đất thoát nước, pH khoảng 5,5–6,5.', 'Bón thúc ba thời kì, rải theo mép tán.', 'Diệt rầy chổng cánh để ngừa bệnh vàng lá.'],
+      ['Kĩ thuật trồng và chăm sóc cây nhãn (mô đun, Bài 4)', 'Trình bày được kĩ thuật trồng, chăm sóc cây nhãn.', 'Cần mùa đông lạnh, khô để ra hoa.', 'Tỉa cành sau thu hoạch để nuôi lộc thu.', 'Tỉa bớt quả cho quả to.'],
+      ['Kĩ thuật trồng và chăm sóc cây xoài (mô đun, Bài 5)', 'Trình bày được kĩ thuật trồng, chăm sóc cây xoài.', 'Cần khô ráo khi ra hoa.', 'Tỉa quả rồi bọc quả.', 'Hái chừa cuống để nhựa không chảy lên vỏ.'],
+      ['Kĩ thuật trồng và chăm sóc cây sầu riêng (mô đun, Bài 6)', 'Trình bày được kĩ thuật trồng, chăm sóc cây sầu riêng.', 'Ưa nóng ẩm, sợ rét và úng.', 'Thụ phấn bổ sung vào buổi tối.', 'Giữ quả trên cành to, buộc cành.'],
+      ['Kĩ thuật trồng và chăm sóc cây chuối (mô đun, Bài 7)', 'Trình bày được kĩ thuật trồng, chăm sóc cây chuối.', 'Thân giả là bẹ lá, thân thật là củ.', 'Mỗi gốc giữ một, hai chồi.', 'Cắt bắp, bọc buồng khi đã ra hết nải.'],
+    ]],
+    ['Mô đun Chế biến thực phẩm', 'Dinh dưỡng, an toàn bếp, tính chi phí và nấu ăn.', [
+      ['Thành phần dinh dưỡng trong thực phẩm (mô đun, Bài 1)', 'Nêu được vai trò, nguồn cung cấp các chất dinh dưỡng và tính được năng lượng.', 'Chất đạm, chất béo, chất bột đường cho năng lượng.', 'Vitamin, khoáng cần ít nhưng không thể thiếu.', '1 g chất béo khoảng 9 kcal; đạm, đường khoảng 4 kcal.'],
+      ['Lựa chọn và bảo quản thực phẩm (mô đun, Bài 2)', 'Chọn được thực phẩm tươi và bảo quản đúng cách.', 'Nhận biết đồ tươi bằng màu, mùi, độ đàn hồi.', 'Để riêng đồ sống, đồ chín.', 'Không cấp đông lại thịt đã rã đông.'],
+      ['Một số ngành nghề liên quan đến chế biến thực phẩm (mô đun, Bài 3)', 'Trình bày được đặc điểm, yêu cầu của nghề và tự đánh giá sự phù hợp.', 'Đầu bếp, thợ bánh, kĩ sư, kĩ thuật viên kiểm nghiệm.', 'Cần sạch sẽ, cẩn thận, có sức khỏe.', 'Học trung cấp, cao đẳng hoặc đại học.'],
+      ['An toàn lao động và an toàn vệ sinh thực phẩm (mô đun, Bài 4)', 'Nêu và thực hiện được biện pháp an toàn khi nấu ăn.', 'Phòng bỏng, đứt tay, cháy nổ, điện giật.', 'Hai bộ dao thớt cho đồ sống và đồ chín.', 'Mùi gas: khóa van, mở cửa, không bật điện.'],
+      ['Dự án: Tính toán chi phí bữa ăn theo thực đơn (mô đun, Bài 5)', 'Lập được thực đơn và tính chi phí bữa ăn.', 'Tìm hiểu người ăn trước.', 'Chi phí bằng khối lượng nhân đơn giá.', 'Đổi món để vừa tiền mà vẫn đủ chất.'],
+      ['Chế biến thực phẩm có sử dụng nhiệt (mô đun, Bài 6)', 'Chế biến được món đơn giản có dùng nhiệt, đúng quy trình và an toàn.', 'Chín trong nước, bằng hơi nước, chất béo hoặc nướng.', 'Quy trình: sơ chế, chế biến, trình bày.', 'Cho rau vào khi nước đã sôi.'],
+      ['Chế biến thực phẩm không sử dụng nhiệt (mô đun, Bài 7)', 'Chế biến được món trộn, món muối chua đúng yêu cầu.', 'Trộn dầu giấm, trộn hỗn hợp, muối chua.', 'Rửa kĩ vì không có bước diệt khuẩn bằng nhiệt.', 'Chỉ trộn ngay trước khi ăn.'],
     ]],
   ] },
 }

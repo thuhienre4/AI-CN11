@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from auth import get_authenticated_user
 from database import get_db
-from grades import grade_of_class, in_scope
+from grades import grade_of_class, in_scope, studied_module
 from journey import CHALLENGE_EVENT, local_day
 from models import LearningEvent, Lesson, LessonProgress, Question, QuizResult, User
 
@@ -52,6 +52,7 @@ def _questions_for(db: Session, user: User, day: str) -> list[tuple[Question, st
         answered[question_id] = answered.get(question_id, False) or bool(is_correct)
 
     grade = grade_of_class(user.student_class)
+    module = studied_module([row.lesson_id for row in progress.values() if row.progress_percent > 0])
     groups: dict[str, list[int]] = {reason: [] for reason in REASONS}
     for question_id, question in usable.items():
         row = progress.get(question.lesson_id)
@@ -61,7 +62,7 @@ def _questions_for(db: Session, user: User, day: str) -> list[tuple[Question, st
             groups["weak"].append(question_id)
         elif row is not None and row.progress_percent > 0:
             groups["started"].append(question_id)
-        elif in_scope(question.lesson_id, grade):
+        elif in_scope(question.lesson_id, grade, module):
             groups["grade"].append(question_id)
 
     rng = random.Random(f"{user.id}:{day}")

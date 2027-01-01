@@ -8,7 +8,7 @@ import { chatAPI } from '../services/api'
 import { useAuthStore } from '../store'
 import { HELP_LABELS, HELP_LEVELS } from '../utils/helpLevels'
 import { rememberGrade, startingGrade } from '../utils/gradeChoice'
-import { gradeOfLessonId } from '../utils/grades'
+import { gradeOfLessonId, isThcs } from '../utils/grades'
 import { markdownToHtml, wordDocument } from '../utils/markdown'
 import { canDraftAsTeacher } from '../utils/roles'
 
@@ -181,7 +181,7 @@ export default function AIWorkspace() {
     <label htmlFor="ai-request" className="mt-5 block font-semibold">{teacher ? 'Yêu cầu' : turns.length ? 'Hỏi tiếp hoặc trả lời AI' : 'Câu hỏi hoặc bài làm của em'}</label>
     {current.templates && (
       <div className="mt-2 flex flex-wrap gap-2" aria-label="Mẫu yêu cầu">
-        {current.templates.map(([label, text]) => (
+        {current.templates.filter(([, text]) => !isThcs(grade) || !text.includes('tốt nghiệp')).map(([label, text]) => (
           <button key={label} type="button" onClick={() => setRequest(text)} className="rounded-full border border-teal-300 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-900">{label}</button>
         ))}
       </div>

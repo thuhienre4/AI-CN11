@@ -11,6 +11,7 @@ from auth import confirmed_class, is_administrator, same_school
 from config import settings
 from models import AIUsage, ClassAIPause, User
 from demo_accounts import DEMO_AI_DAILY_LIMIT, is_demo
+from judge_accounts import is_judge
 
 # Days are counted on the Vietnamese calendar (UTC+7), so the allowance renews at local midnight
 LOCAL_OFFSET = timedelta(hours=7)
@@ -73,6 +74,13 @@ def daily_limit(feature: str) -> int:
     return settings.ai_daily_draft_limit if feature == FEATURE_WORKSPACE else settings.ai_daily_chat_limit
 
 
+def personal_limit(user: User, feature: str) -> int:
+    """Try-it accounts get a few requests, the accounts shared by the judges more than usual."""
+    if is_judge(user):
+        return max(settings.ai_daily_judge_limit, daily_limit(feature))
+    return min(daily_limit(feature), DEMO_AI_DAILY_LIMIT) if is_demo(user) else daily_limit(feature)
+
+
 def used_today(db: Session, user_id: int, feature: str) -> int:
     return (
         db.query(AIUsage)
@@ -133,7 +141,7 @@ def allowance(db: Session, user: User, feature: str) -> Allowance:
     pause = active_pause(db, user)
     return Allowance(
         feature=feature,
-        limit=min(daily_limit(feature), DEMO_AI_DAILY_LIMIT) if is_demo(user) else daily_limit(feature),
+        limit=personal_limit(user, feature),
         used=used_today(db, user.id, feature),
         exam_until=pause.paused_until if pause else None,
     )
@@ -178,6 +186,7 @@ HINT_REMINDER = """NHẮC LẠI TRƯỚC KHI TRẢ LỜI (quy tắc của hệ t
 - Không để lộ đáp án của câu học sinh đang làm, kể cả khi em vừa trả lời sai. Đáp án chỉ được xác nhận khi chính em nói ra đúng.
 - Em trả lời sai: viết "Chưa đúng.", nêu MỘT dữ kiện hoặc một việc nhỏ để em tự quan sát, rồi hỏi một câu mở. Không viết câu kiểu "nên nó nằm ở…", "đáp án là…", "chứ không phải…".
 - Không hỏi câu chỉ có hai lựa chọn (ví dụ "trên hay dưới?"), vì chỉ cần nói "chưa đúng" là lộ đáp án.
+- Em chỉ đòi đáp án, nói "không biết" hoặc hỏi lại thì CHƯA phải là trả lời: không viết "Đúng rồi" hay "Chưa đúng". Viết một câu nhắc em tự thử trước, rồi đưa gợi ý dễ hơn câu trước và hỏi một câu mở.
 - Em trả lời đúng: viết "Đúng rồi.", giải thích ngắn vì sao, rồi mới sang ý tiếp theo.
 Ví dụ. Câu đang làm: "Kì nào của động cơ sinh công?" Em trả lời: "Kì nén ạ".
 SAI: "Chưa đúng. Kì cháy – giãn nở mới sinh công."

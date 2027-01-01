@@ -41,7 +41,14 @@ export const VR_LABS = [
   { id: 'chon-aptomat', icon: 'power', to: '/vr-lab/chon-aptomat', grade: 9, lessons: 'Bài 6, 9', lessonIds: [90201, 90204], title: 'Chọn aptomat cho đồ dùng điện', minutes: 5 },
   { id: 'du-toan', icon: 'calculator', to: '/vr-lab/du-toan', grade: 9, lessons: 'Bài 10', lessonIds: [90205], title: 'Dự toán điện cho lớp học', minutes: 8 },
   { id: 'mach-hai-den', icon: 'lamp', to: '/vr-lab/mach-hai-den', grade: 9, lessons: 'Bài 11', lessonIds: [90206], title: 'Mạch hai đèn sáng luân phiên', minutes: 6 },
+  { id: 'giam-canh-9', icon: 'sprout', to: '/vr-lab/giam-canh?bai=90302', grade: 9, lessons: 'Cây ăn quả, Bài 2', lessonIds: [90302], title: 'Giâm cành, chiết cành', minutes: 6 },
+  { id: 'bua-an-9', icon: 'food', to: '/vr-lab/bua-an?bai=90405', grade: 9, lessons: 'Chế biến thực phẩm, Bài 5', lessonIds: [90405], title: 'Bữa ăn cân bằng', minutes: 6 },
+  { id: 'sa-lat-9', icon: 'salad', to: '/vr-lab/sa-lat?bai=90407', grade: 9, lessons: 'Chế biến thực phẩm, Bài 7', lessonIds: [90407], title: 'Làm sa-lát hoa quả', minutes: 5 },
   { id: 'mach-bao-chay', grade: 12, lessons: 'Bài 21–23', title: 'Mạch báo cháy dùng cổng logic' },
 ]
 
-export const labsForLesson = (lessonId) => VR_LABS.filter((lab) => lab.to && lab.lessonIds.includes(Number(lessonId)))
+/** The labs of a lesson. A lab shared by several lessons is opened with the lesson in its address, so that
+ * "Về bài học" leads back to the lesson the student came from. */
+export const labsForLesson = (lessonId) => VR_LABS
+  .filter((lab) => lab.to && lab.lessonIds.includes(Number(lessonId)))
+  .map((lab) => (lab.lessonIds.length > 1 ? { ...lab, to: `${lab.to.split('?')[0]}?bai=${Number(lessonId)}` } : lab))

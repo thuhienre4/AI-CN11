@@ -4,7 +4,7 @@ import { GraduationCap, UsersRound } from 'lucide-react'
 import { useAuthStore } from '../store'
 
 // "Dùng thử không cần đăng kí": each visitor gets a fresh account of their own, removed after a few hours
-export default function DemoButtons({ className = '', compact = false }) {
+export default function DemoButtons({ className = '', compact = false, home = '/' }) {
   const navigate = useNavigate()
   const startDemo = useAuthStore((state) => state.startDemo)
   const isLoading = useAuthStore((state) => state.isLoading)
@@ -16,7 +16,7 @@ export default function DemoButtons({ className = '', compact = false }) {
       return
     }
     toast.success(role === 'teacher' ? 'Đã mở lớp học dùng thử với 3 học sinh mẫu.' : 'Đã mở tài khoản học sinh dùng thử.')
-    navigate(result.role === 'teacher' ? '/classroom' : '/', { replace: true })
+    navigate(result.role === 'teacher' ? '/classroom' : home, { replace: true })
   }
 
   const base = 'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition disabled:cursor-wait disabled:opacity-60'

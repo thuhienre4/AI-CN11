@@ -20,7 +20,7 @@ from auth import (
     teacher_class_names,
 )
 from database import get_db
-from grades import BOOK_NAMES, grade_of_class, in_scope
+from grades import BOOK_NAMES, grade_of_class, in_scope, studied_module
 from models import LearningEvent, Lesson, LessonProgress, QuizResult, User
 from schemas import (
     LearningDashboardResponse,
@@ -358,7 +358,8 @@ def smart_learning_path(progress_rows: List[LessonProgress], grade: int | None =
         item.label = "Ôn lại"
         item.to = f"/lessons/{item.lesson_id}/chat"
     selected = {item.lesson_id for item in path}
-    for progress in [item for item in progress_rows if item.status == "not_started" and item.lesson_id not in selected and in_scope(item.lesson_id, grade)][:2]:
+    module = studied_module([item.lesson_id for item in progress_rows if item.progress_percent > 0])
+    for progress in [item for item in progress_rows if item.status == "not_started" and item.lesson_id not in selected and in_scope(item.lesson_id, grade, module)][:2]:
         path.append(
             LearningRecommendation(
                 lesson_id=progress.lesson_id,
@@ -583,7 +584,8 @@ def get_learning_dashboard(
     progress_rows = load_dashboard_progress(db, user_id, lessons)
 
     # Totals and averages are over the student's own grade and whatever else they opened, not over all seven grades
-    expected = [item for item in progress_rows if item.progress_percent > 0 or course_id is not None or in_scope(item.lesson_id, grade)]
+    module = studied_module([item.lesson_id for item in progress_rows if item.progress_percent > 0])
+    expected = [item for item in progress_rows if item.progress_percent > 0 or course_id is not None or in_scope(item.lesson_id, grade, module)]
 
     completed_lessons = sum(1 for item in progress_rows if item.status == "completed")
     in_progress_lessons = sum(1 for item in progress_rows if item.status in ("in_progress", "needs_review"))

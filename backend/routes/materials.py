@@ -12,6 +12,7 @@ from database import get_db
 from models import ReferenceMaterial, User
 from schemas import ReferenceMaterialResponse
 from demo_accounts import is_demo
+from judge_accounts import refuse_for_judge
 
 router = APIRouter(prefix="/api/materials", tags=["Reference Materials"])
 
@@ -84,6 +85,7 @@ def upload_material(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tài khoản dùng thử không tải tệp lên được. Hãy đăng kí tài khoản để dùng tính năng này.",
         )
+    refuse_for_judge(current_user)
     extension = _validate_file(file)
     db.rollback()  # an upload can take minutes: do not hold the database during it
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

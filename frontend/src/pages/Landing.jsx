@@ -17,7 +17,7 @@ const features = [
   { icon: ClipboardList, title: 'Trợ lý giáo viên', points: ['Soạn bài', 'Tạo đề', 'Chấm bài', 'Báo cáo lớp'], image: 'tro-ly-giao-vien.webp', alt: 'Trợ lý giảng dạy dành cho giáo viên' },
 ]
 
-const numbers = [['135', 'bài học'], [LAB_COUNT, 'phòng lab'], [MODEL_LESSON_IDS.length, 'mô hình 3D'], [GRADES.length, 'khối lớp']]
+const numbers = [['149', 'bài học'], [LAB_COUNT, 'phòng lab'], [MODEL_LESSON_IDS.length, 'mô hình 3D'], [GRADES.length, 'khối lớp']]
 
 export default function Landing() {
   return (
@@ -31,12 +31,14 @@ export default function Landing() {
           <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
             Mô hình 3D, phòng lab và gia sư AI cho lớp 6 đến lớp 12.
           </p>
+          <p className="mt-4"><Link to="/thcs" className="inline-flex items-center gap-1 font-semibold text-blue-800 hover:underline">Vào trang THCS, lớp 6–9 <ArrowRight size={16} aria-hidden="true" /></Link></p>
           <p className="mt-6 text-sm font-semibold text-slate-700">Dùng thử ngay, không cần đăng kí</p>
           <DemoButtons className="mt-2" />
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
             <Link to="/register" className="inline-flex items-center gap-1 text-blue-800 hover:underline">Đăng kí <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link to="/login" className="text-slate-700 hover:underline">Đăng nhập</Link>
             <Link to="/guide" className="text-slate-700 hover:underline">Hướng dẫn</Link>
+            <Link to="/judges" lang="en" className="text-slate-700 hover:underline">English: 5-minute tour</Link>
           </div>
         </div>
         <figure className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">

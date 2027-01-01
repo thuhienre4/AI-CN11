@@ -52,7 +52,7 @@ api.interceptors.response.use(
     }
     const token = localStorage.getItem('token')
     const isLocalSession = token?.startsWith('local-token-')
-    const isAuthPage = ['/login', '/register'].includes(window.location.pathname)
+    const isAuthPage = ['/login', '/register', '/judges'].includes(window.location.pathname)
 
     if (error.response?.status === 401 && !isLocalSession && !isAuthPage) {
       localStorage.removeItem('token')

@@ -5,6 +5,7 @@ export const API = 'http://127.0.0.1:8765'
 // A port of its own, so a developer's `npm run dev` on 5173 does not collide
 const WEB = 'http://localhost:5180'
 export const E2E_ADMIN = { username: 'e2e_admin', password: 'QuanTri#E2E2026' }
+export const E2E_JUDGE_PASSWORD = 'giam-khao-thu-2027'
 
 export default defineConfig({
   testDir: './e2e',
@@ -28,6 +29,7 @@ export default defineConfig({
       env: {
         ENGINE_LAB_DATABASE_URL: 'sqlite:///./e2e.db',
         ENGINE_LAB_ENVIRONMENT: 'development',
+        ENGINE_LAB_JUDGE_PASSWORD: E2E_JUDGE_PASSWORD,
         ENGINE_LAB_CORS_ORIGINS: JSON.stringify([WEB]),
         // An administrator for journeys that need a verified teacher; the database is thrown away after each run
         ENGINE_LAB_BOOTSTRAP_ADMIN_USERNAME: E2E_ADMIN.username,

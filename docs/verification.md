@@ -400,3 +400,13 @@ Kiểm thử: 14 ca giao diện, 1 hành trình đầu – cuối làm trọn m�
 - Dự toán lớp học (Hình 5.3): hai đèn chung một đường dây, hai quạt chung một đường, nên dây 2 × 1,5 mm² là 15 + 20 = 35 m. Một số lời giải trên mạng cộng riêng từng đồ dùng và ra 94 m. Giá aptomat và giá đồ nuôi cá là ví dụ.
 - Kiểm thử: `thcsBookLabs.test.js` (trình tự, bẫy, mạch điện, số đo) và `e2e/book-labs.spec.js` (chơi từng lab tới điểm).
 - Hình 3D: `frontend/src/simulations/book3d/` (vật liệu và mô hình vẽ bằng mã, không tải tệp ngoài), khung hiển thị `frontend/src/components/lab/Scene3D.jsx`. Chỉ vẽ lại khi có chuyển động; máy không có WebGL 2 dùng hình phẳng trong `BookScenes.jsx`. Bản vẽ kĩ thuật, du xích và sơ đồ mạch giữ nét vẽ vì học sinh phải đọc kí hiệu.
+
+## Nền tảng THCS riêng và lối vào cho giám khảo (02/01/2027)
+
+- THCS: trang chủ `/thcs`, đề định kì `/de-thcs` (giữa kì, cuối kì, có ma trận và đáp án), chuyển cấp bằng nút THCS | THPT. Lớp 9 đủ ba mô đun; mỗi trường học một mô đun nên tiến độ chỉ tính mô đun đang học. Tổng 149 bài, 938 câu kiểm tra nhanh.
+- Tên bài hai mô đun Trồng cây ăn quả và Chế biến thực phẩm đối chiếu qua trang giáo án, lời giải; **chưa so với bản in SGK, chưa có giáo viên THCS thẩm định**. Phạm vi bài của từng kì là gợi ý, giáo viên tích lại được. Bốn đề của một kì giữa học kì trùng nhau khá nhiều câu.
+- Lab dùng chung nhiều bài mở kèm `?bai=`, nên "Về bài học" quay lại đúng bài đã mở lab và kết quả ghi cho bài đó. Trước đây vào lab đèn cầu thang từ Bài 11 bị trả về Bài 10.
+- Tài khoản giám khảo: `backend/judge_accounts.py`, chỉ tồn tại khi máy chủ có biến `ENGINE_LAB_JUDGE_PASSWORD` (ít nhất 12 kí tự). Hai tài khoản `judge-student`, `judge-teacher` dùng chung, không hết hạn, 100 lượt AI mỗi ngày cho mỗi tính năng; không đổi được mật khẩu, không xóa, không tải tệp lên. Bỏ biến rồi khởi động lại là tài khoản bị khóa.
+- Trang `/judges` (tiếng Anh, lộ trình 5 phút, video) và `/ghi-cong`. Video: `frontend/public/video/`, giọng đọc do máy tạo.
+- Gia sư AI: thêm quy tắc không nói "Chưa đúng" khi học sinh chỉ đòi đáp án. Quy tắc này và câu trả lời tiếng Anh cho giám khảo **chưa thử với mô hình thật** trước khi đưa lên máy chủ.
+- Kiểm thử: 544 vitest, 482 pytest, 61 Playwright đạt (2 bỏ qua vì tính năng đang ẩn).

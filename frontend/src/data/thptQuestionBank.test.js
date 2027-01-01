@@ -18,7 +18,7 @@ const clusters = allThptClusters()
 
 describe('question bank', () => {
   it('gives every lesson at least six questions with four different options', () => {
-    expect(sampleQuestions).toHaveLength(854)
+    expect(sampleQuestions).toHaveLength(938)
     sampleLessons.forEach((lesson) => {
       const own = sampleQuestions.filter((question) => question.lesson_id === lesson.id)
       expect(own.length, lesson.title).toBeGreaterThanOrEqual(6)
@@ -34,7 +34,7 @@ describe('question bank', () => {
     sampleQuestions.forEach((question) => {
       expect(question.text).not.toMatch(/Nhận định nào đúng nhất|Sản phẩm học tập nào/)
     })
-    expect(new Set(sampleQuestions.map((question) => question.text)).size).toBe(854)
+    expect(new Set(sampleQuestions.map((question) => question.text)).size).toBe(938)
   })
 
   it('keeps option ids unique across the bank', () => {

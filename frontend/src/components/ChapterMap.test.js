@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { lessonState } from './ChapterMap'
+
+// The chapter map reads the signed-in person from the store, which looks for a saved session as it loads
+vi.hoisted(() => { globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} } })
 
 describe('chapter map', () => {
   it('names how far a lesson has got', () => {

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { getSampleLessonsByCourse, sampleCourses } from '../data/courseCatalog'
+import { isModule, studiedModule } from '../utils/modules'
 import GradeTabs from './GradeTabs'
 
 // A lesson is mastered once its quick test reaches 80, finished once marked done, and so on down
@@ -25,6 +26,7 @@ const STATES = {
 export default function ChapterMap({ lessonProgress = [], defaultGrade = 11 }) {
   const [grade, setGrade] = useState(defaultGrade)
   const byLesson = useMemo(() => new Map(lessonProgress.map((row) => [Number(row.lesson_id), row])), [lessonProgress])
+  const moduleId = useMemo(() => studiedModule(lessonProgress.filter((row) => row.progress_percent > 0).map((row) => row.lesson_id)), [lessonProgress])
   const chapters = useMemo(
     () =>
       sampleCourses
@@ -32,8 +34,10 @@ export default function ChapterMap({ lessonProgress = [], defaultGrade = 11 }) {
         .map((course) => {
           const lessons = getSampleLessonsByCourse(course.id).map((lesson) => ({ lesson, state: lessonState(byLesson.get(lesson.id)) }))
           return { course, lessons, mastered: lessons.filter((item) => item.state === 'mastered').length }
-        }),
-    [grade, byLesson]
+        })
+        // A grade 9 class studies one module; the others show only once a lesson of theirs was opened
+        .filter(({ course, lessons }) => !isModule(course.id) || course.id === moduleId || lessons.some((item) => item.state !== 'new')),
+    [grade, byLesson, moduleId]
   )
   const total = chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0)
   const mastered = chapters.reduce((sum, chapter) => sum + chapter.mastered, 0)

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T13:25:59.805Z",
+  "generated_at": "2027-01-01T18:36:59.716Z",
   "courses": [
     {
       "id": 1001,
@@ -236,6 +236,20 @@
       "id": 902,
       "title": "Mô đun Lắp đặt mạng điện trong nhà",
       "description": "Thiết bị, đo điện, thiết kế, tính chi phí và lắp đặt.",
+      "content": "",
+      "thumbnail_url": null
+    },
+    {
+      "id": 903,
+      "title": "Mô đun Trồng cây ăn quả",
+      "description": "Nhân giống, trồng và chăm sóc các cây ăn quả phổ biến.",
+      "content": "",
+      "thumbnail_url": null
+    },
+    {
+      "id": 904,
+      "title": "Mô đun Chế biến thực phẩm",
+      "description": "Dinh dưỡng, an toàn bếp, tính chi phí và nấu ăn.",
       "content": "",
       "thumbnail_url": null
     }
@@ -1453,6 +1467,132 @@
       "title": "Bài 12. Một số ngành nghề liên quan đến lắp đặt mạng điện trong nhà (mô đun, Bài 7)",
       "description": "Trình bày được đặc điểm, yêu cầu của nghề điện và tự đánh giá sự phù hợp.",
       "content": "Trình bày được đặc điểm, yêu cầu của nghề điện và tự đánh giá sự phù hợp. Thợ điện, kĩ thuật viên, kĩ sư điện. Cần cẩn thận, sức khỏe tốt, phân biệt được màu. Có nhiều con đường học nghề điện.\nKIẾN THỨC CHI TIẾT:\nI. Một số nghề liên quan\n- Thợ điện, thợ lắp đặt và sửa chữa đường dây, kĩ thuật viên điện, kĩ sư điện, thợ lắp điện mặt trời.\nII. Yêu cầu\n- Biết đọc sơ đồ, dùng dụng cụ đo, tuân thủ an toàn; cẩn thận, kiên trì; sức khỏe tốt, không sợ độ cao, không mù màu (dây phân biệt theo màu).\nIII. Đào tạo và nơi làm việc\n- Trường nghề, cao đẳng, đại học kĩ thuật. Làm ở công ty điện lực, nhà máy, công trình, cửa hàng điện, hoặc tự mở dịch vụ.\nIV. Triển vọng\n- Điện mặt trời, nhà thông minh, trạm sạc xe điện cần thêm người có tay nghề.\nLỗi hay gặp:\n- Cho rằng nghề điện chỉ là leo cột.\n- Làm nghề khi chưa học an toàn điện.",
+      "model_3d_url": null,
+      "order": 7
+    },
+    {
+      "id": 90301,
+      "course_id": 903,
+      "title": "Bài 13. Giới thiệu chung về cây ăn quả (mô đun, Bài 1)",
+      "description": "Trình bày được vai trò, đặc điểm thực vật và yêu cầu ngoại cảnh của cây ăn quả.",
+      "content": "Trình bày được vai trò, đặc điểm thực vật và yêu cầu ngoại cảnh của cây ăn quả. Cây ăn quả cho dinh dưỡng, thu nhập và cảnh quan. Đa số ưa sáng, cần đủ ẩm, không chịu úng. Chọn cây theo khí hậu và đất của vùng.\nKIẾN THỨC CHI TIẾT:\nI. Vai trò của cây ăn quả\n- Cung cấp quả giàu vitamin, chất khoáng, chất xơ.\n- Là nguyên liệu cho nhà máy làm nước ép, mứt, quả sấy; là hàng xuất khẩu.\n- Tạo việc làm, phủ xanh đất, tạo cảnh quan và phát triển du lịch vườn.\nII. Đặc điểm thực vật\n- Rễ: phần lớn có rễ cọc ăn sâu và rễ con ở tầng đất mặt hút nước, dinh dưỡng; chuối có rễ chùm.\n- Thân: phần lớn là thân gỗ; chuối, dứa là cây thân thảo.\n- Hoa: có hoa đực, hoa cái và hoa lưỡng tính.\n- Quả: quả mọng (cam, chuối), quả hạch có một hạt cứng (xoài, mận).\nIII. Yêu cầu ngoại cảnh\n- Nhiệt độ: mỗi loại cần một khoảng riêng; cây nhiệt đới như xoài, chuối ưa ấm, vải và nhãn cần mùa đông hơi lạnh để ra hoa.\n- Nước: cần đủ ẩm nhưng đa số không chịu ngập úng.\n- Ánh sáng: phần lớn là cây ưa sáng.\n- Đất: tầng đất dày, tơi xốp, thoát nước, ít chua.\nLỗi hay gặp:\n- Cho rằng cây ăn quả nào cũng là thân gỗ: chuối là thân thảo.\n- Chọn cây theo giá bán mà không xem khí hậu, đất của vùng.",
+      "model_3d_url": null,
+      "order": 1
+    },
+    {
+      "id": 90302,
+      "course_id": 903,
+      "title": "Bài 14. Nhân giống vô tính cây ăn quả (mô đun, Bài 2)",
+      "description": "Phân biệt và thực hiện được giâm cành, chiết cành, ghép.",
+      "content": "Phân biệt và thực hiện được giâm cành, chiết cành, ghép. Cây con giữ đặc tính của cây mẹ. Chọn cành bánh tẻ, khỏe, không sâu bệnh. Ghép: gốc cho bộ rễ, cành ghép cho quả.\nKIẾN THỨC CHI TIẾT:\nI. Nhân giống vô tính là gì\n- Tạo cây mới từ cành, mắt ghép, chồi hoặc mô của cây mẹ.\n- Cây con giữ được đặc tính của cây mẹ, sớm ra hoa, kết quả.\nII. Các phương pháp\n- Giâm cành: cắt một đoạn cành cắm vào giá thể ẩm cho ra rễ.\n- Chiết cành: bóc một khoanh vỏ trên cành, bọc đất ẩm; khi có rễ thì cắt đem trồng.\n- Ghép: gắn mắt hoặc đoạn cành của cây giống tốt lên gốc ghép khỏe; gồm ghép mắt và ghép cành.\n- Tách chồi: dùng cho chuối, dứa.\nIII. Yêu cầu kĩ thuật\n- Chọn cành bánh tẻ, khỏe, không sâu bệnh ở cây mẹ cho quả ngon.\n- Dao, kéo sắc và sạch; vết cắt gọn.\n- Khi ghép, tượng tầng của mắt ghép và gốc ghép phải áp sát nhau, buộc chặt, che nắng, giữ ẩm.\nLỗi hay gặp:\n- Lấy cành quá non hoặc quá già: khó sống.\n- Bóc vỏ khi chiết nhưng không cạo sạch lớp nhớt: vỏ liền lại, không ra rễ.",
+      "model_3d_url": null,
+      "order": 2
+    },
+    {
+      "id": 90303,
+      "course_id": 903,
+      "title": "Bài 15. Kĩ thuật trồng và chăm sóc cây ăn quả có múi (mô đun, Bài 3)",
+      "description": "Trình bày được kĩ thuật trồng, chăm sóc cam, chanh, bưởi.",
+      "content": "Trình bày được kĩ thuật trồng, chăm sóc cam, chanh, bưởi. Đất thoát nước, pH khoảng 5,5–6,5. Bón thúc ba thời kì, rải theo mép tán. Diệt rầy chổng cánh để ngừa bệnh vàng lá.\nKIẾN THỨC CHI TIẾT:\nI. Đặc điểm và yêu cầu ngoại cảnh\n- Cam, chanh, quýt, bưởi là cây có múi. Rễ con tập trung ở lớp đất mặt.\n- Ưa ấm, thích hợp khoảng 23–29 °C; cần đủ ẩm, không chịu úng.\n- Đất tầng dày, thoát nước, pH khoảng 5,5–6,5.\nII. Kĩ thuật trồng\n- Thời vụ: miền Bắc trồng vụ xuân và vụ thu; miền Nam trồng đầu mùa mưa.\n- Đào hố, bón lót phân hữu cơ, lân, vôi trước khi trồng.\n- Đặt cây thẳng, lấp đất, cắm cọc, tưới nước và phủ gốc.\nIII. Chăm sóc\n- Làm cỏ, vun gốc, tưới nước, phủ rơm giữ ẩm.\n- Bón thúc: sau thu hoạch, trước khi ra hoa và khi nuôi quả. Bón theo hình chiếu tán, không sát gốc.\n- Tỉa cành khô, cành sâu, cành vượt để cây thông thoáng.\n- Phòng trừ: sâu vẽ bùa, ruồi đục quả, rầy chổng cánh truyền bệnh vàng lá gân xanh.\nIV. Thu hoạch, bảo quản\n- Hái khi vỏ chuyển màu, lúc trời khô ráo; cắt bằng kéo, không làm giập vỏ.\n- Để nơi thoáng mát hoặc kho lạnh.\nLỗi hay gặp:\n- Bón phân sát gốc: rễ hút dinh dưỡng nằm ở vùng mép tán.\n- Thấy lá vàng là bón thêm đạm ngay: có thể cây bị bệnh vàng lá hoặc úng rễ.",
+      "model_3d_url": null,
+      "order": 3
+    },
+    {
+      "id": 90304,
+      "course_id": 903,
+      "title": "Bài 16. Kĩ thuật trồng và chăm sóc cây nhãn (mô đun, Bài 4)",
+      "description": "Trình bày được kĩ thuật trồng, chăm sóc cây nhãn.",
+      "content": "Trình bày được kĩ thuật trồng, chăm sóc cây nhãn. Cần mùa đông lạnh, khô để ra hoa. Tỉa cành sau thu hoạch để nuôi lộc thu. Tỉa bớt quả cho quả to.\nKIẾN THỨC CHI TIẾT:\nI. Đặc điểm và yêu cầu ngoại cảnh\n- Nhãn là cây thân gỗ, rễ cọc ăn sâu nên chịu hạn khá; hoa mọc thành chùm ở đầu cành.\n- Thích hợp khoảng 21–27 °C; cần thời gian mùa đông lạnh, khô để phân hóa mầm hoa.\n- Ưa sáng; trồng được trên nhiều loại đất, tốt nhất là đất phù sa.\nII. Kĩ thuật trồng\n- Trồng bằng cây ghép hoặc cây chiết.\n- Miền Bắc trồng vào vụ xuân, vụ thu; miền Nam trồng đầu mùa mưa.\n- Đào hố, bón lót, trồng, cắm cọc, tưới và phủ gốc.\nIII. Chăm sóc\n- Bón thúc sau thu hoạch, khi ra hoa và khi nuôi quả.\n- Tỉa cành sau thu hoạch để cây ra lộc thu: cành lộc thu là cành mang hoa vụ sau.\n- Khi cây ra quá nhiều hoa, quả: tỉa bớt để quả to, cây không kiệt sức.\n- Phòng trừ bọ xít nhãn, sâu đục quả, bệnh chổi rồng.\nIV. Thu hoạch, bảo quản\n- Hái khi vỏ chuyển vàng sáng, hạt đen, quả ngọt; cắt cả chùm vào ngày khô ráo.\n- Giữ lạnh, hoặc sấy làm long nhãn.\nLỗi hay gặp:\n- Bón nhiều đạm, tưới nhiều vào mùa đông: cây ra lá thay vì ra hoa.\n- Để tất cả hoa và quả trên cây: quả nhỏ, năm sau mất mùa.",
+      "model_3d_url": null,
+      "order": 4
+    },
+    {
+      "id": 90305,
+      "course_id": 903,
+      "title": "Bài 17. Kĩ thuật trồng và chăm sóc cây xoài (mô đun, Bài 5)",
+      "description": "Trình bày được kĩ thuật trồng, chăm sóc cây xoài.",
+      "content": "Trình bày được kĩ thuật trồng, chăm sóc cây xoài. Cần khô ráo khi ra hoa. Tỉa quả rồi bọc quả. Hái chừa cuống để nhựa không chảy lên vỏ.\nKIẾN THỨC CHI TIẾT:\nI. Đặc điểm và yêu cầu ngoại cảnh\n- Xoài là cây thân gỗ lớn, rễ cọc ăn sâu, chịu hạn tốt. Hoa mọc thành chùm ở đầu cành.\n- Ưa nóng, thích hợp khoảng 24–27 °C.\n- Cần thời tiết khô khi ra hoa: mưa nhiều làm hoa rụng, sinh bệnh thán thư.\nII. Kĩ thuật trồng\n- Trồng cây ghép để giữ giống và sớm có quả.\n- Đào hố, bón lót, trồng, cắm cọc, tưới, phủ gốc. Trồng đủ thưa để tán nhận nắng.\nIII. Chăm sóc\n- Bấm ngọn, tạo tán khi cây còn nhỏ để tán thấp, dễ chăm.\n- Bón thúc sau thu hoạch, trước ra hoa và khi nuôi quả.\n- Tỉa bớt quả nhỏ, quả méo; bọc quả bằng túi để ngăn ruồi đục quả và cho vỏ đẹp.\n- Phòng trừ rầy bông xoài, ruồi đục quả, bệnh thán thư.\nIV. Thu hoạch, bảo quản\n- Hái khi quả già: vai quả nở, vỏ chuyển màu. Chừa một đoạn cuống để nhựa không chảy lên vỏ.\n- Xếp nhẹ tay, để nơi thoáng mát.\nLỗi hay gặp:\n- Phun thuốc lúc hoa đang nở rộ: giết cả ong thụ phấn.\n- Hái xoài sát cuống rồi úp xuống đất: nhựa chảy làm thâm vỏ.",
+      "model_3d_url": null,
+      "order": 5
+    },
+    {
+      "id": 90306,
+      "course_id": 903,
+      "title": "Bài 18. Kĩ thuật trồng và chăm sóc cây sầu riêng (mô đun, Bài 6)",
+      "description": "Trình bày được kĩ thuật trồng, chăm sóc cây sầu riêng.",
+      "content": "Trình bày được kĩ thuật trồng, chăm sóc cây sầu riêng. Ưa nóng ẩm, sợ rét và úng. Thụ phấn bổ sung vào buổi tối. Giữ quả trên cành to, buộc cành.\nKIẾN THỨC CHI TIẾT:\nI. Đặc điểm và yêu cầu ngoại cảnh\n- Sầu riêng là cây thân gỗ lớn; hoa mọc thành chùm trên thân và cành, nở vào chiều tối.\n- Ưa nóng ẩm, khoảng 24–30 °C; không chịu rét, không chịu úng, sợ gió mạnh.\n- Ở nước ta trồng chủ yếu tại Tây Nguyên, Đông Nam Bộ và Đồng bằng sông Cửu Long.\nII. Kĩ thuật trồng\n- Trồng cây ghép vào đầu mùa mưa.\n- Đắp mô cao, đào rãnh thoát nước; cắm cọc, che nắng cho cây con.\nIII. Chăm sóc\n- Tưới đủ nước, riêng giai đoạn trước ra hoa cần một thời gian khô ráo để cây phân hóa mầm hoa.\n- Thụ phấn bổ sung vào buổi tối khi hoa nở để tăng đậu quả, quả tròn đều.\n- Tỉa hoa, tỉa quả, giữ quả trên cành to; chống hoặc buộc cành mang quả.\n- Phòng bệnh thối rễ, xì mủ do nấm bằng cách thoát nước tốt, giữ gốc thông thoáng.\nIV. Thu hoạch, bảo quản\n- Thu khi quả đủ tuổi: gai nở, gõ nghe tiếng bộp, cuống dẻo. Cắt và chuyền tay, không để quả rơi.\n- Đội mũ bảo hộ, đeo găng khi vào vườn mùa quả chín.\nLỗi hay gặp:\n- Để nước đọng quanh gốc.\n- Đứng dưới cây mùa quả chín mà không đội mũ bảo hộ.",
+      "model_3d_url": null,
+      "order": 6
+    },
+    {
+      "id": 90307,
+      "course_id": 903,
+      "title": "Bài 19. Kĩ thuật trồng và chăm sóc cây chuối (mô đun, Bài 7)",
+      "description": "Trình bày được kĩ thuật trồng, chăm sóc cây chuối.",
+      "content": "Trình bày được kĩ thuật trồng, chăm sóc cây chuối. Thân giả là bẹ lá, thân thật là củ. Mỗi gốc giữ một, hai chồi. Cắt bắp, bọc buồng khi đã ra hết nải.\nKIẾN THỨC CHI TIẾT:\nI. Đặc điểm và yêu cầu ngoại cảnh\n- Chuối là cây thân thảo lớn: thân giả do các bẹ lá ôm nhau, thân thật là củ nằm dưới đất.\n- Rễ chùm, ăn nông. Mỗi thân chỉ ra một buồng, sau đó tàn và được chồi con thay thế.\n- Ưa nóng ẩm, khoảng 25–35 °C; sợ rét, sợ úng và gió bão.\nII. Kĩ thuật trồng\n- Trồng bằng cây nuôi cấy mô (sạch bệnh, đồng đều) hoặc chồi tách từ cây mẹ.\n- Đào hố, bón lót phân hữu cơ; đặt cây thẳng, lấp đất, tưới, phủ gốc.\nIII. Chăm sóc\n- Tưới đều, bón nhiều kali và đạm, chia nhiều lần.\n- Tỉa chồi: mỗi gốc chỉ giữ một, hai chồi để thay cây mẹ.\n- Cắt lá khô, lá bệnh. Khi buồng ra hết nải thì cắt bắp, bọc buồng, chống cây.\n- Bệnh nguy hiểm: héo vàng do nấm trong đất; đào bỏ cây bệnh, dùng giống sạch.\nIV. Thu hoạch, bảo quản\n- Cắt khi quả tròn cạnh, còn xanh. Đỡ buồng nhẹ, không kéo lê.\n- Tách nải, rửa sạch nhựa, để ráo, giữ nơi mát khoảng 13–14 °C; lạnh hơn vỏ sẽ thâm.\nLỗi hay gặp:\n- Gọi phần cột mọc trên mặt đất là thân thật: đó là các bẹ lá.\n- Cất chuối trong ngăn lạnh tủ lạnh: vỏ nhanh thâm đen.",
+      "model_3d_url": null,
+      "order": 7
+    },
+    {
+      "id": 90401,
+      "course_id": 904,
+      "title": "Bài 20. Thành phần dinh dưỡng trong thực phẩm (mô đun, Bài 1)",
+      "description": "Nêu được vai trò, nguồn cung cấp các chất dinh dưỡng và tính được năng lượng.",
+      "content": "Nêu được vai trò, nguồn cung cấp các chất dinh dưỡng và tính được năng lượng. Chất đạm, chất béo, chất bột đường cho năng lượng. Vitamin, khoáng cần ít nhưng không thể thiếu. 1 g chất béo khoảng 9 kcal; đạm, đường khoảng 4 kcal.\nKIẾN THỨC CHI TIẾT:\nI. Các chất dinh dưỡng\n- Chất đạm (protein): xây dựng, phục hồi cơ thể; có ở thịt, cá, trứng, sữa, đậu.\n- Chất béo (lipid): cho nhiều năng lượng, giúp hấp thu vitamin A, D, E, K; có ở dầu, mỡ, lạc.\n- Chất bột, đường (carbohydrate): nguồn năng lượng chính; có ở gạo, ngô, khoai, quả ngọt.\n- Vitamin, chất khoáng: cần ít nhưng không thể thiếu. Chất xơ và nước giúp tiêu hóa và trao đổi chất.\nII. Năng lượng\n- 1 g chất đạm cho khoảng 4 kcal; 1 g chất bột, đường khoảng 4 kcal; 1 g chất béo khoảng 9 kcal.\nIII. Thiếu, thừa chất\n- Thiếu sắt: thiếu máu. Thiếu vitamin A: kém nhìn khi trời tối. Thiếu i-ốt: bướu cổ. Thiếu calcium, vitamin D: còi xương.\n- Thừa chất béo, đường: thừa cân, béo phì.\nLỗi hay gặp:\n- Bỏ hẳn chất béo để giảm cân: cơ thể vẫn cần chất béo để hấp thu một số vitamin.\n- Cho rằng uống viên vitamin thay được rau, quả.",
+      "model_3d_url": null,
+      "order": 1
+    },
+    {
+      "id": 90402,
+      "course_id": 904,
+      "title": "Bài 21. Lựa chọn và bảo quản thực phẩm (mô đun, Bài 2)",
+      "description": "Chọn được thực phẩm tươi và bảo quản đúng cách.",
+      "content": "Chọn được thực phẩm tươi và bảo quản đúng cách. Nhận biết đồ tươi bằng màu, mùi, độ đàn hồi. Để riêng đồ sống, đồ chín. Không cấp đông lại thịt đã rã đông.\nKIẾN THỨC CHI TIẾT:\nI. Lựa chọn thực phẩm\n- Thịt: màu hồng đến đỏ tươi, ấn vào đàn hồi, không có mùi lạ.\n- Cá: mắt trong, mang đỏ hồng, vảy bám chắc.\n- Rau, quả: tươi, nguyên vẹn, không giập nát.\n- Thực phẩm đóng gói: bao bì kín, có nơi sản xuất, còn hạn sử dụng.\nII. Bảo quản thực phẩm\n- Nhiệt độ thấp: ngăn mát khoảng 0–4 °C cho vài ngày, ngăn đông khoảng –18 °C cho thời gian dài.\n- Làm khô, ướp muối, ngâm đường, đóng hộp, hút chân không.\nIII. Nguyên tắc\n- Để riêng thực phẩm sống và chín. Đồ mua trước dùng trước.\n- Không cấp đông lại thực phẩm đã rã đông.\n- Rã đông trong ngăn mát, không để lâu ở nhiệt độ phòng.\nLỗi hay gặp:\n- Cho rằng để tủ lạnh thì không bao giờ hỏng: lạnh chỉ làm vi khuẩn phát triển chậm.\n- Rửa trứng, rau rồi cất khi còn ướt: nhanh hỏng hơn.",
+      "model_3d_url": null,
+      "order": 2
+    },
+    {
+      "id": 90403,
+      "course_id": 904,
+      "title": "Bài 22. Một số ngành nghề liên quan đến chế biến thực phẩm (mô đun, Bài 3)",
+      "description": "Trình bày được đặc điểm, yêu cầu của nghề và tự đánh giá sự phù hợp.",
+      "content": "Trình bày được đặc điểm, yêu cầu của nghề và tự đánh giá sự phù hợp. Đầu bếp, thợ bánh, kĩ sư, kĩ thuật viên kiểm nghiệm. Cần sạch sẽ, cẩn thận, có sức khỏe. Học trung cấp, cao đẳng hoặc đại học.\nKIẾN THỨC CHI TIẾT:\nI. Một số nghề\n- Đầu bếp: chế biến món ăn, trang trí, xây dựng thực đơn.\n- Thợ làm bánh: nhào bột, nướng, trang trí bánh.\n- Kĩ sư công nghệ thực phẩm: nghiên cứu công thức, quy trình sản xuất.\n- Kĩ thuật viên kiểm nghiệm: lấy mẫu, kiểm tra chất lượng, an toàn.\n- Người vận hành máy chế biến trong nhà máy.\nII. Yêu cầu\n- Hiểu biết về dinh dưỡng, vệ sinh an toàn thực phẩm; khéo tay, cẩn thận, sạch sẽ; có sức khỏe, không mắc bệnh truyền nhiễm.\nIII. Đào tạo\n- Trung cấp, cao đẳng: kĩ thuật chế biến món ăn, làm bánh. Đại học: công nghệ thực phẩm, dinh dưỡng.\nLỗi hay gặp:\n- Nghĩ rằng làm thực phẩm chỉ có nghề nấu ăn.\n- Chọn nghề đầu bếp vì thấy trên phim mà chưa biết giờ làm, áp lực công việc.",
+      "model_3d_url": null,
+      "order": 3
+    },
+    {
+      "id": 90404,
+      "course_id": 904,
+      "title": "Bài 23. An toàn lao động và an toàn vệ sinh thực phẩm (mô đun, Bài 4)",
+      "description": "Nêu và thực hiện được biện pháp an toàn khi nấu ăn.",
+      "content": "Nêu và thực hiện được biện pháp an toàn khi nấu ăn. Phòng bỏng, đứt tay, cháy nổ, điện giật. Hai bộ dao thớt cho đồ sống và đồ chín. Mùi gas: khóa van, mở cửa, không bật điện.\nKIẾN THỨC CHI TIẾT:\nI. An toàn lao động\n- Nguy cơ: đứt tay, bỏng, cháy nổ gas, điện giật, trượt ngã.\n- Biện pháp: dao đặt nơi an toàn, cầm đúng cách; dùng găng khi bưng đồ nóng; khóa gas sau khi nấu; tay khô khi chạm đồ điện; lau sàn ngay khi ướt.\nII. An toàn vệ sinh thực phẩm\n- Thực phẩm có thể nhiễm vi sinh vật, hóa chất hoặc có sẵn độc tố (khoai tây mọc mầm, cá nóc).\n- Ăn phải thực phẩm nhiễm độc gây đau bụng, nôn, tiêu chảy, có thể nguy hiểm tính mạng.\nIII. Biện pháp\n- Rửa tay, dụng cụ trước khi chế biến. Dùng riêng dao, thớt cho đồ sống và đồ chín.\n- Nấu chín kĩ, ăn ngay; đậy kín, bảo quản lạnh phần còn lại.\n- Dùng nước sạch, nguyên liệu rõ nguồn gốc.\nIV. Khi có sự cố\n- Ngửi thấy mùi gas: khóa van, mở cửa, không bật tắt điện, báo người lớn.\n- Bỏng nhiệt: làm mát ngay dưới vòi nước sạch khoảng 15–20 phút, không bôi kem đánh răng.\n- Nghi ngộ độc: ngừng ăn, báo người lớn, đến cơ sở y tế, giữ lại mẫu thức ăn.\nLỗi hay gặp:\n- Thái đồ chín trên thớt vừa thái thịt sống.\n- Dập chảo dầu cháy bằng nước: dầu bắn ra, lửa lan rộng. Phải tắt bếp và đậy vung.",
+      "model_3d_url": null,
+      "order": 4
+    },
+    {
+      "id": 90405,
+      "course_id": 904,
+      "title": "Bài 24. Dự án: Tính toán chi phí bữa ăn theo thực đơn (mô đun, Bài 5)",
+      "description": "Lập được thực đơn và tính chi phí bữa ăn.",
+      "content": "Lập được thực đơn và tính chi phí bữa ăn. Tìm hiểu người ăn trước. Chi phí bằng khối lượng nhân đơn giá. Đổi món để vừa tiền mà vẫn đủ chất.\nKIẾN THỨC CHI TIẾT:\nI. Nhiệm vụ của dự án\n- Lập thực đơn cho một bữa ăn và tính chi phí của bữa ăn đó.\nII. Các bước\n- 1. Tìm hiểu số người, lứa tuổi, sở thích, số tiền. 2. Xây dựng thực đơn đủ nhóm chất. 3. Liệt kê nguyên liệu, khối lượng. 4. Tìm giá ở chợ, siêu thị. 5. Tính tiền từng món và tổng. 6. Điều chỉnh cho phù hợp, báo cáo.\nIII. Cách tính\n- Chi phí một nguyên liệu = khối lượng × đơn giá.\n- Chi phí bữa ăn = tổng tiền các nguyên liệu + gia vị, chất đốt.\n- Chi phí một người = tổng chi phí : số người.\nLỗi hay gặp:\n- Nhân khối lượng tính bằng gam với giá của 1 kg: phải đổi gam ra kg.\n- Bớt hẳn rau, quả để tiết kiệm: bữa ăn mất cân đối.",
+      "model_3d_url": null,
+      "order": 5
+    },
+    {
+      "id": 90406,
+      "course_id": 904,
+      "title": "Bài 25. Chế biến thực phẩm có sử dụng nhiệt (mô đun, Bài 6)",
+      "description": "Chế biến được món đơn giản có dùng nhiệt, đúng quy trình và an toàn.",
+      "content": "Chế biến được món đơn giản có dùng nhiệt, đúng quy trình và an toàn. Chín trong nước, bằng hơi nước, chất béo hoặc nướng. Quy trình: sơ chế, chế biến, trình bày. Cho rau vào khi nước đã sôi.\nKIẾN THỨC CHI TIẾT:\nI. Làm chín trong nước\n- Luộc: làm chín trong nhiều nước. Nấu: kết hợp nhiều nguyên liệu, có nêm gia vị. Kho: ít nước, vị đậm.\nII. Làm chín bằng hơi nước\n- Hấp: thực phẩm chín nhờ hơi nước nóng, giữ được hình dạng và nhiều chất dinh dưỡng.\nIII. Làm chín bằng chất béo\n- Rán: nhiều dầu, lửa vừa, món giòn, vàng. Xào: ít dầu, lửa to, nhanh. Rang: rất ít hoặc không có dầu, đảo liên tục.\nIV. Làm chín bằng sức nóng trực tiếp\n- Nướng: món thơm, vàng đều. Phần cháy đen có chất hại, cần bỏ đi.\nV. Quy trình chung\n- Sơ chế nguyên liệu → Chế biến món ăn → Trình bày.\n- Giữ dinh dưỡng: rửa rau trước khi thái, cho rau vào khi nước sôi, không đun quá lâu.\nLỗi hay gặp:\n- Xào bằng lửa nhỏ: rau ra nhiều nước, bị nhũn.\n- Dùng lại dầu rán nhiều lần: sinh chất có hại cho sức khỏe.",
+      "model_3d_url": null,
+      "order": 6
+    },
+    {
+      "id": 90407,
+      "course_id": 904,
+      "title": "Bài 26. Chế biến thực phẩm không sử dụng nhiệt (mô đun, Bài 7)",
+      "description": "Chế biến được món trộn, món muối chua đúng yêu cầu.",
+      "content": "Chế biến được món trộn, món muối chua đúng yêu cầu. Trộn dầu giấm, trộn hỗn hợp, muối chua. Rửa kĩ vì không có bước diệt khuẩn bằng nhiệt. Chỉ trộn ngay trước khi ăn.\nKIẾN THỨC CHI TIẾT:\nI. Đặc điểm\n- Không dùng nhiệt khi chế biến, giữ được màu, độ giòn và nhiều vitamin.\n- Không diệt được vi khuẩn nên nguyên liệu và dụng cụ phải rất sạch.\nII. Một số phương pháp\n- Trộn dầu giấm: rau xà lách, cà chua trộn với hỗn hợp dầu ăn, giấm, đường, muối.\n- Trộn hỗn hợp (nộm, gỏi): nguyên liệu đã sơ chế trộn với nước trộn chua, cay, mặn, ngọt.\n- Muối chua: vi khuẩn có lợi lên men làm thực phẩm có vị chua; gồm muối xổi và muối nén.\nIII. Quy trình\n- Sơ chế nguyên liệu → Làm nước trộn → Trộn → Trình bày.\n- Trộn ngay trước khi ăn để rau không ra nước.\nLỗi hay gặp:\n- Ăn dưa muối mới được một, hai ngày, còn cay: hàm lượng nitrite cao, không tốt.\n- Chỉ rửa qua rau ăn sống: phải nhặt, rửa kĩ nhiều lần dưới vòi nước sạch.",
       "model_3d_url": null,
       "order": 7
     }
@@ -30490,6 +30630,2862 @@
           "id": 33608307,
           "text": "học trang điểm",
           "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903011,
+      "lesson_id": 90301,
+      "text": "Cây ăn quả nào có thân thảo?",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612044,
+          "text": "Nhãn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612045,
+          "text": "Bưởi",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612046,
+          "text": "Chuối",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612047,
+          "text": "Xoài",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903012,
+      "lesson_id": 90301,
+      "text": "Quả có một hạt cứng ở giữa như xoài, mận gọi là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612048,
+          "text": "quả hạch",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612049,
+          "text": "quả mọng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612050,
+          "text": "quả khô",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612051,
+          "text": "quả có múi",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903013,
+      "lesson_id": 90301,
+      "text": "Phần lớn cây ăn quả bị ngập lâu sẽ chết vì",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612052,
+          "text": "quả hút quá nhiều nước",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612053,
+          "text": "lá nhận quá nhiều ánh sáng mặt trời",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612054,
+          "text": "rễ thiếu không khí, bị thối",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612055,
+          "text": "thân cây bị lạnh cóng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903014,
+      "lesson_id": 90301,
+      "text": "Đất chua cần cải tạo bằng cách",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612056,
+          "text": "tưới nước muối",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612057,
+          "text": "phủ ni lông",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612058,
+          "text": "bón thêm đạm",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612059,
+          "text": "bón vôi",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903015,
+      "lesson_id": 90301,
+      "text": "Vùng có mùa đông hơi lạnh, khô, đất phù sa. Cây phù hợp nhất là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612060,
+          "text": "chôm chôm",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612061,
+          "text": "nhãn",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612062,
+          "text": "măng cụt",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612063,
+          "text": "sầu riêng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903016,
+      "lesson_id": 90301,
+      "text": "Trước khi chọn cây ăn quả để trồng, nên xem xét trước tiên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612064,
+          "text": "cây nào đang có giá cao nhất",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612065,
+          "text": "khí hậu và đất của vùng",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612066,
+          "text": "màu sắc của quả",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612067,
+          "text": "cây nào cao nhất",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903021,
+      "lesson_id": 90302,
+      "text": "Gắn mắt của cây giống tốt lên gốc cây khác là phương pháp",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612084,
+          "text": "gieo hạt",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612085,
+          "text": "ghép",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612086,
+          "text": "giâm cành",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612087,
+          "text": "chiết cành",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903022,
+      "lesson_id": 90302,
+      "text": "Bóc một khoanh vỏ, bọc đất ẩm cho cành ra rễ ngay trên cây mẹ là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612088,
+          "text": "giâm cành",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612089,
+          "text": "nuôi cấy mô",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612090,
+          "text": "ghép mắt",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612091,
+          "text": "chiết cành",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903023,
+      "lesson_id": 90302,
+      "text": "Cây nhân giống vô tính có đặc điểm",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612092,
+          "text": "giữ đặc tính của cây mẹ",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612093,
+          "text": "không bao giờ bị sâu bệnh",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612094,
+          "text": "không cần tưới nước",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612095,
+          "text": "luôn khác hẳn cây mẹ",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903024,
+      "lesson_id": 90302,
+      "text": "Khi ghép phải buộc chặt để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612096,
+          "text": "cành ghép không ra lá",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612097,
+          "text": "cây không mọc quá cao so với gốc",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612098,
+          "text": "hai phần tượng tầng áp sát nhau",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612099,
+          "text": "lá không bị rụng vào mùa đông",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903025,
+      "lesson_id": 90302,
+      "text": "Muốn có bộ rễ khỏe của cây này và quả ngon của cây kia, nên chọn",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612100,
+          "text": "chiết cành",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612101,
+          "text": "gieo hạt",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612102,
+          "text": "giâm cành",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612103,
+          "text": "ghép",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903026,
+      "lesson_id": 90302,
+      "text": "Cành chiết sau hai tháng không ra rễ, chỗ bóc vỏ đã liền lại. Lỗi có thể do",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612104,
+          "text": "dao quá sắc",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612105,
+          "text": "chưa cạo sạch lớp nhớt",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612106,
+          "text": "chọn cành bánh tẻ, khỏe mạnh",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612107,
+          "text": "bầu đất giữ ẩm tốt",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903031,
+      "lesson_id": 90303,
+      "text": "Nhóm nào gồm toàn cây ăn quả có múi?",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612124,
+          "text": "Chuối, chanh, mít",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612125,
+          "text": "Bưởi, vải, ổi",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612126,
+          "text": "Cam, chanh, bưởi",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612127,
+          "text": "Cam, xoài, nhãn",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903032,
+      "lesson_id": 90303,
+      "text": "Trước khi trồng, trộn phân hữu cơ với đất trong hố gọi là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612128,
+          "text": "bón thúc",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612129,
+          "text": "phun lá",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612130,
+          "text": "bón lót",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612131,
+          "text": "vun gốc",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903033,
+      "lesson_id": 90303,
+      "text": "Phân bón cho cây cam lớn nên rải ở",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612132,
+          "text": "vùng đất dưới mép tán",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612133,
+          "text": "sát ngay gốc cây",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612134,
+          "text": "mặt lá ở phía ngoài tán",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612135,
+          "text": "chỗ cách xa tán vài mét",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903034,
+      "lesson_id": 90303,
+      "text": "Phải diệt rầy chổng cánh vì chúng",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612136,
+          "text": "truyền bệnh vàng lá gân xanh",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612137,
+          "text": "thụ phấn cho hoa",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612138,
+          "text": "ăn hết cỏ và lá khô trong vườn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612139,
+          "text": "làm đất bị chua",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903035,
+      "lesson_id": 90303,
+      "text": "Trồng cam 4 m × 5 m trên 800 m². Số cây tối đa khoảng",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612140,
+          "text": "80 cây",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612141,
+          "text": "160 cây",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612142,
+          "text": "40 cây",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612143,
+          "text": "20 cây",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903036,
+      "lesson_id": 90303,
+      "text": "Trước khi cây ra hoa, bón quá nhiều đạm sẽ làm cây",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612144,
+          "text": "ra nhiều hoa hơn hẳn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612145,
+          "text": "rụng hết rễ",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612146,
+          "text": "chín quả sớm",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612147,
+          "text": "ra nhiều lá, ít hoa",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903041,
+      "lesson_id": 90304,
+      "text": "Hoa nhãn mọc",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612164,
+          "text": "dưới mặt đất",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612165,
+          "text": "từng bông ở sát gốc cây",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612166,
+          "text": "thành chùm ở đầu cành",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612167,
+          "text": "trên mặt lá",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903042,
+      "lesson_id": 90304,
+      "text": "Dấu hiệu quả nhãn chín là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612168,
+          "text": "vỏ vàng sáng, hạt đen",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612169,
+          "text": "vỏ nứt đôi",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612170,
+          "text": "vỏ xanh đậm, hạt trắng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612171,
+          "text": "vỏ tím, hạt đỏ",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903043,
+      "lesson_id": 90304,
+      "text": "Tỉa cành nhãn sau thu hoạch để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612172,
+          "text": "cây ngừng lớn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612173,
+          "text": "rễ ngắn lại",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612174,
+          "text": "quả đổi màu",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612175,
+          "text": "cây ra lộc thu khỏe",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903044,
+      "lesson_id": 90304,
+      "text": "Mùa đông không nên bón đạm, tưới nhiều cho nhãn vì cây sẽ",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612176,
+          "text": "chết vì thừa ánh nắng mùa đông",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612177,
+          "text": "chín quả quá sớm",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612178,
+          "text": "ra lộc đông, khó ra hoa",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612179,
+          "text": "mọc thêm gốc mới",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903045,
+      "lesson_id": 90304,
+      "text": "Cây nhãn đậu quả dày đặc, quả nhỏ. Biện pháp đúng là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612180,
+          "text": "ngừng tưới hoàn toàn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612181,
+          "text": "bón thật nhiều đạm cho quả lớn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612182,
+          "text": "tỉa bớt quả, bón thêm kali",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612183,
+          "text": "cắt hết lá",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903046,
+      "lesson_id": 90304,
+      "text": "Dự báo mưa to ba ngày, nhãn đã chín. Nên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612184,
+          "text": "phun thuốc trừ sâu",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612185,
+          "text": "hái trước khi mưa",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612186,
+          "text": "đợi hết mưa mới hái",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612187,
+          "text": "hái lúc trời đang mưa",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903051,
+      "lesson_id": 90305,
+      "text": "Túi bọc quả xoài có tác dụng chính là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612204,
+          "text": "ngăn ruồi đục quả",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612205,
+          "text": "giữ lá không rụng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612206,
+          "text": "thay cho tưới nước",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612207,
+          "text": "làm quả nặng hơn",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903052,
+      "lesson_id": 90305,
+      "text": "Bệnh hay gặp trên hoa và quả xoài khi mưa ẩm là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612208,
+          "text": "héo vàng",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612209,
+          "text": "vàng lá gân xanh",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612210,
+          "text": "chổi rồng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612211,
+          "text": "thán thư",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903053,
+      "lesson_id": 90305,
+      "text": "Xoài chịu hạn tốt nhờ",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612212,
+          "text": "rễ cọc ăn sâu",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612213,
+          "text": "lá to, mỏng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612214,
+          "text": "quả có hạt cứng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612215,
+          "text": "hoa mọc thành chùm",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903054,
+      "lesson_id": 90305,
+      "text": "Khi hái xoài nên chừa một đoạn cuống để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612216,
+          "text": "hạt nảy mầm nhanh",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612217,
+          "text": "dễ đếm số quả",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612218,
+          "text": "quả ngọt ngay sau khi hái",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612219,
+          "text": "nhựa không chảy lên vỏ",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903055,
+      "lesson_id": 90305,
+      "text": "Xoài đang nở hoa rộ thì phát hiện ít rầy. Cách xử lí hợp lí là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612220,
+          "text": "theo dõi, tránh phun khi hoa nở rộ",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612221,
+          "text": "cắt bỏ toàn bộ hoa",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612222,
+          "text": "đốt khói dưới gốc cả ngày",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612223,
+          "text": "phun thuốc liều gấp đôi cho chết hẳn rầy",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903056,
+      "lesson_id": 90305,
+      "text": "Túi bọc 1 500 đồng, mỗi quả bán 12 000 đồng. Bọc 100 quả thì phải cứu được ít nhất bao nhiêu quả mới đủ tiền túi?",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612224,
+          "text": "13 quả",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612225,
+          "text": "5 quả",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612226,
+          "text": "8 quả",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612227,
+          "text": "100 quả",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903061,
+      "lesson_id": 90306,
+      "text": "Hoa sầu riêng thường nở vào",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612244,
+          "text": "lúc trời mưa",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612245,
+          "text": "chiều tối",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612246,
+          "text": "giữa trưa",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612247,
+          "text": "sáng sớm",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903062,
+      "lesson_id": 90306,
+      "text": "Vùng trồng sầu riêng nhiều ở nước ta là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612248,
+          "text": "đảo Cát Bà",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612249,
+          "text": "vùng núi Lạng Sơn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612250,
+          "text": "vùng núi cao Hà Giang",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612251,
+          "text": "Tây Nguyên",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903063,
+      "lesson_id": 90306,
+      "text": "Trồng sầu riêng trên mô đất cao nhằm",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612252,
+          "text": "cho cây nhận nhiều nắng hơn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612253,
+          "text": "quả không có gai",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612254,
+          "text": "giảm số lần bón phân",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612255,
+          "text": "thoát nước, tránh thối rễ",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903064,
+      "lesson_id": 90306,
+      "text": "Thụ phấn bổ sung cho sầu riêng giúp",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612256,
+          "text": "cây thấp xuống",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612257,
+          "text": "cây ra hoa quanh năm, lá xanh",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612258,
+          "text": "đậu quả nhiều, quả tròn đều",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612259,
+          "text": "vỏ mất gai",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903065,
+      "lesson_id": 90306,
+      "text": "Cành nhỏ ở ngọn có 3 quả non. Nên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612260,
+          "text": "hái sớm đem bán",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612261,
+          "text": "giữ cả 3 quả",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612262,
+          "text": "tỉa bỏ các quả này",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33612263,
+          "text": "bón thêm đạm vào cành",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903066,
+      "lesson_id": 90306,
+      "text": "Sau mưa dài, gốc cây chảy nhựa nâu. Việc nên làm trước là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612264,
+          "text": "khơi rãnh, làm thoáng gốc",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612265,
+          "text": "phủ kín gốc bằng ni lông",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612266,
+          "text": "tưới thêm nước",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612267,
+          "text": "bón nhiều đạm",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903071,
+      "lesson_id": 90307,
+      "text": "Thân thật của cây chuối là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612284,
+          "text": "củ nằm dưới đất",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33612285,
+          "text": "cuống buồng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612286,
+          "text": "lá chuối",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612287,
+          "text": "cột thẳng trên mặt đất",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903072,
+      "lesson_id": 90307,
+      "text": "Mỗi thân chuối ra",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612288,
+          "text": "nhiều buồng mỗi năm",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612289,
+          "text": "hai buồng cùng lúc",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33612290,
+          "text": "buồng suốt đời",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612291,
+          "text": "một buồng rồi tàn",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903073,
+      "lesson_id": 90307,
+      "text": "Ưu điểm của cây giống nuôi cấy mô là",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612292,
+          "text": "ra quả sau một tuần",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612293,
+          "text": "sạch bệnh, đồng đều",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612294,
+          "text": "không cần tưới, bón",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612295,
+          "text": "chịu được rét đậm",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903074,
+      "lesson_id": 90307,
+      "text": "Cắt bắp khi buồng chuối đã ra hết nải để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612296,
+          "text": "quả mọc ngược lên",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612297,
+          "text": "dồn dinh dưỡng nuôi quả",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612298,
+          "text": "cây mọc thêm một buồng nữa",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612299,
+          "text": "rễ ngừng hút nước",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903075,
+      "lesson_id": 90307,
+      "text": "Chuối xanh cần chở đi xa ba ngày. Bảo quản tốt nhất ở khoảng",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612300,
+          "text": "–18 °C",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612301,
+          "text": "13–14 °C",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612302,
+          "text": "35 °C",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612303,
+          "text": "0 °C",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 903076,
+      "lesson_id": 90307,
+      "text": "Một cây trong vườn bị bệnh héo vàng. Cách làm đúng là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33612304,
+          "text": "tách chồi của cây này trồng tiếp",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33612305,
+          "text": "đào bỏ cây, không lấy chồi của nó",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33612306,
+          "text": "chặt thân rồi để lại tại vườn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33612307,
+          "text": "tưới nước từ gốc này sang cây khác",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904011,
+      "lesson_id": 90401,
+      "text": "Chất nào cho nhiều năng lượng nhất trên mỗi gam?",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616044,
+          "text": "Chất bột, đường",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616045,
+          "text": "Chất xơ",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616046,
+          "text": "Chất béo",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616047,
+          "text": "Chất đạm",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904012,
+      "lesson_id": 90401,
+      "text": "Nhóm thực phẩm cung cấp nhiều chất đạm là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616048,
+          "text": "gạo, ngô",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616049,
+          "text": "dầu, mỡ lợn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616050,
+          "text": "cá, trứng",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616051,
+          "text": "rau xanh, quả chín",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904013,
+      "lesson_id": 90401,
+      "text": "Ăn rau củ giàu vitamin A cùng một ít dầu, mỡ có lợi vì",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616052,
+          "text": "vitamin A tan trong nước",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616053,
+          "text": "dầu, mỡ làm rau hết chất xơ",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616054,
+          "text": "vitamin A tan trong chất béo",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616055,
+          "text": "dầu thay được nước uống",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904014,
+      "lesson_id": 90401,
+      "text": "Người thiếu máu do thiếu sắt nên ăn thêm",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616056,
+          "text": "nước ngọt có ga, cà phê",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616057,
+          "text": "mỡ lợn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616058,
+          "text": "thịt đỏ, gan, rau dền",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616059,
+          "text": "bánh kẹo ngọt",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904015,
+      "lesson_id": 90401,
+      "text": "Thanh bánh có 5 g chất đạm, 10 g chất béo, 20 g đường cho khoảng",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616060,
+          "text": "35 kcal",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616061,
+          "text": "140 kcal",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616062,
+          "text": "315 kcal",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616063,
+          "text": "190 kcal",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904016,
+      "lesson_id": 90401,
+      "text": "Bạn An hay quáng gà khi trời tối. Nên bổ sung",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616064,
+          "text": "cà rốt, gấc, gan",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616065,
+          "text": "muối i-ốt",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616066,
+          "text": "nước ngọt",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616067,
+          "text": "cơm trắng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904021,
+      "lesson_id": 90402,
+      "text": "Cá tươi có đặc điểm",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616084,
+          "text": "mang xám, thịt nhũn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616085,
+          "text": "mắt trong, mang đỏ hồng",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33616086,
+          "text": "mắt đục, bụng phình to",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616087,
+          "text": "vảy bong, mùi khai",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904022,
+      "lesson_id": 90402,
+      "text": "Nhiệt độ ngăn đông để giữ thịt lâu khoảng",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616088,
+          "text": "–18 °C",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616089,
+          "text": "25 °C",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616090,
+          "text": "4 °C",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616091,
+          "text": "10 °C",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904023,
+      "lesson_id": 90402,
+      "text": "Để thực phẩm trong tủ lạnh giữ được lâu hơn vì",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616092,
+          "text": "thực phẩm hết nước",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616093,
+          "text": "vi khuẩn phát triển chậm lại",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33616094,
+          "text": "chất dinh dưỡng tăng lên",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616095,
+          "text": "vi khuẩn chết hết sau vài giờ",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904024,
+      "lesson_id": 90402,
+      "text": "Không nên cấp đông lại thịt đã rã đông vì",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616096,
+          "text": "tủ lạnh phải chạy nhiều, tốn điện hơn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616097,
+          "text": "thịt sẽ không đông lại được",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616098,
+          "text": "thịt nặng hơn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616099,
+          "text": "vi khuẩn đã tăng, thịt kém chất lượng",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904025,
+      "lesson_id": 90402,
+      "text": "Hộp cá còn hạn nhưng nắp phồng lên. Nên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616100,
+          "text": "cho vào ngăn đá",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616101,
+          "text": "bỏ đi, không ăn",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33616102,
+          "text": "đun sôi rồi ăn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616103,
+          "text": "ăn ngay cho khỏi hỏng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904026,
+      "lesson_id": 90402,
+      "text": "Tối mai nấu thịt đang ở ngăn đá. Cách rã đông an toàn nhất là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616104,
+          "text": "chuyển xuống ngăn mát từ tối nay",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616105,
+          "text": "phơi ngoài nắng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616106,
+          "text": "để trên bàn bếp cả ngày mai cho mềm",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616107,
+          "text": "ngâm nước nóng từ sáng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904031,
+      "lesson_id": 90403,
+      "text": "Người nghiên cứu công thức, quy trình sản xuất thực phẩm là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616124,
+          "text": "nhân viên phục vụ nhà hàng",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616125,
+          "text": "thợ hàn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616126,
+          "text": "người bán rau",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616127,
+          "text": "kĩ sư công nghệ thực phẩm",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904032,
+      "lesson_id": 90403,
+      "text": "Người lấy mẫu, kiểm tra độ an toàn của thực phẩm là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616128,
+          "text": "thợ làm bánh ở cửa hàng",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616129,
+          "text": "đầu bếp",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616130,
+          "text": "thợ điện",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616131,
+          "text": "kĩ thuật viên kiểm nghiệm",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904033,
+      "lesson_id": 90403,
+      "text": "Người làm nghề chế biến thực phẩm phải khám sức khỏe định kì để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616132,
+          "text": "tránh lây bệnh qua thức ăn",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616133,
+          "text": "được nghỉ làm",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616134,
+          "text": "nấu ăn nhanh hơn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616135,
+          "text": "giảm tiền mua nguyên liệu",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904034,
+      "lesson_id": 90403,
+      "text": "Yêu cầu quan trọng của nghề đầu bếp là",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616136,
+          "text": "có bằng đại học",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616137,
+          "text": "cao trên 1,8 m",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616138,
+          "text": "giữ vệ sinh, khéo tay, chịu áp lực",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616139,
+          "text": "biết lập trình và sửa máy tính",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904035,
+      "lesson_id": 90403,
+      "text": "Bạn thích Hóa học, tỉ mỉ, ngại bếp nóng. Nghề phù hợp là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616140,
+          "text": "kiểm nghiệm thực phẩm",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616141,
+          "text": "phụ bếp nhà hàng ăn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616142,
+          "text": "bán hàng rong",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616143,
+          "text": "đầu bếp món nướng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904036,
+      "lesson_id": 90403,
+      "text": "Học xong lớp 9, muốn sớm làm đầu bếp thì nên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616144,
+          "text": "thi cao học ngành thực phẩm",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616145,
+          "text": "nghỉ hẳn việc học",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616146,
+          "text": "học trung cấp chế biến món ăn",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616147,
+          "text": "học nghề sửa xe",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904041,
+      "lesson_id": 90404,
+      "text": "Ngửi thấy mùi gas, việc không được làm là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616164,
+          "text": "gọi người lớn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616165,
+          "text": "mở cửa",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616166,
+          "text": "bật công tắc điện",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616167,
+          "text": "khóa van gas",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904042,
+      "lesson_id": 90404,
+      "text": "Khi bị bỏng nhẹ do nước sôi, việc làm đầu tiên là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616168,
+          "text": "làm mát dưới vòi nước sạch",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616169,
+          "text": "chọc vỡ bọng nước",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616170,
+          "text": "bôi kem đánh răng lên vết bỏng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616171,
+          "text": "chườm đá trực tiếp",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904043,
+      "lesson_id": 90404,
+      "text": "Dùng riêng thớt cho đồ sống và đồ chín để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616172,
+          "text": "thái được nhanh hơn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616173,
+          "text": "món ăn thơm hơn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616174,
+          "text": "vi khuẩn không lây sang đồ chín",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616175,
+          "text": "thớt dùng được lâu và đẹp hơn",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904044,
+      "lesson_id": 90404,
+      "text": "Không ăn khoai tây đã mọc mầm vì",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616176,
+          "text": "ít tinh bột hơn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616177,
+          "text": "có chất độc tự nhiên",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33616178,
+          "text": "khó gọt vỏ",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616179,
+          "text": "có nhiều muối",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904045,
+      "lesson_id": 90404,
+      "text": "Chảo dầu đang rán bốc cháy. Cách xử lí đúng là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616180,
+          "text": "thổi thật mạnh",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616181,
+          "text": "hắt nước vào chảo",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616182,
+          "text": "bê chảo ra sân",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616183,
+          "text": "tắt bếp, đậy kín vung",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904046,
+      "lesson_id": 90404,
+      "text": "Ba người cùng ăn một món, hai giờ sau đều nôn, đau bụng. Việc nên làm là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616184,
+          "text": "tự mua thuốc uống",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616185,
+          "text": "ngừng ăn, đi khám, giữ mẫu thức ăn",
+          "is_correct": true,
+          "order": 2
+        },
+        {
+          "id": 33616186,
+          "text": "đổ hết thức ăn đi, rửa sạch bát đĩa",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616187,
+          "text": "ăn tiếp cho quen",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904051,
+      "lesson_id": 90405,
+      "text": "Chi phí một nguyên liệu bằng",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616204,
+          "text": "khối lượng cộng đơn giá",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616205,
+          "text": "đơn giá chia khối lượng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616206,
+          "text": "đơn giá trừ khối lượng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616207,
+          "text": "khối lượng nhân đơn giá",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904052,
+      "lesson_id": 90405,
+      "text": "Việc đầu tiên khi lập thực đơn là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616208,
+          "text": "đi chợ mua nguyên liệu",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616209,
+          "text": "rửa bát",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616210,
+          "text": "bật bếp",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616211,
+          "text": "tìm hiểu người ăn",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904053,
+      "lesson_id": 90405,
+      "text": "Mua 300 g thịt giá 130 000 đồng/kg hết",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616212,
+          "text": "39 000 đồng",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616213,
+          "text": "43 000 đồng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616214,
+          "text": "130 000 đồng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616215,
+          "text": "390 000 đồng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904054,
+      "lesson_id": 90405,
+      "text": "Chọn rau, quả đúng mùa giúp bữa ăn",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616216,
+          "text": "rẻ và tươi ngon hơn",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616217,
+          "text": "không cần rửa",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616218,
+          "text": "ít vitamin hơn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616219,
+          "text": "đắt hơn nhiều",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904055,
+      "lesson_id": 90405,
+      "text": "Bữa ăn 6 người hết 180 000 đồng. Nếu 8 người ăn với mức như vậy thì cần",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616220,
+          "text": "240 000 đồng",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616221,
+          "text": "200 000 đồng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616222,
+          "text": "320 000 đồng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616223,
+          "text": "180 000 đồng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904056,
+      "lesson_id": 90405,
+      "text": "Vượt số tiền dự kiến 15 000 đồng. Cách điều chỉnh tốt nhất là",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616224,
+          "text": "bỏ hết rau và quả khỏi thực đơn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616225,
+          "text": "chỉ ăn cơm trắng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616226,
+          "text": "thay một phần thịt bằng đậu phụ",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616227,
+          "text": "mua thịt ôi cho rẻ",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904061,
+      "lesson_id": 90406,
+      "text": "Phương pháp làm chín bằng hơi nước là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616244,
+          "text": "hấp",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616245,
+          "text": "luộc",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616246,
+          "text": "rán",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616247,
+          "text": "nướng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904062,
+      "lesson_id": 90406,
+      "text": "Phương pháp dùng nhiều dầu, món ăn giòn và vàng là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616248,
+          "text": "hấp",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616249,
+          "text": "luộc",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616250,
+          "text": "kho",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616251,
+          "text": "rán",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904063,
+      "lesson_id": 90406,
+      "text": "Luộc rau nên cho vào khi nước đã sôi để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616252,
+          "text": "giảm mất vitamin",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616253,
+          "text": "tăng chất béo",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616254,
+          "text": "rau chín chậm hơn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616255,
+          "text": "rau nặng hơn",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904064,
+      "lesson_id": 90406,
+      "text": "Rau xào bị ra nhiều nước, nhũn vì",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616256,
+          "text": "lửa nhỏ, xào lâu",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616257,
+          "text": "lửa to, đảo nhanh",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616258,
+          "text": "chảo đã nóng già",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616259,
+          "text": "rau để ráo nước",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904065,
+      "lesson_id": 90406,
+      "text": "Người cần giảm chất béo nên chọn món",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616260,
+          "text": "cá kho thịt ba chỉ",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616261,
+          "text": "cá rán",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616262,
+          "text": "cá tẩm bột chiên",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616263,
+          "text": "cá hấp",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904066,
+      "lesson_id": 90406,
+      "text": "Miếng thịt nướng bị cháy đen một góc. Nên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616264,
+          "text": "nướng thêm cho đều",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616265,
+          "text": "rắc muối rồi ăn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616266,
+          "text": "ăn cả vì sạch khuẩn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616267,
+          "text": "cắt bỏ phần cháy",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904071,
+      "lesson_id": 90407,
+      "text": "Món ăn được chế biến không dùng nhiệt là",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616284,
+          "text": "xà lách trộn dầu giấm",
+          "is_correct": true,
+          "order": 1
+        },
+        {
+          "id": 33616285,
+          "text": "thịt kho",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616286,
+          "text": "bánh rán",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616287,
+          "text": "canh cải nấu với thịt",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904072,
+      "lesson_id": 90407,
+      "text": "Vị chua của dưa cải muối có được nhờ",
+      "question_type": "multiple_choice",
+      "difficulty": "easy",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616288,
+          "text": "cho thêm chanh",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616289,
+          "text": "phơi nắng",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616290,
+          "text": "vi khuẩn lên men",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616291,
+          "text": "đun nóng",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904073,
+      "lesson_id": 90407,
+      "text": "Chỉ trộn nộm ngay trước khi ăn để",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616292,
+          "text": "giảm độ cay của ớt",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616293,
+          "text": "nộm có màu đẹp hơn hẳn",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616294,
+          "text": "diệt hết vi khuẩn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616295,
+          "text": "nộm không ra nhiều nước",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904074,
+      "lesson_id": 90407,
+      "text": "Món không dùng nhiệt đòi hỏi vệ sinh kĩ hơn vì",
+      "question_type": "multiple_choice",
+      "difficulty": "medium",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616296,
+          "text": "nguyên liệu đắt hơn",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616297,
+          "text": "món ăn có vị chua",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616298,
+          "text": "phải dùng nhiều dầu và gia vị hơn",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616299,
+          "text": "không có bước diệt khuẩn bằng nhiệt",
+          "is_correct": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904075,
+      "lesson_id": 90407,
+      "text": "Dưa muối ở ngày thứ hai, còn cay và xanh. Nên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616300,
+          "text": "thêm thật nhiều đường",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616301,
+          "text": "phơi khô",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616302,
+          "text": "chờ chua, vàng rồi ăn",
+          "is_correct": true,
+          "order": 3
+        },
+        {
+          "id": 33616303,
+          "text": "ăn ngay cho giòn",
+          "is_correct": false,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": 904076,
+      "lesson_id": 90407,
+      "text": "Nhóm em làm nộm cho buổi liên hoan lúc 11 giờ. Lúc 9 giờ nên",
+      "question_type": "multiple_choice",
+      "difficulty": "hard",
+      "points": 1,
+      "options": [
+        {
+          "id": 33616304,
+          "text": "trộn sẵn tất cả",
+          "is_correct": false,
+          "order": 1
+        },
+        {
+          "id": 33616305,
+          "text": "chưa làm gì cả",
+          "is_correct": false,
+          "order": 2
+        },
+        {
+          "id": 33616306,
+          "text": "trộn rồi để ngoài nắng",
+          "is_correct": false,
+          "order": 3
+        },
+        {
+          "id": 33616307,
+          "text": "sơ chế, pha nước trộn để riêng",
+          "is_correct": true,
           "order": 4
         }
       ]

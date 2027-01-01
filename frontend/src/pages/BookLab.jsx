@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import MissionLab, { BenchPanel, BenchPicture, CheckWork, Choices } from '../components/lab/MissionLab'
+import { askedLesson } from '../hooks/useLabLesson'
+import { VR_LABS } from '../data/vrLabs'
 import { LabNotice } from '../components/lab/LabParts'
 import { PickScene, Realistic, SetScene, StepScene } from '../components/lab/BookScenes'
 import { BreakerPicture, CaliperPicture, ClassroomDiagram, FilePicture, FrameDrawing, SupportDrawing, WiringBoard } from '../components/lab/BookDrawings'
@@ -8,7 +11,14 @@ import {
   checkLabel, checkPlan, checkSet, checkWires, judgeStep, planCost, runCircuit, stepChoices,
 } from '../simulations/thcsBookLabs'
 
-const Source = ({ children }) => <p className="mt-3 text-xs text-slate-600">SGK: {children}</p>
+// The source names a page of the lab's own book, so it is left out when another grade borrows the lab (?bai=)
+const Source = ({ children }) => {
+  const { pathname, search } = useLocation()
+  const asked = askedLesson(pathname, search)
+  const own = VR_LABS.find((lab) => lab.to === pathname)
+  if (asked && own && Math.floor(asked / 10000) !== own.grade) return null
+  return <p className="mt-3 text-xs text-slate-600">SGK: {children}</p>
+}
 const money = (value) => value.toLocaleString('vi-VN')
 const field = 'min-h-11 w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-base font-semibold text-slate-950'
 

@@ -53,6 +53,7 @@ from demo_accounts import (
     is_demo_email,
     start_allowed,
 )
+from judge_accounts import JUDGE_SESSION, is_judge, is_judge_name, prepare_judge_class, refuse_for_judge
 from schemas import (
     AccountDeletion,
     DemoStart,
@@ -127,6 +128,11 @@ def register(user_data: UserCreate, request: Request, db: Session = Depends(get_
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Tên đăng nhập và email bắt đầu bằng \"dungthu-\" dành cho tài khoản dùng thử. Hãy chọn tên khác.",
+        )
+    if is_judge_name(user_data.username, user_data.email):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Tên đăng nhập bắt đầu bằng \"judge-\" dành cho tài khoản giám khảo. Hãy chọn tên khác.",
         )
 
     if user_data.role.value in {"admin", "moderator"}:
@@ -326,7 +332,11 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
 
     login_guard.succeeded(username_or_email)
     record_login(db, request, username_or_email, user, True, "ok")
-    access_token = token_for(user, expires_delta=timedelta(minutes=settings.access_token_expire_minutes))
+    session = timedelta(minutes=settings.access_token_expire_minutes)
+    if is_judge(user):
+        session = max(session, JUDGE_SESSION)
+        prepare_judge_class(db, user, erase_student_account)
+    access_token = token_for(user, expires_delta=session)
 
     return {
         "access_token": access_token,
@@ -384,6 +394,7 @@ def _fresh_token(db: Session, user: User) -> dict:
 @router.post("/change-password")
 async def change_password(payload: PasswordChange, db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
     """Change the password and sign out every other device. Returns a new token for this one."""
+    refuse_for_judge(user)
     if not await run_in_threadpool(verify_password, payload.current_password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Mật khẩu hiện tại không đúng.")
     problem = password_problem(payload.new_password, user.username)
@@ -400,6 +411,7 @@ INVALID_RESET_MESSAGE = "Tên đăng nhập hoặc mã đặt lại không đún
 
 async def _set_new_password(db: Session, user: User, new_password: str) -> None:
     """Shared by both ways of recovering an account: every device signed in before is signed out."""
+    refuse_for_judge(user)
     problem = password_problem(new_password, user.username)
     if problem:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
@@ -456,6 +468,7 @@ async def reset_password_with_google(payload: GooglePasswordReset, request: Requ
 @router.post("/logout-all")
 def logout_everywhere(db: Session = Depends(get_db), user: User = Depends(get_authenticated_user)):
     """Sign out on every device, for a lost phone or a shared computer. Returns a new token for this one."""
+    refuse_for_judge(user)
     return _fresh_token(db, user)
 
 
@@ -528,6 +541,7 @@ async def delete_my_account(payload: AccountDeletion, db: Session = Depends(get_
     if not await run_in_threadpool(verify_password, payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Mật khẩu hiện tại không đúng.")
 
+    refuse_for_judge(user)
     user_id = user.id
     erase_student_account(db, user)
     logger.warning("Account %s deleted by its owner", user_id)

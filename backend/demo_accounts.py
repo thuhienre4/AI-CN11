@@ -52,7 +52,7 @@ def forget_starts() -> None:
     _recent_starts.clear()
 
 
-def _demo_school(db: Session) -> School:
+def demo_school(db: Session) -> School:
     school = db.query(School).filter(School.name == DEMO_SCHOOL_NAME).first()
     if school is None:
         from migrations import SCHOOL_CODE_ALPHABET
@@ -86,7 +86,7 @@ def _new_account(db: Session, *, role: str, full_name: str, student_class: str, 
 def create_demo_account(db: Session, role: str) -> User:
     """A fresh student, or a teacher with a class of three sample students, in the demonstration school.
     Each one has a class name of its own, so two visitors never see each other."""
-    school = _demo_school(db)
+    school = demo_school(db)
     class_name = f"DT-{secrets.token_hex(3).upper()}"
     if role == "teacher":
         teacher = _new_account(db, role="teacher", full_name="Giáo viên dùng thử", student_class=class_name, school_id=school.id)

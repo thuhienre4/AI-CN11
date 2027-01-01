@@ -13,6 +13,7 @@ from starlette import status
 
 from config import secret_key_problem, settings
 from bootstrap import ensure_bootstrap_admin
+from judge_accounts import ensure_judge_accounts
 from catalog_seed import seed_catalog_if_empty
 from database import Base, engine
 from migrations import run_startup_migrations
@@ -29,6 +30,7 @@ Base.metadata.create_all(bind=engine)
 run_startup_migrations(engine)
 seed_catalog_if_empty()
 ensure_bootstrap_admin()
+ensure_judge_accounts()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):

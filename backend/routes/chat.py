@@ -12,6 +12,7 @@ from models import ChatHistory, LearningEvent, Lesson, LessonProgress, QuizResul
 from schemas import ChatMessageResponse, ChatMessageCreate
 from grades import student_note
 from notifications import notify_support_needed
+from judge_accounts import judge_note
 from ai_guard import FEATURE_CHAT, allowance as allowance_for, answer_reminder, ensure_ai_allowed, personal_key, help_level_for, record_usage, tutor_instruction
 from ai_tutor import (
     SYSTEM_INSTRUCTION,
@@ -185,7 +186,7 @@ def create_chat_message(
                 user=user_context,
                 progress=progress_context,
                 history=history_context,
-                instruction=tutor_instruction(SYSTEM_INSTRUCTION + student_note(message_data.lesson_id), help_level),
+                instruction=tutor_instruction(SYSTEM_INSTRUCTION + student_note(message_data.lesson_id) + judge_note(user), help_level),
                 reminder=answer_reminder(help_level),
                 api_key=own_key,
             )

@@ -85,6 +85,10 @@ class Settings(BaseSettings):
     bootstrap_admin_email: Optional[str] = None
     bootstrap_admin_password: Optional[str] = None
 
+    # Shared, lasting accounts for the judges of a competition (see judge_accounts.py). Unset: no such accounts.
+    judge_password: Optional[str] = None
+    ai_daily_judge_limit: int = 100  # per feature, for all judges together
+
     @property
     def uploads_root(self) -> Path:
         return Path(self.upload_dir) if self.upload_dir else PROJECT_ROOT / "backend" / "uploads"
