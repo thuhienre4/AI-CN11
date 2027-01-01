@@ -391,3 +391,12 @@ Kiểm thử: 14 ca giao diện, 1 hành trình đầu – cuối làm trọn m�
 - Máy chủ đang chạy: `add_new_grades` thêm khối còn thiếu một lần, không sửa chương, bài giáo viên đã đổi hoặc đã xóa.
 - Tiến độ: học sinh có lớp chỉ tính bài của khối mình; không rõ khối thì tính lớp 10–12 như trước.
 - Kiểm thử: 508 vitest, 473 pytest, 42 Playwright đạt.
+
+## 15 lab THCS bám sách Kết nối tri thức
+
+- Dữ liệu và quy tắc: `frontend/src/simulations/thcsBookLabs.js`; mỗi nhiệm vụ ghi mục hoặc hình của SGK ở trường `source`. Giao diện: `frontend/src/pages/BookLab.jsx`.
+- Lớp 6: Bài 2, 5, 8, 12–13. Lớp 7: Bài 5, 8, 15, 16. Lớp 8: Bài 3–4, 8 và 10, 12–13, 14. Lớp 9: mô đun Bài 1 và 4, 5, 6.
+- Nội dung đối chiếu qua giáo án và trang giải bài tập, chưa so trực tiếp với bản in SGK; **chưa có giáo viên thẩm định**.
+- Dự toán lớp học (Hình 5.3): hai đèn chung một đường dây, hai quạt chung một đường, nên dây 2 × 1,5 mm² là 15 + 20 = 35 m. Một số lời giải trên mạng cộng riêng từng đồ dùng và ra 94 m. Giá aptomat và giá đồ nuôi cá là ví dụ.
+- Kiểm thử: `thcsBookLabs.test.js` (trình tự, bẫy, mạch điện, số đo) và `e2e/book-labs.spec.js` (chơi từng lab tới điểm).
+- Hình 3D: `frontend/src/simulations/book3d/` (vật liệu và mô hình vẽ bằng mã, không tải tệp ngoài), khung hiển thị `frontend/src/components/lab/Scene3D.jsx`. Chỉ vẽ lại khi có chuyển động; máy không có WebGL 2 dùng hình phẳng trong `BookScenes.jsx`. Bản vẽ kĩ thuật, du xích và sơ đồ mạch giữ nét vẽ vì học sinh phải đọc kí hiệu.

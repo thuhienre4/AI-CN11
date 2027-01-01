@@ -63,6 +63,7 @@ const HomeEnergyLab = lazyPage(() => import('./pages/HomeEnergyLab'))
 const CareLab = lazyPage(() => import('./pages/CareLab'))
 const DriveLab = lazyPage(() => import('./pages/DriveLab'))
 const WateringLab = lazyPage(() => import('./pages/WateringLab'))
+const BookLab = lazyPage(() => import('./pages/BookLab'))
 const MeterLab = lazyPage(() => import('./pages/MeterLab'))
 const GearboxLab = lazyPage(() => import('./pages/GearboxLab'))
 const MaterialLab = lazyPage(() => import('./pages/MaterialLab'))
@@ -297,6 +298,21 @@ function App() {
             <Route path="/vr-lab/truyen-dong" element={<ProtectedRoute><DriveLab /></ProtectedRoute>} />
             <Route path="/vr-lab/tuoi-cay" element={<ProtectedRoute><WateringLab /></ProtectedRoute>} />
             <Route path="/vr-lab/do-dien" element={<ProtectedRoute><MeterLab /></ProtectedRoute>} />
+            <Route path="/vr-lab/xay-nha" element={<ProtectedRoute><BookLab key="xay-nha" lab="xay-nha" /></ProtectedRoute>} />
+            <Route path="/vr-lab/sa-lat" element={<ProtectedRoute><BookLab key="sa-lat" lab="sa-lat" /></ProtectedRoute>} />
+            <Route path="/vr-lab/giat-la" element={<ProtectedRoute><BookLab key="giat-la" lab="giat-la" /></ProtectedRoute>} />
+            <Route path="/vr-lab/noi-com-bep" element={<ProtectedRoute><BookLab key="noi-com-bep" lab="noi-com-bep" /></ProtectedRoute>} />
+            <Route path="/vr-lab/giam-canh" element={<ProtectedRoute><BookLab key="giam-canh" lab="giam-canh" /></ProtectedRoute>} />
+            <Route path="/vr-lab/trong-rung" element={<ProtectedRoute><BookLab key="trong-rung" lab="trong-rung" /></ProtectedRoute>} />
+            <Route path="/vr-lab/chuan-bi-ao" element={<ProtectedRoute><BookLab key="chuan-bi-ao" lab="chuan-bi-ao" /></ProtectedRoute>} />
+            <Route path="/vr-lab/be-ca" element={<ProtectedRoute><BookLab key="be-ca" lab="be-ca" /></ProtectedRoute>} />
+            <Route path="/vr-lab/doc-ban-ve" element={<ProtectedRoute><BookLab key="doc-ban-ve" lab="doc-ban-ve" /></ProtectedRoute>} />
+            <Route path="/vr-lab/moc-khoa" element={<ProtectedRoute><BookLab key="moc-khoa" lab="moc-khoa" /></ProtectedRoute>} />
+            <Route path="/vr-lab/so-cuu" element={<ProtectedRoute><BookLab key="so-cuu" lab="so-cuu" /></ProtectedRoute>} />
+            <Route path="/vr-lab/mach-dien" element={<ProtectedRoute><BookLab key="mach-dien" lab="mach-dien" /></ProtectedRoute>} />
+            <Route path="/vr-lab/chon-aptomat" element={<ProtectedRoute><BookLab key="chon-aptomat" lab="chon-aptomat" /></ProtectedRoute>} />
+            <Route path="/vr-lab/du-toan" element={<ProtectedRoute><BookLab key="du-toan" lab="du-toan" /></ProtectedRoute>} />
+            <Route path="/vr-lab/mach-hai-den" element={<ProtectedRoute><BookLab key="mach-hai-den" lab="mach-hai-den" /></ProtectedRoute>} />
             <Route path="/vr-lab/hop-so" element={<ProtectedRoute><GearboxLab /></ProtectedRoute>} />
             <Route path="/vr-lab/cat-vat-the" element={<ProtectedRoute><CutLab /></ProtectedRoute>} />
             <Route path="/vr-lab/xep-khoi" element={<ProtectedRoute><BlockLab /></ProtectedRoute>} />

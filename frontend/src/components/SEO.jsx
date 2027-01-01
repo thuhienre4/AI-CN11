@@ -122,6 +122,66 @@ const privatePageSeo = {
     title: 'Phòng lab Đo điện bằng đồng hồ - EngineLab',
     description: 'Phòng lab Đo điện bằng đồng hồ, thực hành môn Công nghệ 9.',
   },
+  '/vr-lab/xay-nha': {
+    title: 'Phòng lab Xây một ngôi nhà - EngineLab',
+    description: 'Trộn vữa, thi công thô và hoàn thiện ngôi nhà theo Bài 2 Công nghệ 6.',
+  },
+  '/vr-lab/sa-lat': {
+    title: 'Phòng lab Làm sa-lát hoa quả - EngineLab',
+    description: 'Thực hành món sa-lát hoa quả không dùng nhiệt theo Bài 5 Công nghệ 6.',
+  },
+  '/vr-lab/giat-la': {
+    title: 'Phòng lab Giặt, là theo nhãn áo - EngineLab',
+    description: 'Đọc kí hiệu trên nhãn quần áo để giặt, sấy, là đúng cách.',
+  },
+  '/vr-lab/noi-com-bep': {
+    title: 'Phòng lab Nấu cơm, dùng bếp hồng ngoại - EngineLab',
+    description: 'Dùng nồi cơm điện và bếp hồng ngoại đúng trình tự, an toàn.',
+  },
+  '/vr-lab/giam-canh': {
+    title: 'Phòng lab Giâm cành, chiết cành - EngineLab',
+    description: 'Năm bước giâm cành và quy trình chiết cành trong Công nghệ 7.',
+  },
+  '/vr-lab/trong-rung': {
+    title: 'Phòng lab Trồng cây rừng - EngineLab',
+    description: 'Trồng cây con có bầu và cây con rễ trần theo Hình 8.1, 8.2.',
+  },
+  '/vr-lab/chuan-bi-ao': {
+    title: 'Phòng lab Chuẩn bị ao, thả cá giống - EngineLab',
+    description: 'Chuẩn bị ao nuôi và thả cá giống đúng trình tự.',
+  },
+  '/vr-lab/be-ca': {
+    title: 'Phòng lab Lập kế hoạch nuôi cá cảnh - EngineLab',
+    description: 'Lập kế hoạch, tính chi phí nuôi cá cảnh trong một năm.',
+  },
+  '/vr-lab/doc-ban-ve': {
+    title: 'Phòng lab Đọc bản vẽ gối đỡ, bộ giá đỡ - EngineLab',
+    description: 'Đọc bản vẽ chi tiết gối đỡ và bản vẽ lắp bộ giá đỡ.',
+  },
+  '/vr-lab/moc-khoa': {
+    title: 'Phòng lab Gia công móc chìa khóa - EngineLab',
+    description: 'Đo bằng thước cặp, cưa và dũa móc chìa khóa đạt kích thước.',
+  },
+  '/vr-lab/so-cuu': {
+    title: 'Phòng lab Cứu người bị điện giật - EngineLab',
+    description: 'Tách nạn nhân khỏi nguồn điện, sơ cứu và sửa điện an toàn.',
+  },
+  '/vr-lab/mach-dien': {
+    title: 'Phòng lab Lắp mạch điện đơn giản - EngineLab',
+    description: 'Nối ắc quy, cầu chì, công tắc và bóng đèn thành mạch điện.',
+  },
+  '/vr-lab/chon-aptomat': {
+    title: 'Phòng lab Chọn aptomat cho đồ dùng điện - EngineLab',
+    description: 'Tính dòng điện và chọn aptomat cho nồi cơm, ấm, bình nóng lạnh.',
+  },
+  '/vr-lab/du-toan': {
+    title: 'Phòng lab Dự toán điện cho lớp học - EngineLab',
+    description: 'Lập bảng kê và tính chi phí mạng điện lớp học.',
+  },
+  '/vr-lab/mach-hai-den': {
+    title: 'Phòng lab Mạch hai đèn sáng luân phiên - EngineLab',
+    description: 'Nối mạch công tắc ba cực điều khiển hai đèn luân phiên.',
+  },
   '/vr-lab/hop-chieu': {
     title: 'Phòng lab Hộp chiếu 3D - EngineLab',
     description: 'Chiếu vật thể lên ba mặt phẳng, mở hộp thành bản vẽ và xếp ba hình chiếu theo Công nghệ 10, Bài 9.',
