@@ -1,3 +1,4 @@
+import { SHOW_THCS } from './features'
 // The hands-on labs. Only labs with a `to` can be opened today; the others are shown as coming so teachers can
 // plan, never as if they existed. `?bai=` opens a lab of another grade for this lesson (see useLabLesson). `lessonIds`: lesson pages that link to the lab; `headset`: also works in a VR headset.
 export const VR_LABS = [
@@ -46,6 +47,9 @@ export const VR_LABS = [
   { id: 'sa-lat-9', icon: 'salad', to: '/vr-lab/sa-lat?bai=90407', grade: 9, lessons: 'Chế biến thực phẩm, Bài 7', lessonIds: [90407], title: 'Làm sa-lát hoa quả', minutes: 5 },
   { id: 'mach-bao-chay', grade: 12, lessons: 'Bài 21–23', title: 'Mạch báo cháy dùng cổng logic' },
 ]
+
+/** The labs people can open now. */
+export const SHOWN_LABS = VR_LABS.filter((lab) => lab.to && (SHOW_THCS || lab.grade >= 10))
 
 /** The labs of a lesson. A lab shared by several lessons is opened with the lesson in its address, so that
  * "Về bài học" leads back to the lesson the student came from. */

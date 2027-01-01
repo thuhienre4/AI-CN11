@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Bot, Cog, Lightbulb, UsersRound } from 'lucide-react'
 import { isJudgeUser } from '../components/DemoNotice'
-import { VR_LABS } from '../data/vrLabs'
+import { SHOWN_LABS } from '../data/vrLabs'
 import { useAuthStore } from '../store'
 import { canActAsTeacher } from '../utils/roles'
 
@@ -51,11 +51,11 @@ const TOUR = [
 ]
 const WORDS = [
   ['Trang chủ', 'Home'], ['Phòng lab', 'Labs'], ['Không gian AI', 'AI workspace'], ['Luyện tập', 'Practice'], ['Lớp học', 'Classroom'], ['Phòng quiz', 'Live quiz'],
-  ['Tiến độ', 'Progress'], ['Về bài học', 'Back to the lesson'], ['Hướng dẫn / Kiểm tra', 'Guided / Test mode'], ['Làm lại', 'Start again'], ['THCS / THPT', 'Grades 6–9 / 10–12'], ['Đăng xuất', 'Sign out'],
+  ['Tiến độ', 'Progress'], ['Về bài học', 'Back to the lesson'], ['Hướng dẫn / Kiểm tra', 'Guided / Test mode'], ['Làm lại', 'Start again'], ['Khối 10', 'Grade 10'], ['Đăng xuất', 'Sign out'],
 ]
 // Written out so that this public page does not load the whole catalogue; thptQuestionBank.test.js checks them
 const FACTS = [
-  ['149', 'lessons, grades 6–12'], [VR_LABS.filter((lab) => lab.to).length, 'labs'], ['938', 'quick-test questions'],
+  ['73', 'lessons, grades 10–12'], [SHOWN_LABS.length, 'labs'], ['482', 'quick-test questions'],
 ]
 
 /** English page for the judges of a competition: how to get in, what to open in five minutes, what the buttons say. */
@@ -84,7 +84,7 @@ export default function Judges() {
     <main lang="en" className="page-container max-w-5xl">
       <h1 className="text-3xl font-bold text-slate-950 sm:text-4xl">See EngineLab AI in five minutes</h1>
       <p className="mt-3 max-w-3xl text-lg leading-8 text-slate-700">
-        EngineLab AI helps Vietnamese students in grades 6 to 12 learn the school subject Technology: engines, electricity, drawing, farming and food. They practise in labs, ask an AI tutor that gives hints first, and the teacher sees who needs help.
+        EngineLab AI helps Vietnamese students in grades 10 to 12 learn the school subject Technology: engineering drawing, mechanics, engines and electricity. They practise in labs, ask an AI tutor that gives hints first, and the teacher sees who needs help.
       </p>
       <p className="mt-2 max-w-3xl leading-7 text-slate-600">The site is in Vietnamese. Below, each button you need is shown as it appears on screen. In Chrome you can also right-click and choose “Translate to English”.</p>
 

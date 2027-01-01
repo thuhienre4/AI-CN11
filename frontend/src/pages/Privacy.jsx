@@ -14,7 +14,7 @@ export default function Privacy() {
       <p className="text-xs font-bold uppercase tracking-wider text-blue-800">Chính sách bảo mật</p>
       <h1 className="mt-1 text-3xl font-bold text-slate-950">EngineLab AI giữ dữ liệu của bạn như thế nào</h1>
       <p className="mt-3 text-base leading-7 text-slate-600">
-        Phần lớn người dùng EngineLab AI là học sinh THCS và THPT, nhiều em chưa đủ 18 tuổi. Vì vậy chúng tôi chỉ thu thập những gì cần để học và dạy, không bán hay chia sẻ dữ liệu cho quảng cáo.
+        Phần lớn người dùng EngineLab AI là học sinh THPT, nhiều em chưa đủ 18 tuổi. Vì vậy chúng tôi chỉ thu thập những gì cần để học và dạy, không bán hay chia sẻ dữ liệu cho quảng cáo.
       </p>
 
       <Section title="1. Dữ liệu chúng tôi lưu">

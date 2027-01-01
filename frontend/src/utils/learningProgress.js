@@ -1,6 +1,7 @@
 import { sampleLessons } from '../data/courseCatalog'
 import { hasHandsOn } from '../data/modelLessons'
 import { buildJourney, localDay } from './journey'
+import { SHOW_THCS } from '../data/features'
 import { gradeOfClass, isThcs } from './grades'
 import { readEvents } from './learningEvents'
 import { isModule, studiedModule } from './modules'
@@ -300,7 +301,7 @@ const buildInterventionPlan = (dashboard) => {
 const expectedOf = (rows, grade) => {
   const moduleId = studiedModule(rows.filter((row) => row.progress_percent > 0).map((row) => row.lesson.id))
   const other = (row) => isModule(row.lesson.course_id) && row.lesson.course_id !== moduleId
-  return rows.filter((row) => row.progress_percent > 0 || (!other(row) && (grade ? Number(row.lesson.grade_level) === grade : !isThcs(row.lesson.grade_level))))
+  return rows.filter((row) => SHOW_THCS || !isThcs(row.lesson.grade_level)).filter((row) => row.progress_percent > 0 || (!other(row) && (grade ? Number(row.lesson.grade_level) === grade : !isThcs(row.lesson.grade_level))))
 }
 
 export const buildLocalLearningDashboard = (userId, studentClass) => {

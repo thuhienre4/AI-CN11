@@ -410,3 +410,4 @@ Kiểm thử: 14 ca giao diện, 1 hành trình đầu – cuối làm trọn m�
 - Trang `/judges` (tiếng Anh, lộ trình 5 phút, video) và `/ghi-cong`. Video: `frontend/public/video/`, giọng đọc do máy tạo.
 - Gia sư AI: thêm quy tắc không nói "Chưa đúng" khi học sinh chỉ đòi đáp án. Quy tắc này và câu trả lời tiếng Anh cho giám khảo **chưa thử với mô hình thật** trước khi đưa lên máy chủ.
 - Kiểm thử: 544 vitest, 482 pytest, 61 Playwright đạt (2 bỏ qua vì tính năng đang ẩn).
+- Cùng ngày, chủ trang yêu cầu bỏ mục THCS: ẩn bằng `SHOW_THCS` trong `frontend/src/data/features.js` (bài, lab, đề và kết quả vẫn giữ). Trang còn 73 bài, 482 câu của lớp 10–12. Bật lại: dựng giao diện với `VITE_SHOW_THCS=true`, rồi sửa lại các con số và lời giới thiệu.

@@ -5,6 +5,10 @@ import {
   SOCKET_DEVICES, SOCKET_MISSION, WATER_MISSIONS,
 } from '../src/simulations/thcsLabs.js'
 
+/* global process */
+// Hidden on the site for now: VITE_SHOW_THCS=true npx playwright test
+test.skip(process.env.VITE_SHOW_THCS !== 'true', 'grades 6 to 9 are hidden')
+
 // One account for the file: the server lets one address register only so many
 const username = `t${Date.now().toString(36)}`
 test.beforeAll(async ({ request }) => {

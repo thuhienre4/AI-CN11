@@ -1,7 +1,8 @@
 import { Component, Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { SHOW_CAREERS, SHOW_MATERIALS, SHOW_WORKSHOP } from './data/features'
+import { SHOW_CAREERS, SHOW_MATERIALS, SHOW_THCS, SHOW_WORKSHOP } from './data/features'
+import { SHOWN_LABS, VR_LABS } from './data/vrLabs'
 import { useAuthStore } from './store'
 
 // Pages
@@ -124,6 +125,17 @@ const ProtectedRoute = ({ children }) => {
 }
 
 // Visitors see what EngineLab is and can try it; signed-in people get the home page of their platform
+// While grades 6 to 9 are hidden, an old link to one of their lessons, chapters or labs leads home
+function HiddenGrades({ children }) {
+  const { pathname, search } = useLocation()
+  if (SHOW_THCS) return children
+  const inLabs = pathname.startsWith('/vr-lab/')
+  const id = Number(/^\/(?:lessons|courses)\/(\d+)/.exec(pathname)?.[1]) || Number(inLabs && new URLSearchParams(search).get('bai'))
+  const hidden = /^\/(de-)?thcs/.test(pathname) || (id >= 601 && id <= 999) || (id >= 60101 && id <= 99999)
+    || (VR_LABS.some((lab) => lab.to === pathname) && !SHOWN_LABS.some((lab) => lab.to === pathname))
+  return hidden ? <Navigate to="/" replace /> : children
+}
+
 function HomeRoute() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const space = useSpace(useAuthStore((state) => state.user))
@@ -291,6 +303,7 @@ function App() {
         <AccountStatusNotice />
         <AppErrorBoundary>
           <Suspense fallback={<PageFallback />}>
+          <HiddenGrades>
           <Routes>
             <Route path="/ai-workspace" element={<ProtectedRoute><AIWorkspace /></ProtectedRoute>} />
             <Route path="/ai-safety" element={<ProtectedRoute><AISafety /></ProtectedRoute>} />
@@ -549,6 +562,7 @@ function App() {
           {/* 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </HiddenGrades>
           </Suspense>
         </AppErrorBoundary>
         <SiteFooter />

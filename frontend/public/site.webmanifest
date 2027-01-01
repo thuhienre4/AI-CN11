@@ -1,7 +1,7 @@
 {
   "name": "EngineLab Công nghệ",
   "short_name": "EngineLab",
-  "description": "Công cụ học tập môn Công nghệ THCS, THPT với bài học, quiz, mô phỏng 3D và lớp học.",
+  "description": "Công cụ học tập môn Công nghệ THPT với bài học, quiz, mô phỏng 3D và lớp học.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f8fafc",

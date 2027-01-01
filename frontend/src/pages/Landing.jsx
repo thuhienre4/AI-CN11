@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Bot, ClipboardCheck, ClipboardList, FlaskConical } from 'lucide-react'
 import DemoButtons from '../components/DemoButtons'
 import { MODEL_LESSON_IDS } from '../data/modelLessons'
-import { VR_LABS } from '../data/vrLabs'
+import { SHOWN_LABS } from '../data/vrLabs'
 import { GRADES } from '../utils/grades'
 
 const asset = (name) => `${import.meta.env.BASE_URL}landing/${name}`
 const pictureSet = (name) => `${asset(name.replace('.webp', '-800.webp'))} 800w, ${asset(name)} 1200w`
 
-const LAB_COUNT = VR_LABS.filter((lab) => lab.to).length
+const LAB_COUNT = SHOWN_LABS.length
 
 const features = [
   { icon: FlaskConical, title: 'Phòng lab', points: ['Chiếu vật thể', 'Cắt khối', 'Lắp mạch điện'], image: 'phong-lab.webp', alt: 'Phòng lab Hộp chiếu 3D trong EngineLab' },
@@ -17,21 +17,20 @@ const features = [
   { icon: ClipboardList, title: 'Trợ lý giáo viên', points: ['Soạn bài', 'Tạo đề', 'Chấm bài', 'Báo cáo lớp'], image: 'tro-ly-giao-vien.webp', alt: 'Trợ lý giảng dạy dành cho giáo viên' },
 ]
 
-const numbers = [['149', 'bài học'], [LAB_COUNT, 'phòng lab'], [MODEL_LESSON_IDS.length, 'mô hình 3D'], [GRADES.length, 'khối lớp']]
+const numbers = [['73', 'bài học'], [LAB_COUNT, 'phòng lab'], [MODEL_LESSON_IDS.length, 'mô hình 3D'], [GRADES.length, 'khối lớp']]
 
 export default function Landing() {
   return (
     <main className="page-container">
       <section className="grid items-center gap-8 py-6 lg:grid-cols-[1.05fr_1fr] lg:py-10">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-orange-700">Công nghệ cấp 2, cấp 3 · có AI</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-orange-700">Công nghệ THPT · có AI</p>
           <h1 className="mt-3 max-w-xl text-3xl font-black leading-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]">
             Học Công nghệ trực quan hơn, dạy nhẹ nhàng hơn.
           </h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-            Mô hình 3D, phòng lab và gia sư AI cho lớp 6 đến lớp 12.
+            Mô hình 3D, phòng lab và gia sư AI cho lớp 10, 11 và 12.
           </p>
-          <p className="mt-4"><Link to="/thcs" className="inline-flex items-center gap-1 font-semibold text-blue-800 hover:underline">Vào trang THCS, lớp 6–9 <ArrowRight size={16} aria-hidden="true" /></Link></p>
           <p className="mt-6 text-sm font-semibold text-slate-700">Dùng thử ngay, không cần đăng kí</p>
           <DemoButtons className="mt-2" />
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">

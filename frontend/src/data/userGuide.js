@@ -39,7 +39,7 @@ export const GUIDE_TASKS = {
       to: '/',
       linkLabel: 'Mở Trang chủ',
       steps: [
-        'Ở Trang chủ, chọn Cấp 2 hoặc Cấp 3, chọn khối, chọn chương rồi chọn bài.',
+        'Ở Trang chủ, chọn khối, chọn chương rồi chọn bài.',
         SHOW_MATERIALS ? 'Đọc các ý chính và mục tiêu; bài giảng, tài liệu PDF nằm ở ô “Tài liệu của bài”.' : 'Đọc các ý chính và mục tiêu của bài.',
         'Dùng hàng nút dưới tên bài: mô hình 3D, phòng lab, hỏi AI, phòng quiz, kiểm tra nhanh. Ba thẻ Học, Luyện, Tự kiểm tra chia nội dung bài.',
         'Học xong, làm Kiểm tra nhanh: đúng từ 4/5 câu thì bài được tính hoàn thành.',

@@ -6,7 +6,7 @@ import { useSpace } from '../utils/space'
  * Within one platform only its own grades are offered: the switch in the header goes to the other one. */
 export default function GradeTabs({ value, onChange }) {
   const ownLevel = (useSpace(useAuthStore((state) => state.user)) === 'thcs') === (value < 10)
-  const level = LEVELS.find((item) => item.grades.includes(value)) || LEVELS[1]
+  const level = LEVELS.find((item) => item.grades.includes(value)) || LEVELS.at(-1)
   return (
     <div className="flex max-w-full flex-wrap items-center gap-2">
       {!ownLevel && <div className="inline-flex w-fit rounded-lg border border-slate-300 bg-white p-1" role="group" aria-label="Chọn cấp học">

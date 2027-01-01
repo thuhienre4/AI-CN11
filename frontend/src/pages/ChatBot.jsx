@@ -360,7 +360,7 @@ export default function ChatBot() {
         <header className="nova-ai-hero mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 sm:p-5">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold">Gia sư AI</h1>
-            <p className="mt-0.5 text-sm">{lesson?.title || 'Công nghệ lớp 6–12'}</p>
+            <p className="mt-0.5 text-sm">{lesson?.title || 'Công nghệ lớp 10–12'}</p>
             <span className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${aiReady ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
               {aiReady ? `AI thật: ${aiStatus.provider}` : 'Gợi ý soạn sẵn'}
             </span>

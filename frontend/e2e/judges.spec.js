@@ -58,12 +58,35 @@ test('without a password the tour opens a visitor account', async ({ page }) => 
 
 test('"Về bài học" leads back to the lesson the lab was opened from', async ({ page }) => {
   await page.goto('/judges')
+  // a judge, not a visitor: one address may open only six visitor accounts an hour
+  await page.getByLabel('Password', { exact: true }).fill(E2E_JUDGE_PASSWORD)
   await page.getByRole('button', { name: 'Open step 1' }).click()
   await expect(page).toHaveURL(/den-cau-thang/)
-  for (const lesson of [120303, 120401, 90203, 90206]) {
+  for (const lesson of [120303, 120401]) {
     await page.goto(`/lessons/${lesson}`)
     await page.locator('main a[href*="/vr-lab/den-cau-thang"], a[href*="/vr-lab/den-cau-thang"]').first().click()
     await page.getByRole('link', { name: 'Về bài học' }).click()
     await expect(page).toHaveURL(new RegExp(`/lessons/${lesson}$`))
+  }
+})
+
+test('grades 6 to 9 stay out of sight, old links included', async ({ page }) => {
+  test.skip(process.env.VITE_SHOW_THCS === 'true', 'shown in this build')
+  await page.goto('/judges')
+  // a judge, not a visitor: one address may open only six visitor accounts an hour
+  await page.getByLabel('Password', { exact: true }).fill(E2E_JUDGE_PASSWORD)
+  await page.getByRole('button', { name: 'Open step 3' }).click()
+  await expect(page.getByRole('heading', { name: 'Chạy động cơ 4 kì' })).toBeVisible()
+  for (const path of ['/thcs', '/de-thcs', '/lessons/70101', '/courses/801', '/vr-lab/bua-an', '/vr-lab/hop-chieu?bai=80102']) {
+    await page.goto(path)
+    await expect(page).toHaveURL(/:\d+\/$/)
+    await expect(page.getByRole('button', { name: 'Khối 10' })).toBeVisible()
+  }
+  await expect(page.getByRole('button', { name: 'Khối 7' })).toHaveCount(0)
+  await expect(page.locator('body')).not.toContainText(/THCS|Cấp 2/)
+  for (const path of ['/vr-lab', '/practice-bank', '/progress', '/guide']) {
+    await page.goto(path)
+    await page.waitForTimeout(700)
+    await expect(page.locator('body')).not.toContainText(/THCS|Khối [6-9]|Trung học cơ sở/)
   }
 })

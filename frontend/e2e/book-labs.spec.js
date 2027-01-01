@@ -2,6 +2,10 @@
 import { expect, test } from '@playwright/test'
 import { BOOK_LABS, CLOTHES, COST_ITEMS, COST_TOTAL, FISH_PLAN, TERMINAL_NAMES, breakerNeed, BREAKERS, judgeStep, stepChoices } from '../src/simulations/thcsBookLabs.js'
 
+/* global process */
+// Hidden on the site for now: VITE_SHOW_THCS=true npx playwright test
+test.skip(process.env.VITE_SHOW_THCS !== 'true', 'grades 6 to 9 are hidden')
+
 const username = `b${Date.now().toString(36)}`
 test.beforeAll(async ({ request }) => {
   const [school] = await (await request.get('http://127.0.0.1:8765/api/auth/schools')).json()

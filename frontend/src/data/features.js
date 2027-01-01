@@ -7,3 +7,7 @@ export const SHOW_CAREERS = false
 
 // The mechanical workshop page is hidden the same way.
 export const SHOW_WORKSHOP = false
+
+// Grades 6 to 9 (THCS) are hidden the same way: their lessons, labs, tests and results are kept. Build with
+// VITE_SHOW_THCS=true to show them again; the unit tests always run with them, so that they stay in working order.
+export const SHOW_THCS = import.meta.env?.VITE_SHOW_THCS === 'true'
